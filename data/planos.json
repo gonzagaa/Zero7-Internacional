@@ -30,6 +30,9 @@
     "liberty": {
       "drawdown":          { "incubadora": "EOD" },
       "regraConsistencia": { "incubadora": "30%" }
+    },
+    "funding_pass": {
+      "regraConsistencia": { "incubadora": "30%" }
     }
   },
   "capitais": {
