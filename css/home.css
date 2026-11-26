@@ -1,37 +1,66 @@
+/* A primeira tela é o que sobra abaixo da tarja da campanha (--altura-tarja,
+   css/campanha.css; 0 quando não há campanha) e do menu (--altura-menu).
+   O bloco de conteúdo fica CENTRALIZADO NA ÁREA VISÍVEL:
+   - desktop: entre a base do menu e o topo dos cards de números, que sobem
+     por cima da base da hero (--hero-sobra = o quanto eles sobrepõem);
+     --menu-sobre = o quanto o menu flutuante cobre o topo da hero (3rem sem
+     campanha; 0 com a tarja, que o encosta no topo);
+   - celular: a pilha imagem (tickers + mapa / cubos) + texto, entre a base do
+     menu e a base da tela. A imagem entra no fluxo com margens negativas, em
+     função da largura dela (--hero-img-w): o texto começa onde o mapa acaba. */
+:root {
+    --altura-menu: var(--nav-height, 7.2rem);
+    --hero-img-w: min(100vw, 56rem);
+    --hero-pad: 1.2rem;
+    --menu-sobre: 0px;
+}
+@media (min-width: 1080px) {
+    :root { --altura-menu: 6rem; --hero-pad: 2.4rem; --menu-sobre: 3rem; }
+}
+
+/* Fonte de reserva do título com a mesma largura da Neue Plak (medida: 97,6%
+   da Arial/Helvetica). Enquanto a fonte carrega, o título quebra nas mesmas
+   linhas -> a troca de fonte não desloca a hero (CLS). */
+@font-face {
+    font-family: 'Neue Plak Regular Reserva';
+    src: local('Arial'), local('Helvetica'), local('Liberation Sans');
+    size-adjust: 97.6%;
+    ascent-override: 110.7%;     /* 108% e 27% da Neue Plak, ÷ 0,976 */
+    descent-override: 27.7%;
+    line-gap-override: 0%;
+}
+
 #home {
     background: var(--bg-black);
-    height: 90vh;
-    max-height: 90vh;
+    min-height: calc(100svh - var(--altura-tarja, 0px));
+    padding: calc(var(--altura-menu) + var(--hero-pad)) 0 var(--hero-pad);   /* celular: o menu fica por cima */
     overflow: hidden;
-  
+
     position: relative;
-  
+
     display: flex;
-    justify-content: start;
+    justify-content: center;
     flex-direction: column;
-  
+
     transition: all 200ms ease-in-out;
     margin-bottom: 0;
 
     z-index: 101;
   }
-  
+
   #home .wrapper {
     position: relative;
     z-index: 3;
-    height: 100%;
   }
-  
+
   #home .content {
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
     align-items: center;
-    height: 100%;
   }
-  
+
   #home .text {
-    margin-top: 60%;
     text-align: center;
     z-index: 4;
 
@@ -53,17 +82,17 @@
   
     margin-top: 1rem;
     margin-bottom: 1rem;
-    font-family: 'Neue Plak Light', sans-serif;
+    font-family: 'Neue Plak Light', 'Neue Plak Regular Reserva', sans-serif;
     line-height: 1;
   }
   
   #home h1 span {
-    font-family: 'Neue Plak Regular', sans-serif;
+    font-family: 'Neue Plak Regular', 'Neue Plak Regular Reserva', sans-serif;
     text-align: right;
   }
 
 #home h1 span {
-  font-family: 'Neue Plak Regular', sans-serif;
+  font-family: 'Neue Plak Regular', 'Neue Plak Regular Reserva', sans-serif;
 
   background: linear-gradient(
     120deg,
@@ -138,14 +167,29 @@
     width: 100%;
   }
   
+  /* celular: a imagem entra no fluxo, antes do texto. Ocupa só a faixa da
+     composição: corta --img-topo em cima (até os tickers) e devolve o resto
+     embaixo, para o texto começar onde o mapa acaba (--img-fim), tudo em
+     frações da largura L (altura = L × --img-razao). */
+  @media (max-width: 1079px) {
+    #home .image {
+      order: -1;
+      position: relative;
+      z-index: 0;
+      display: flex;
+      justify-content: center;
+    }
+  }
   #home .image img.mobile {
-    position: absolute;
-    top: 8%;
-    left: 50%;
-    transform: translate(-50%, 0);
-    width: auto;
-    max-width: 110vw;
+    --img-razao: 1.777;
+    --img-topo: 0.17;
+    --img-fim: 0.93;
+    flex: none;
+    width: var(--hero-img-w);
+    max-width: none;
     height: auto;
+    margin-top: calc(var(--hero-img-w) * var(--img-topo) * -1);
+    margin-bottom: calc(var(--hero-img-w) * (var(--img-fim) - var(--img-razao)));
 
     mask-image: linear-gradient(to bottom, #000, transparent);
 
@@ -193,11 +237,16 @@
     header#home {
       justify-content: center;
       position: relative;
-      height: 100vh;
-      max-height: 100vh;
-      mask-image: linear-gradient(to top, #000 90%, transparent);
+      min-height: calc(100svh - var(--altura-tarja, 0px) - var(--altura-menu));
+      /* centraliza na área VISÍVEL: os cards de números (#divisa: margin-top
+         -5% + cards laterais translateY(-30%)) cobrem a base da hero */
+      --hero-sobra: calc(5vw + 5.6rem);
+      padding: calc(var(--hero-pad) + var(--menu-sobre)) 0 calc(var(--hero-pad) + var(--hero-sobra));
+      mask-image: linear-gradient(to top, #000 calc(100% - 2.4rem), transparent);
 
-      margin-top: 6rem;
+      margin-top: var(--altura-menu);
+      /* coluna do texto: sobra sempre uma calha dos dois lados para os tickers */
+      --hero-col: min(66vw, 112rem);
     }
 
     header#home .blush {
@@ -246,7 +295,7 @@
       display: inherit;
       width: 110%;
       position: absolute;
-      top: 50%;
+      top: calc(50% + (var(--menu-sobre) - var(--hero-sobra)) / 2);   /* globo no centro da área visível */
       left:50%;
       transform: translate(-50%, -50%);
       filter: saturate(130%);
@@ -260,18 +309,16 @@
     }
   
     header#home .text {
-      margin-top: initial;
-      margin-bottom: initial;
+      margin: 0 auto;
       width: 100%;
 
       display: flex;
       flex-direction: column;
-  
+
       position: relative;
       z-index: 2;
-
-      margin-top: -11%;
     }
+    body:not(.v2) header#home .text { max-width: var(--hero-col); }
 
     header#home .content img.logo {
       position: initial;
@@ -284,6 +331,9 @@
       line-height: .9;
       color: #f8fffd;
       margin-bottom: 0;
+      /* linhas equilibradas = longe do limite da coluna: a troca de fonte
+         não muda a quantidade de linhas (sem CLS) */
+      text-wrap: balance;
     }
 
     header#home .content a {
@@ -292,7 +342,11 @@
 
     header#home .content p {
       font-weight: 500;
-      margin-top: 3rem;
+      margin-top: 2rem;
+      /* medida fixa + linhas equilibradas: a mesma quantidade de linhas com a
+         fonte de reserva e com a TT Fors (que chega depois) -> sem CLS */
+      max-width: 64rem;
+      text-wrap: balance;
 
       width: 90%;
 
@@ -313,6 +367,7 @@
     header#home .content .text {
       padding-inline: 7%;
     }
+    body:not(.v2) header#home .content .text { padding-inline: 0; }
 
     header#home .content h1 {
       font-size: 9rem;
@@ -409,4 +464,61 @@ body:not(.v2) .hero-badge__name {
         width: 0.6rem;
         height: 0.6rem;
     }
+}
+
+/* ==========================================================================
+   TICKERS DA HERO (v1, desktop ≥1080) — decorativos (aria-hidden).
+   Ficam nas calhas laterais: posição = fração da calha (--gut), que é o que
+   sobra fora da coluna do texto (--hero-col). Como a coluna tem largura
+   máxima, nenhum idioma/quebra de linha do título chega até eles.
+   Tamanhos como na arte original: perto (is-g), médio (is-m), longe (is-p,
+   is-longe = desfocado). Ícones: assets/hero-tickers-icones.png (4 em linha).
+   ========================================================================== */
+.hero-tickers { display: none; }
+@media (min-width: 1080px) {
+    .hero-tickers {
+        --gut: calc((100% - var(--hero-col)) / 2);
+        --tk: clamp(1.1rem, 0.92vw, 1.75rem);
+        display: block;
+        position: absolute;
+        inset: var(--menu-sobre) 0 var(--hero-sobra) 0;    /* só a área visível da hero */
+        z-index: 2;
+        pointer-events: none;
+    }
+    .hero-tk {
+        position: absolute;
+        display: grid;
+        justify-items: start;
+        gap: 0.45em;
+        font-family: var(--tts), sans-serif;
+        font-size: calc(var(--tk) * var(--s, 1));
+        line-height: 1;
+        color: rgba(255, 255, 255, 0.92);
+        white-space: nowrap;
+    }
+    .hero-tk.is-g { --s: 1.25; }
+    .hero-tk.is-m { --s: 1; }
+    .hero-tk.is-p { --s: 0.82; opacity: 0.8; }
+    .hero-tk.is-longe { filter: blur(0.9px); opacity: 0.55; }
+    .hero-tk__l1 { display: inline-flex; align-items: center; gap: 0.45em; font-weight: 500; letter-spacing: 0.02em; }
+    .hero-tk__l2 { display: inline-flex; gap: 0.9em; font-size: 1.12em; letter-spacing: 0.01em; }
+    .hero-tk__ic {
+        width: 1.35em; height: 1.35em;
+        background: url("../assets/hero-tickers-icones.png") 0 0 / 400% 100% no-repeat;
+    }
+    .hero-tk__ic.is-ouro { background-position: 33.333% 0; }
+    .hero-tk__ic.is-us   { background-position: 66.667% 0; }
+    .hero-tk__ic.is-btc  { background-position: 100% 0; }
+    .hero-tk__seta { width: 0; height: 0; border-inline: 0.3em solid transparent; }
+    .hero-tk.is-alta .hero-tk__seta { border-bottom: 0.45em solid #31d07a; }
+    .hero-tk.is-baixa .hero-tk__seta { border-top: 0.45em solid #ff4545; }
+    .hero-tk.is-alta .hero-tk__var { color: #31d07a; }
+    .hero-tk.is-baixa .hero-tk__var { color: #ff5252; }
+
+    .hero-tk--6ez5  { left: calc(var(--gut) * 0.56);  top: 15%; translate: -50% 0; }
+    .hero-tk--gcz5  { left: calc(var(--gut) * 0.44);  top: 44%; translate: -50% 0; }
+    .hero-tk--nqz5  { left: calc(var(--gut) * 0.6);   top: 75%; translate: -50% 0; }
+    .hero-tk--esz5  { right: calc(var(--gut) * 0.62); top: 10%; translate: 50% 0; }
+    .hero-tk--ymz5  { right: calc(var(--gut) * 0.46); top: 34%; translate: 50% 0; }
+    .hero-tk--btcv5 { right: calc(var(--gut) * 0.56); top: 66%; translate: 50% 0; }
 }

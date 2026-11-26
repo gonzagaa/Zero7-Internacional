@@ -8,7 +8,8 @@
         <!-- FAIXA: manter idêntico em /home e /home/v2 --> ... <!-- /FAIXA -->
    2. O número escrito no HTML (data-camp-num="ate") é o mesmo de
       js/campanha.js (pct.ate) — o 1º paint não pode mostrar outro número.
-   3. "ATÉ X% OFF" é verdade: X é o MAIOR desconto real do data/planos.json.
+   3. A copy é verdade: "ATÉ X% OFF" -> X é o MAIOR desconto real do
+      data/planos.json; "X% OFF em todos os planos" -> TODOS estão em X.
 
    Uso:   node tools/check-tarja.mjs
    Saída: 0 = tudo certo · 1 = algo diverge (diferença só de CRLF/LF é ignorada)
@@ -63,18 +64,28 @@ if (!nums.length) erro('nenhum data-camp-num="ate" nos blocos');
 else if (diferentes.length) erro(`HTML mostra ${diferentes.join(', ')}% mas js/campanha.js diz pct.ate = ${C.pct.ate}`);
 else console.log(`✓ HTML e js/campanha.js dizem o mesmo número: ${C.pct.ate}% (${nums.length} ocorrências).`);
 
-// 3. "ATÉ X%" = maior desconto real do planos.json
+// 3. A copy é verdade frente ao data/planos.json:
+//    - com "Até" (data-i18n="camp.ate" nos blocos): X = MAIOR desconto real
+//    - sem "Até" ("X% OFF em todos os planos"): TODOS os planos estão em X
 const P = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/planos.json'), 'utf8'));
 const num = (x) => parseFloat(String(x).replace(/[^0-9,]/g, '').replace(',', '.'));
-let max = 0, onde = '';
+let max = 0, min = 100, onde = '', ondeMin = '';
 for (const [cap, c] of Object.entries(P.capitais))
   for (const k of ['comAtivacao', 'semAtivacao', 'fundingPass', 'liberty']) {
     if (!c.precos[k]) continue;
     const p = Math.round((1 - num(c.precos[k]) / num(c.precos[k + 'De'])) * 100);
     if (p > max) { max = p; onde = `${k} ${cap}`; }
+    if (p < min) { min = p; ondeMin = `${k} ${cap}`; }
   }
-if (max !== C.pct.ate) erro(`"ATÉ ${C.pct.ate}% OFF" não bate com o planos.json: o maior desconto real é ${max}% (${onde}).`);
-else console.log(`✓ "ATÉ ${C.pct.ate}% OFF" confere: maior desconto real do planos.json = ${max}% (${onde}).`);
+const comAte = Object.values(html).some((b) => b.includes('data-i18n="camp.ate"'));
+if (comAte) {
+  if (max !== C.pct.ate) erro(`"ATÉ ${C.pct.ate}% OFF" não bate com o planos.json: o maior desconto real é ${max}% (${onde}).`);
+  else console.log(`✓ "ATÉ ${C.pct.ate}% OFF" confere: maior desconto real do planos.json = ${max}% (${onde}).`);
+} else if (min !== C.pct.ate || max !== C.pct.ate) {
+  erro(`"${C.pct.ate}% OFF em todos os planos" não é verdade: o desconto real vai de ${min}% (${ondeMin}) a ${max}% (${onde}).`);
+} else {
+  console.log(`✓ "${C.pct.ate}% OFF em todos os planos" confere: todos os planos do planos.json estão em ${C.pct.ate}%.`);
+}
 
 const fim = Date.parse(C.fim);
 console.log(`  campanha "${C.nome}" até ${new Date(fim).toISOString()} (${C.ativa ? 'no ar' : 'EXPIRADA'})`);

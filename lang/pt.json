@@ -30,24 +30,22 @@
     "fechar_menu": "Fechar menu"
   },
   "camp": {
-    "aria": "Pré-Black Friday",
-    "selo": "Pré-Black Friday",
-    "selo_curto": "Pré-Black",
+    "aria": "Planos Black",
+    "selo": "Planos Black",
+    "selo_curto": "Black",
     "timer_label": "A oferta termina em",
     "timer_aria": "Tempo restante: {h} h e {m} min",
-    "ate": "Até",
     "todos": "em todos os planos",
+    "chip": "Activation e Challenge sem colchão",
+    "hero_bf": "Black Friday",
+    "hero_cupom": "com o cupom",
+    "sem_colchao": "Sem colchão",
     "cupom_rot": "Cupom",
     "cupom_aria": "Copiar o cupom BLACK07",
     "copiado": "Copiado!",
     "copiado_sr": "Cupom BLACK07 copiado",
-    "cta": "Ver planos",
-    "card_label": "Pré-Black",
-    "seg_selo_aria": "{p}% de desconto",
-    "unit_h": "horas",
-    "unit_m": "min",
-    "unit_s": "seg",
-    "aplique": "Aplique no checkout"
+    "card_label": "Black",
+    "seg_selo_aria": "{p}% de desconto"
   },
   "hero": {
     "titulo_inicio": "Financiamos Traders com contas de até",

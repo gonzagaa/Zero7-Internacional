@@ -51,18 +51,18 @@
         "incubadora": "---"
       },
       "precos": {
-        "comAtivacao": "$14,25",
-        "semAtivacao": "$49,88",
-        "fundingPass": "$147,00",
-        "liberty":     "$72,75",
+        "comAtivacao": "$19,00",
+        "semAtivacao": "$66,50",
+        "fundingPass": "$167,00",
+        "liberty":     "$97,00",
         "comAtivacaoDe": "$95,00",
         "semAtivacaoDe": "$332,50",
-        "fundingPassDe": "$735,00",
+        "fundingPassDe": "$835,00",
         "libertyDe":     "$485,00"
       },
       "checkout": {
-        "comAtivacao": "https://app.zero7trading.com/checkout/d89445",
-        "semAtivacao": "https://app.zero7trading.com/checkout/cf9875",
+        "comAtivacao": "https://app.zero7trading.com/checkout/2b93a9",
+        "semAtivacao": "https://app.zero7trading.com/checkout/794eb2",
         "fundingPass": "https://app.zero7trading.com/checkout/a18483",
         "liberty":     "https://app.zero7trading.com/checkout/331785"
       }
@@ -85,18 +85,18 @@
         "incubadora": "---"
       },
       "precos": {
-        "comAtivacao": "$21,75",
-        "semAtivacao": "$73,13",
-        "fundingPass": "$247,00",
-        "liberty":     "$140,25",
+        "comAtivacao": "$29,00",
+        "semAtivacao": "$97,50",
+        "fundingPass": "$267,00",
+        "liberty":     "$187,00",
         "comAtivacaoDe": "$145,00",
         "semAtivacaoDe": "$487,50",
-        "fundingPassDe": "$1.235,00",
+        "fundingPassDe": "$1.335,00",
         "libertyDe":     "$935,00"
       },
       "checkout": {
-        "comAtivacao": "https://app.zero7trading.com/checkout/3b4f89",
-        "semAtivacao": "https://app.zero7trading.com/checkout/650761",
+        "comAtivacao": "https://app.zero7trading.com/checkout/a2bf91",
+        "semAtivacao": "https://app.zero7trading.com/checkout/9e28b6",
         "fundingPass": "https://app.zero7trading.com/checkout/29ed80",
         "liberty":     "https://app.zero7trading.com/checkout/ccad7f"
       }
@@ -119,18 +119,18 @@
         "incubadora": "---"
       },
       "precos": {
-        "comAtivacao": "$29,25",
-        "semAtivacao": "$102,38",
-        "fundingPass": "$397,00",
-        "liberty":     "$185,25",
+        "comAtivacao": "$39,00",
+        "semAtivacao": "$136,50",
+        "fundingPass": "$437,00",
+        "liberty":     "$247,00",
         "comAtivacaoDe": "$195,00",
         "semAtivacaoDe": "$682,50",
-        "fundingPassDe": "$1.985,00",
+        "fundingPassDe": "$2.185,00",
         "libertyDe":     "$1.235,00"
       },
       "checkout": {
-        "comAtivacao": "https://app.zero7trading.com/checkout/c0e0dc",
-        "semAtivacao": "https://app.zero7trading.com/checkout/54834c",
+        "comAtivacao": "https://app.zero7trading.com/checkout/092b73",
+        "semAtivacao": "https://app.zero7trading.com/checkout/044ca6",
         "fundingPass": "https://app.zero7trading.com/checkout/a233b3",
         "liberty":     "https://app.zero7trading.com/checkout/bc4072"
       }
@@ -153,16 +153,16 @@
         "incubadora": "---"
       },
       "precos": {
-        "comAtivacao": "$36,75",
-        "semAtivacao": "$128,63",
-        "fundingPass": "$497,00",
+        "comAtivacao": "$49,00",
+        "semAtivacao": "$171,50",
+        "fundingPass": "$547,00",
         "comAtivacaoDe": "$245,00",
         "semAtivacaoDe": "$857,50",
-        "fundingPassDe": "$2.485,00"
+        "fundingPassDe": "$2.735,00"
       },
       "checkout": {
-        "comAtivacao": "https://app.zero7trading.com/checkout/c853a3",
-        "semAtivacao": "https://app.zero7trading.com/checkout/e1fb33",
+        "comAtivacao": "https://app.zero7trading.com/checkout/7cd61e",
+        "semAtivacao": "https://app.zero7trading.com/checkout/8dc845",
         "fundingPass": "https://app.zero7trading.com/checkout/fe0102"
       }
     },
@@ -184,16 +184,16 @@
         "incubadora": "---"
       },
       "precos": {
-        "comAtivacao": "$44,25",
-        "semAtivacao": "$154,95",
-        "fundingPass": "$647,40",
+        "comAtivacao": "$59,00",
+        "semAtivacao": "$206,60",
+        "fundingPass": "$697,00",
         "comAtivacaoDe": "$295,00",
         "semAtivacaoDe": "$1.033,00",
-        "fundingPassDe": "$3.237,00"
+        "fundingPassDe": "$3.485,00"
       },
       "checkout": {
-        "comAtivacao": "https://app.zero7trading.com/checkout/cece3b",
-        "semAtivacao": "https://app.zero7trading.com/checkout/f5cf5c",
+        "comAtivacao": "https://app.zero7trading.com/checkout/5c22f5",
+        "semAtivacao": "https://app.zero7trading.com/checkout/24a3cf",
         "fundingPass": "https://app.zero7trading.com/checkout/20acd8"
       }
     }

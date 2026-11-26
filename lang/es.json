@@ -30,24 +30,22 @@
     "fechar_menu": "Cerrar menú"
   },
   "camp": {
-    "aria": "Pre-Black Friday",
-    "selo": "Pre-Black Friday",
-    "selo_curto": "Pre-Black",
+    "aria": "Planes Black",
+    "selo": "Planes Black",
+    "selo_curto": "Black",
     "timer_label": "La oferta termina en",
     "timer_aria": "Tiempo restante: {h} h y {m} min",
-    "ate": "Hasta",
     "todos": "en todos los planes",
+    "chip": "Activation y Challenge sin colchón",
+    "hero_bf": "Black Friday",
+    "hero_cupom": "con el cupón",
+    "sem_colchao": "Sin colchón",
     "cupom_rot": "Cupón",
     "cupom_aria": "Copiar el cupón BLACK07",
     "copiado": "¡Copiado!",
     "copiado_sr": "Cupón BLACK07 copiado",
-    "cta": "Ver planes",
-    "card_label": "Pre-Black",
-    "seg_selo_aria": "{p}% de descuento",
-    "unit_h": "horas",
-    "unit_m": "min",
-    "unit_s": "seg",
-    "aplique": "Aplícalo en el checkout"
+    "card_label": "Black",
+    "seg_selo_aria": "{p}% de descuento"
   },
   "hero": {
     "titulo_inicio": "Financiamos traders con cuentas de hasta",

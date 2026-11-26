@@ -1,41 +1,67 @@
 /* =====================================================================
-   CAMPANHA — Pré-Black Friday · direção "Eclipse"
-   Tarja (2 linhas) + faixa da seção de planos + selos/destaque do 50k.
+   CAMPANHA — Planos Black · fibra de carbono + ouro metálico
+   Tarja (timer + letreiro) · faixa da seção de planos (oferta, timer,
+   cupom) · grupo de abas Black · card Black · selos do card.
 
    - Tudo só existe sob html.camp-on (js/campanha.js decide antes do paint).
      Fim da campanha -> sem classe -> nada aparece e nada é reservado.
-   - Altura da tarja reservada só por CSS (.zbk-espaco), desde o 1º frame.
+   - Alturas reservadas só por CSS desde o 1º frame (tarja: .zbk-espaco +
+     --altura-tarja, que a hero também usa; grupo de abas: html.camp-black).
    - Tarja em px (v1 e v2 têm escalas de rem diferentes); seção de planos
      em rem, como o resto dela.
    - Animações: só transform e opacity. Pausam com a aba oculta
      (.camp-pausa) e fora da tela (.is-fora). prefers-reduced-motion: tudo
-     parado (o eclipse fica, sem girar).
+     parado (letreiro vira texto fixo e centralizado).
+   - Efeitos sempre ATRÁS do texto (z-index abaixo do conteúdo).
+   - OURO: metálico = contraste sombra/brilho no gradiente, nunca cor chapada.
+     O ouro é detalhe (texto, fio de borda, selos), não área. Tons em
+     js/campanha.js (--camp-ouro-1 brilho ... -6 sombra funda). Três
+     gradientes, todos com os mesmos tons:
+       --camp-grad-ouro        superfície/borda sem texto (sombra funda nas pontas)
+       --camp-grad-ouro-num    números grandes (pontas ≥ 3:1 sobre a fibra)
+       --camp-grad-ouro-claro  texto pequeno em ouro e ouro com texto escuro
+                               por cima (pontas ≥ 4,5:1 nos dois sentidos)
+     Bordas = fio de 1px com gradiente (padding-box/border-box ou máscara).
    - HTML: index.html e v2/index.html, blocos TARJA e FAIXA (idênticos —
      node tools/check-tarja.mjs).
    ===================================================================== */
 
 /* tokens neutros usados pelo card (valor "de/por" em célula promocional) */
 :root {
-  --camp-accent: #f1c36a;
-  --camp-line: rgba(241, 195, 106, 0.5);
-  --camp-tint: rgba(241, 195, 106, 0.08);
+  --camp-accent: #d4af37;
+  --camp-line: rgba(212, 175, 55, 0.5);
+  --camp-tint: rgba(212, 175, 55, 0.08);
 }
 
 .zbk, .zbk-espaco, .zbk-faixa, .camp-seg-selo, .camp-card-selo, .camp-card-borda { display: none; }
 
 html.camp-on {
   --tz-l1: 30px;
-  --tz-l2: 68px;
+  --tz-l2: 46px;
   --altura-tarja: calc(var(--tz-l1) + var(--tz-l2));
-  /* Token único do gradiente dourado — usado em qualquer peça da
-     campanha que pede "o mesmo ouro da tarja" (número 85% da tarja,
-     número da faixa, texto do selo PRÉ-BLACK · 85%). Trocar as
-     CORES: edite js/campanha.js > C.cores (--camp-ouro-1/2/3).
-     Trocar os STOPS: edite aqui.                                    */
-  --camp-grad-ouro: linear-gradient(100deg, var(--camp-ouro-1), var(--camp-ouro-2) 46%, var(--camp-ouro-3));
+  --ouro-num-ponta: color-mix(in srgb, var(--camp-ouro-4) 55%, var(--camp-ouro-5));
+  --ouro-claro-ponta: color-mix(in srgb, var(--camp-ouro-4) 70%, var(--camp-ouro-3));
+  --camp-grad-ouro: linear-gradient(135deg,
+    var(--camp-ouro-5) 0%, var(--camp-ouro-3) 22%, var(--camp-ouro-1) 45%,
+    var(--camp-ouro-2) 58%, var(--camp-ouro-4) 78%, var(--camp-ouro-6) 100%);
+  --camp-grad-ouro-num: linear-gradient(135deg,
+    var(--ouro-num-ponta) 0%, var(--camp-ouro-3) 22%, var(--camp-ouro-1) 45%,
+    var(--camp-ouro-2) 58%, var(--camp-ouro-4) 78%, var(--ouro-num-ponta) 100%);
+  --camp-grad-ouro-claro: linear-gradient(135deg,
+    var(--ouro-claro-ponta) 0%, var(--camp-ouro-2) 24%, var(--camp-ouro-1) 46%,
+    var(--camp-ouro-2) 62%, var(--camp-ouro-3) 80%, var(--ouro-claro-ponta) 100%);
+  /* fio de borda mais discreto (células da tabela) */
+  --camp-grad-fio: linear-gradient(135deg, var(--o-60), rgba(212, 175, 55, 0.12) 50%, var(--o-60));
+  /* brilhos e halos: transparências do tom médio */
+  --o-06: color-mix(in srgb, var(--camp-ouro-2) 6%, transparent);
+  --o-12: color-mix(in srgb, var(--camp-ouro-2) 12%, transparent);
+  --o-25: color-mix(in srgb, var(--camp-ouro-2) 25%, transparent);
+  --o-40: color-mix(in srgb, var(--camp-ouro-2) 40%, transparent);
+  --o-60: color-mix(in srgb, var(--camp-ouro-2) 60%, transparent);
+  --cf-s: 12px;                                   /* um ponto da sarja da fibra */
 }
 @media (max-width: 767.98px) {
-  html.camp-on { --tz-l1: 28px; --tz-l2: 100px; }
+  html.camp-on { --tz-l1: 28px; --tz-l2: 40px; }
 }
 
 .camp-on .zbk-espaco { display: block; height: var(--altura-tarja); }
@@ -44,26 +70,106 @@ html.camp-on {
   .camp-on .zbk ~ nav#navigation { left: 0; width: 100%; border-radius: 0; }
 }
 
+.zbk, .zbk *, .zbk *::before, .zbk *::after,
+.zbk-faixa, .zbk-faixa *, .zbk-faixa *::before, .zbk-faixa *::after { box-sizing: border-box; }
+.zbk p, .zbk-faixa p { margin: 0; }
+.zbk__sr, .camp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* <svg> de definições do lacre: fora da tela, sem caixa (não usar display:none —
+   o Chrome não pinta gradientes definidos dentro de um SVG com display:none). */
+.z7-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.z0 { position: relative; display: inline-block; }       /* zero cortado do código */
+.z0::after {
+  content: "";
+  position: absolute;
+  left: 50%; top: 24%;
+  width: 0.11em; height: 54%;
+  background: var(--camp-ouro-2);
+  border-radius: 1px;
+  transform: translateX(-50%) rotate(32deg);
+}
+/* texto em ouro metálico (o gradiente recortado nas letras) */
+.camp-ouro-txt,
+.hero-black__txt,
+.camp-on #home .hero-camp__cupom,
+.bc-lacre__txt,
+.camp-on .plan-card.is-black .plan-card__price,
+.camp-on .plan-card.is-black .plan-card__chead--reward,
+.camp-on .plan-card.is-black .plan-card__panel--reward .plan-card__panel-title,
+.camp-on .plan-card.is-black .plan-card__cupom b,
+.mt-black .z7-btnx.z7-btnx--toggle.is-active .z7-btnx__label,
+.camp-on .plan-card.is-black .z7-btnx--card .z7-btnx__label {
+  background: var(--camp-grad-ouro-claro);
+  -webkit-background-clip: text;
+          background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+}
+
 /* =====================================================================
-   TARJA
+   FIBRA DE CARBONO (sarja 2×2 de carro de corrida), só CSS.
+   Preto de verdade, trama sutil + "verniz" no topo. A luz que passa por
+   cima é outro elemento (.zbk__luz / .bc-spec).
+   ===================================================================== */
+.zbk__fibra,
+.bc-fibra,
+.mt-black__fibra,
+.camp-on .hero-black::before {
+  --a: calc(var(--cf-s) / 4);
+  --b: calc(var(--cf-s) / 2);
+  position: absolute; inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    radial-gradient(140% 90% at 50% -25%, rgba(255, 255, 255, 0.06), transparent 62%),
+    linear-gradient(27deg, #0c0c0c var(--a), transparent var(--a)) 0 var(--a) / var(--cf-s) var(--cf-s),
+    linear-gradient(207deg, #0c0c0c var(--a), transparent var(--a)) var(--b) 0 / var(--cf-s) var(--cf-s),
+    linear-gradient(27deg, #191919 var(--a), transparent var(--a)) 0 var(--b) / var(--cf-s) var(--cf-s),
+    linear-gradient(207deg, #191919 var(--a), transparent var(--a)) var(--b) var(--a) / var(--cf-s) var(--cf-s),
+    linear-gradient(90deg, #111 var(--b), transparent var(--b)) 0 0 / var(--cf-s) var(--cf-s),
+    linear-gradient(#141414 25%, #0d0d0d 25%, #0d0d0d 50%, transparent 50%, transparent 75%, #1b1b1b 75%, #1b1b1b) 0 0 / var(--cf-s) var(--cf-s),
+    #070707;
+}
+/* reflexo de luz suave passando devagar (só transform; atrás do texto) */
+.zbk__luz {
+  position: absolute; top: 0; bottom: 0; left: 0;
+  z-index: 0;
+  width: 45%;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 18%, rgba(255, 255, 255, 0.03) 38%, rgba(255, 240, 200, 0.07) 50%, rgba(255, 255, 255, 0.03) 62%, transparent 82%);
+  transform: translateX(-120%);
+  animation: campLuz 9s cubic-bezier(0.45, 0, 0.3, 1) 1.5s infinite;
+  will-change: transform;
+}
+@keyframes campLuz { 0% { transform: translateX(-120%); } 45%, 100% { transform: translateX(260%); } }
+
+/* =====================================================================
+   TARJA — linha 1: timer · linha 2: letreiro infinito. A tarja inteira é
+   um link (#plan + Activation 50k: js/campanhaTarja.js).
    ===================================================================== */
 .camp-on .zbk {
-  --ink: rgba(255, 255, 255, 0.92);
-  --ink-2: rgba(255, 255, 255, 0.72);
   display: block;
   position: fixed;
   top: 0; left: 0; right: 0;
   z-index: 102;
   height: var(--altura-tarja);
   font-family: var(--tts), system-ui, sans-serif;
-  color: var(--ink);
+  color: #fff;
   -webkit-font-smoothing: antialiased;
 }
-.zbk, .zbk *, .zbk *::before, .zbk *::after,
-.zbk-faixa, .zbk-faixa *, .zbk-faixa *::before, .zbk-faixa *::after { box-sizing: border-box; }
-.zbk p, .zbk-faixa p { margin: 0; }
+.zbk__link {
+  display: block;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.zbk__link:focus-visible { outline: 2px solid var(--camp-ouro-1); outline-offset: -2px; }
 
-/* ---------- Linha 1: selo + timer ---------- */
+/* ---------- Linha 1: faixa de OURO METÁLICO com texto preto ----------
+   Fundo = os tons do --camp-grad-ouro, com as pontas clareadas (--camp-grad-ouro-claro):
+   o preto fica ≥ 4,5:1 no ponto mais escuro (≈6:1) e no mais claro (≈15:1). */
 .zbk__l1 {
   position: relative;
   height: var(--tz-l1);
@@ -72,63 +178,67 @@ html.camp-on {
   justify-content: center;
   gap: 14px;
   padding: 0 16px;
-  background: #000;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--camp-grad-ouro-claro);
+  color: #0b0b0b;
   font-size: 11.5px;
   line-height: 1;
   white-space: nowrap;
 }
-.zbk__l1::after {
+.zbk__l1::before {                       /* brilho que atravessa a faixa a cada ~6s (atrás do texto) */
+  content: "";
+  position: absolute; top: 0; bottom: 0; left: 0;
+  z-index: -1;
+  width: 28%;
+  background: linear-gradient(105deg, transparent 15%, rgba(255, 252, 240, 0) 32%, rgba(255, 252, 240, 0.5) 50%, rgba(255, 252, 240, 0) 68%, transparent 85%);
+  transform: translateX(-110%);
+  animation: zbkSheen 6s cubic-bezier(0.45, 0, 0.3, 1) 1s infinite;
+  will-change: transform;
+}
+@keyframes zbkSheen { 0% { transform: translateX(-110%); } 40%, 100% { transform: translateX(380%); } }
+.zbk__l1::after {                        /* fio escuro de 1px na base, separando do letreiro */
   content: "";
   position: absolute; left: 0; right: 0; bottom: 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(241, 195, 106, 0.45) 35%, rgba(241, 195, 106, 0.45) 65%, transparent);
+  background: rgba(0, 0, 0, 0.6);
 }
 .zbk__selo {
   display: inline-flex;
   align-items: center;
   gap: 7px;
   font-size: 10.5px;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--camp-ouro-1);
 }
 .zbk__selo-curto { display: none; }
-.zbk__pulse {
-  position: relative;
+.zbk__pulse {                            /* ponto preto piscando devagar */
   flex: none;
   width: 6px; height: 6px;
   border-radius: 50%;
-  background: var(--camp-ambar);
+  background: #0b0b0b;
+  animation: zbkPisca 2.4s ease-in-out infinite;
 }
-.zbk__pulse::after {
-  content: "";
-  position: absolute; inset: -4px;
-  border-radius: 50%;
-  border: 1px solid var(--camp-ambar);
-  opacity: 0;
-  animation: zbkPulse 2.4s ease-out infinite;
-}
-@keyframes zbkPulse {
-  0%   { transform: scale(0.5); opacity: 0.9; }
-  70%, 100% { transform: scale(1.5); opacity: 0; }
-}
-.zbk__tlabel { color: var(--ink-2); letter-spacing: 0.02em; }
+@keyframes zbkPisca { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+.zbk__tlabel { font-weight: 400; letter-spacing: 0.02em; }
 
 /* timer: células de largura fixa (anti-tremor); o dígito que muda entra
-   de baixo (JS, Web Animations); última hora = âmbar */
+   de baixo (JS, Web Animations). Na linha de ouro: preto 800; na última
+   hora ganha um fundinho preto com os dígitos em ouro (o padding já fica
+   reservado: entrar na última hora não desloca nada). */
 .zbk__timer {
   display: inline-flex;
   align-items: center;
   font-family: var(--ncs), var(--tts), sans-serif;
   font-size: 12.5px;
-  font-weight: 700;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
-  color: #fff;
 }
+.zbk__l1 .zbk__timer { padding: 3px 6px; border-radius: 4px; color: #0b0b0b; }
 .zbk__timer:not(.is-pronto) { opacity: 0; }       /* nunca mostra "00:00:00" antes do JS */
-.zbk__timer.is-pronto { transition: opacity 300ms ease, color 600ms ease; }
-.zbk__timer.is-final { color: var(--camp-ouro-2); }
+.zbk__timer.is-pronto { transition: opacity 300ms ease, color 600ms ease, background-color 600ms ease; }
+.zbk__l1 .zbk__timer.is-final { background: #0b0b0b; color: var(--camp-ouro-2); }
 .zbk__d {
   position: relative;
   display: inline-block;
@@ -141,740 +251,312 @@ html.camp-on {
 .zbk__d i { display: block; font-style: normal; }
 .zbk__c { display: inline-block; width: 0.42em; text-align: center; opacity: 0.55; }
 
-/* ---------- Linha 2: o palco ---------- */
+/* ---------- Linha 2: letreiro ---------- */
 .zbk__l2 {
   position: relative;
+  display: block;
   height: var(--tz-l2);
   overflow: hidden;
   isolation: isolate;
-  background: var(--camp-base);
+  background: #000;
 }
-.zbk__l2::before {                       /* céu + eco menta parado atrás do CTA */
+.zbk__l2::after {                       /* fios de ouro metálico em cima e embaixo */
   content: "";
   position: absolute; inset: 0;
-  z-index: 0;
-  background:
-    radial-gradient(260px 120px at calc(50% + 430px) 120%, rgba(63, 227, 166, 0.16), transparent 70%),
-    linear-gradient(180deg, #060908 0%, #000 100%);
-}
-.zbk__grao {
-  position: absolute; inset: 0;
-  z-index: 0;
-  opacity: 0.05;
+  z-index: 2;
   pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background:
+    linear-gradient(90deg, transparent, var(--camp-ouro-5) 18%, var(--camp-ouro-2) 38%, var(--camp-ouro-1) 50%, var(--camp-ouro-2) 62%, var(--camp-ouro-5) 82%, transparent) top / 100% 1px no-repeat,
+    linear-gradient(90deg, transparent, var(--camp-ouro-6) 18%, var(--camp-ouro-4) 40%, var(--camp-ouro-2) 50%, var(--camp-ouro-4) 60%, var(--camp-ouro-6) 82%, transparent) bottom / 100% 1px no-repeat;
 }
-.zbk__in {
+/* O trilho tem 8 grupos iguais; anda exatamente meio trilho (4 grupos) e
+   recomeça: sem emenda. Só aparece com as fontes prontas (a troca de fonte
+   muda larguras -> CLS); JS libera em fonts.ready, o CSS sozinho aos 3,5s. */
+.zbk__trilho {
   position: relative;
   z-index: 1;
-  height: 100%;
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: 0 24px;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 26px;
+  width: max-content;
+  height: 100%;
+  visibility: hidden;
+  animation: zbkLetreiro var(--zbk-dur, 56s) linear infinite, zbkMostra 0s linear 3.5s forwards;
+  will-change: transform;
 }
-/* O conteúdo da linha 2 só aparece com as fontes prontas (troca de fonte não
-   desloca nada visível -> CLS). JS libera em fonts.ready (máx. 2,5s); sem JS,
-   o CSS libera sozinho aos 3,5s. */
-.zbk__in { visibility: hidden; animation: zbkMostra 0s linear 3.5s forwards; }
-.zbk.is-fontes .zbk__in { visibility: visible; animation: zbkEntra 350ms ease-out both; }
+.zbk.is-fontes .zbk__trilho { visibility: visible; }
+@keyframes zbkLetreiro { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @keyframes zbkMostra { to { visibility: visible; } }
-.zbk__oferta { display: flex; align-items: center; gap: 24px; }
-.zbk__hero { display: flex; align-items: center; gap: 10px; }
-
-.zbk__ate {
-  align-self: flex-start;
-  margin-top: 3px;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--camp-ouro-1);
+.zbk__link:hover .zbk__trilho,
+.zbk__link:focus-visible .zbk__trilho { animation-play-state: paused; }
+.zbk__grupo {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  white-space: nowrap;
 }
-/* número + eclipse: o eclipse se ancora no próprio número */
-.zbk__num { position: relative; display: inline-block; }
-.zbk__pct {
-  position: relative;
-  display: inline-block;
-  min-width: 5.3em;          /* largura final de "85% OFF" reservada (com folga): a troca de fonte não move a linha (CLS) */
-  padding: 2px 4px 3px 0;
+.zbk__ouro {                             /* "80% OFF EM TODOS OS PLANOS": mesmo tamanho e peso */
+  padding: 3px 0;
   font-family: var(--ncs), var(--tts), sans-serif;
-  font-size: 40px;
+  font-size: 21px;
   font-weight: 800;
   line-height: 1;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-  background: linear-gradient(100deg, var(--camp-ouro-1) 0%, var(--camp-ouro-2) 46%, var(--camp-ouro-3) 100%);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  background: var(--camp-grad-ouro-num);
   -webkit-background-clip: text;
-  background-clip: text;
+          background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 0 16px rgba(233, 166, 64, 0.3));
 }
-.zbk__pct b { font-weight: inherit; }
-.zbk__count { display: inline-block; text-align: right; }
+.zbk__ouro b { font-weight: inherit; }
+.zbk__sep {
+  flex: none;
+  width: 7px; height: 7px;
+  margin: 0 28px;
+  rotate: 45deg;
+  background: var(--camp-grad-ouro);
+  box-shadow: 0 0 8px var(--o-40);
+}
+.zbk__pilar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #fff;
+}
+.zbk__pilar-selo { width: 22px; height: 22px; flex: none; }
 
-/* shimmer preso às letras: cópia clara do texto numa janela com máscara.
-   A janela anda para a direita e a cópia anda o mesmo tanto para a
-   esquerda -> o texto fica parado e só a luz atravessa. Só transform. */
-.zbk__brilho {
+@media (max-width: 767.98px) {
+  .zbk__l1 { gap: 10px; }
+  .zbk__tlabel { display: none; }
+  .zbk__ouro { font-size: 17px; background-image: var(--camp-grad-ouro-claro); }   /* 17px não é "texto grande": 4,5:1 */
+  .zbk__pilar { font-size: 12.5px; gap: 7px; }
+  .zbk__pilar-selo { width: 19px; height: 19px; }
+  .zbk__sep { width: 6px; height: 6px; margin: 0 20px; }
+  .zbk { --zbk-dur: 44s; }
+}
+@media (max-width: 359.98px) {
+  .zbk__selo-txt { display: none; }
+  .zbk__selo-curto { display: inline; }
+}
+
+/* =====================================================================
+   FAIXA da seção de planos — cabeçalho limpo da campanha, direto sobre o
+   fundo claro da seção (sem caixa, sem fundo, sem sombra), na largura do
+   card do plano (--plan-card-w, medido em js/sectionPlanos.js; 63,5rem
+   até medir = a largura do card no desktop).
+   Desktop: uma linha (~58px) — oferta à esquerda, timer no centro, cupom à
+   direita. < 1080 (coluna estreita): oferta em cima; timer e cupom lado a
+   lado (≤ ~100px).
+   Ouro ESCURO aqui (o claro some no fundo claro): --camp-grad-ouro-escuro
+   usa só os tons médios/escuros; o mais claro (#a8812a) dá ≥ 3:1 no número
+   grande. Texto pequeno é preto/cinza escuro.
+   ===================================================================== */
+html.camp-on {
+  --camp-grad-ouro-escuro: linear-gradient(135deg,
+    var(--camp-ouro-6) 0%, var(--camp-ouro-5) 28%, var(--camp-ouro-4) 50%, var(--camp-ouro-5) 72%, var(--camp-ouro-6) 100%);
+}
+.camp-on .zbk-faixa {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  column-gap: 2rem;
+  width: min(100%, var(--plan-card-w, 63.5rem));
+  min-height: 5.8rem;
+  margin: 0 auto;
+  padding: 0 0 1.4rem;
+  color: #0b0b0b;
+  font-family: var(--tts), system-ui, sans-serif;
+  text-align: left;
+}
+.camp-on .zbk-faixa::after {             /* fio fino em ouro escuro, separando das abas */
+  content: "";
+  position: absolute; left: 0; right: 0; bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--camp-ouro-5) 12%, var(--camp-ouro-4) 50%, var(--camp-ouro-5) 88%, transparent);
+}
+
+/* oferta: "80% OFF" em ouro escuro + "em todos os planos" em preto, mesmo tamanho e peso */
+.zbk-faixa__oferta {
+  justify-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15em;
+  margin: 0;
+  font-family: var(--ncs), var(--tts), sans-serif;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+.zbk-faixa__gold {
+  position: relative;
+  display: inline-block;
+  align-self: flex-start;
+  background: var(--camp-grad-ouro-escuro);
+  -webkit-background-clip: text;
+          background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+.zbk-faixa__gold b { font-weight: inherit; }
+.zbk__count { display: inline-block; text-align: right; }
+/* brilho sutil passando: cópia do texto numa janela com máscara (só transform) */
+.zbk-faixa__shine {
   position: absolute; inset: 0;
   overflow: hidden;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(100deg, transparent 38%, rgba(0, 0, 0, 0.9) 50%, transparent 62%);
-  mask-image: linear-gradient(100deg, transparent 38%, rgba(0, 0, 0, 0.9) 50%, transparent 62%);
+  -webkit-mask-image: linear-gradient(100deg, transparent 36%, rgba(0, 0, 0, 0.8) 50%, transparent 64%);
+          mask-image: linear-gradient(100deg, transparent 36%, rgba(0, 0, 0, 0.8) 50%, transparent 64%);
   transform: translateX(-100%);
-  animation: zbkJanela 5s cubic-bezier(0.45, 0, 0.3, 1) 1.8s infinite;
+  animation: campJanela 7s cubic-bezier(0.45, 0, 0.3, 1) 2s infinite;
 }
-.zbk__brilho > span {
+.zbk-faixa__shine > span {
   display: block;
-  padding: 2px 4px 3px 0;
   white-space: nowrap;
-  color: rgba(255, 244, 214, 0.9);
+  color: var(--camp-ouro-3);
+  -webkit-text-fill-color: var(--camp-ouro-3);
   transform: translateX(100%);
-  animation: zbkCopia 5s cubic-bezier(0.45, 0, 0.3, 1) 1.8s infinite;
+  animation: campCopia 7s cubic-bezier(0.45, 0, 0.3, 1) 2s infinite;
 }
-@keyframes zbkJanela { 0% { transform: translateX(-100%); } 32%, 100% { transform: translateX(100%); } }
-@keyframes zbkCopia  { 0% { transform: translateX(100%); }  32%, 100% { transform: translateX(-100%); } }
+@keyframes campJanela { 0% { transform: translateX(-100%); } 30%, 100% { transform: translateX(100%); } }
+@keyframes campCopia  { 0% { transform: translateX(100%); }  30%, 100% { transform: translateX(-100%); } }
+.zbk-faixa__todos { color: #0b0b0b; }
 
-.zbk__todos {
-  font-size: 15px;
+/* timer: rótulo pequeno em cima, dígitos pretos 800 tabulares, ":" em ouro escuro */
+.zbk-faixa__relogio {
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+}
+.zbk-faixa__rot {
+  font-size: 1rem;
   font-weight: 600;
-  line-height: 1.15;
-  color: rgba(255, 255, 255, 0.88);
-  white-space: nowrap;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #4a4a4a;
 }
+.zbk-faixa__timer { font-size: 2.2rem; line-height: 1; color: #0b0b0b; }
+.zbk-faixa__timer .zbk__d { height: 1.1em; line-height: 1.1em; width: 0.72em; }
+.zbk-faixa__sep { margin: 0 0.08em; color: var(--camp-ouro-5); }
+.zbk-faixa__timer.is-final { color: var(--camp-ouro-6); }
 
-/* ---------- Eclipse: disco escuro com aro aceso, nascendo sob o número ---------- */
-/* Fora do fluxo: ancorado na tarja/faixa (que não se movem) e levado para baixo do
-   número por transform (js/campanhaTarja.js -> --ecl-x/--ecl-y). Trocas de fonte que
-   movem a linha não arrastam o disco por layout -> sem CLS. Valores padrão = 1º paint. */
-.zbk__eclipse {
-  position: absolute; left: 50%; top: 0;
-  z-index: 0;
-  pointer-events: none;
-  transform: translate(var(--ecl-x, -252px), var(--ecl-y, 57px));
-}
-.zbk__eclipse.is-pos { transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1); }
-.zbk-faixa .zbk__eclipse { --ecl-x: -12rem; --ecl-y: 7.6rem; }
-.zbk__eclipse i {
-  position: absolute;
-  left: calc(var(--d) / -2);
-  width: var(--d); height: var(--d);
-  border-radius: 50%;
-  will-change: transform, opacity;
-}
-.zbk__disco {                            /* aro sempre aceso + 2 pontos quentes que giram */
-  --d: 760px;
-  top: 4px;
-  background:
-    radial-gradient(closest-side, #000 98.3%, transparent 99.3%),
-    conic-gradient(from 0deg,
-      rgba(233, 166, 64, 0.45) 0deg, rgba(255, 232, 178, 1) 40deg, rgba(233, 166, 64, 0.45) 85deg,
-      rgba(233, 166, 64, 0.3) 180deg, rgba(255, 232, 178, 0.95) 220deg, rgba(233, 166, 64, 0.45) 265deg, rgba(233, 166, 64, 0.45) 360deg);
-  animation: zbkGira 30s linear infinite;
-}
-.zbk__coroa {                            /* halo âmbar por fora do aro, respirando */
-  --d: 840px;
-  top: -36px;
-  background: radial-gradient(closest-side, transparent 88%, rgba(233, 166, 64, 0.4) 90.6%, rgba(233, 166, 64, 0.08) 93.5%, transparent 96%);
-  animation: zbkCoroa 6s ease-in-out infinite alternate;
-}
-.zbk__reflexo {                          /* brilho dos pontos quentes na coroa */
-  --d: 840px;
-  top: -36px;
-  background: conic-gradient(from 0deg, transparent 10deg, rgba(255, 220, 150, 0.45) 40deg, transparent 75deg,
-    transparent 190deg, rgba(255, 220, 150, 0.38) 220deg, transparent 255deg);
-  -webkit-mask: radial-gradient(closest-side, transparent 89.5%, #000 90.8%, transparent 94%);
-  mask: radial-gradient(closest-side, transparent 89.5%, #000 90.8%, transparent 94%);
-  animation: zbkGira 30s linear infinite;
-}
-@keyframes zbkGira { to { transform: rotate(360deg); } }
-@keyframes zbkCoroa { from { opacity: 0.45; } to { opacity: 1; } }
-/* entrada: a luz acende devagar (só opacity) */
-.zbk__eclipse { animation: zbkEntra 1400ms ease-out both; }
-@media (max-width: 767.98px) {
-  .zbk__l2 .zbk__eclipse { --ecl-x: -62px; --ecl-y: 46px; }
-  .zbk-faixa .zbk__eclipse { --ecl-x: -6rem; --ecl-y: 6.4rem; }
-}
-@keyframes zbkEntra { from { opacity: 0; } to { opacity: 1; } }
-
-/* ---------- cupom, CTA ---------- */
+/* cupom: ticket com fio tracejado em ouro escuro, fundo quase transparente */
 .zbk__cupom {
+  justify-self: end;
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  height: 40px;
-  padding: 0 0 0 14px;
-  border: 1px dashed rgba(241, 195, 106, 0.5);
-  border-radius: 8px;
-  background: rgba(6, 9, 8, 0.8);          /* quase opaco: o código nunca disputa com a luz */
-  color: var(--ink);
+  gap: 0.9rem;
+  height: 4.4rem;
+  padding: 0 0 0 1.3rem;
+  border: 1px dashed var(--camp-ouro-5);
+  border-radius: 0.8rem;
+  background: rgba(212, 175, 55, 0.07);
+  color: #0b0b0b;
   font: inherit;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 180ms ease, border-color 180ms ease;
+  transition: background-color 180ms ease;
 }
-.zbk__cupom:hover { background: rgba(22, 18, 9, 0.88); border-color: rgba(241, 195, 106, 0.75); }
+.zbk__cupom:hover { background: rgba(212, 175, 55, 0.15); }
+.zbk__cupom:focus-visible { outline: 2px solid var(--camp-ouro-5); outline-offset: 3px; }
 .zbk__cupom-rot {
-  font-size: 9.5px;
+  font-size: 0.95rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.66);
+  color: #4a4a4a;
 }
 .zbk__code {
   font-family: var(--ncs), var(--tts), sans-serif;
-  font-size: 15px;
+  font-size: 1.7rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  color: var(--camp-ouro-2);
+  line-height: 1;
+  letter-spacing: 0.06em;
+  color: #0b0b0b;
 }
-.z0 { position: relative; display: inline-block; }       /* zero cortado */
-.z0::after {
-  content: "";
-  position: absolute;
-  left: 50%; top: 24%;
-  width: 1.6px; height: 54%;
-  background: currentColor;
-  border-radius: 1px;
-  transform: translateX(-50%) rotate(32deg);
-}
+.zbk__code .z0::after { background: currentColor; }
 .zbk__stub {
   position: relative;
   align-self: stretch;
-  width: 38px;
+  width: 4rem;
   display: grid;
   place-items: center;
-  border-left: 1px dashed rgba(241, 195, 106, 0.4);
-  color: rgba(255, 255, 255, 0.75);
+  border-left: 1px dashed var(--camp-ouro-5);
+  color: #0b0b0b;
 }
-.zbk__stub-ic { width: 15px; height: 15px; transition: opacity 160ms ease; }
+.zbk__stub-ic { width: 1.7rem; height: 1.7rem; transition: opacity 160ms ease; }
 .zbk__stub-ok {
   position: absolute;
   top: -1px; bottom: -1px; right: -1px;
   display: flex; align-items: center;
-  padding: 0 12px;
-  border-radius: 0 8px 8px 0;
-  background: #0d1f18;
-  color: var(--camp-menta);
-  font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
+  padding: 0 1.2rem;
+  border-radius: 0 0.8rem 0.8rem 0;
+  background: #0b0b0b;
+  color: var(--camp-ouro-2);
+  font-size: 1.15rem; font-weight: 800; letter-spacing: 0.04em;
   opacity: 0;
-  transform: translateX(4px);
+  transform: scale(0.94);                 /* encolhe por dentro: nada sai da caixa da faixa */
   transition: opacity 160ms ease, transform 160ms ease;
   pointer-events: none;
 }
 .zbk__cupom.is-copied .zbk__stub-ic { opacity: 0; }
 .zbk__cupom.is-copied .zbk__stub-ok { opacity: 1; transform: none; }
-.zbk__sr, .camp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-.zbk__cta {
-  --r: 12px; --cr: 9px; --in: 4px; --capw: 34px;
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  height: 40px;
-  padding-left: 18px;
-  padding-right: calc(var(--capw) + var(--in) + 12px);
-  border-radius: var(--r) 0 var(--r) 0;          /* geometria da marca (z7-btnx) */
-  background: var(--camp-cta-bg);
-  color: var(--camp-cta-ink);
-  text-decoration: none;
-  font-family: var(--ncs), var(--tts), sans-serif;
-  font-size: 12.5px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  line-height: 1;
-  white-space: nowrap;
-  transition: background-color 180ms ease;
-}
-.zbk__cta:hover { background: #fff; }
-.zbk__cta-cap {
-  position: absolute;
-  top: var(--in); right: var(--in);
-  width: var(--capw);
-  height: calc(100% - var(--in) * 2);
-  display: grid; place-items: center;
-  border-radius: var(--cr) 0 var(--cr) var(--cr);
-  background: linear-gradient(135deg, var(--camp-ouro-2), var(--camp-ouro-3));
-  color: #1b1204;
-}
-.zbk__cta-cap svg { width: 16px; height: 16px; transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1); }
-.zbk__cta:hover .zbk__cta-cap svg { transform: translateX(3px); }
-.zbk__cupom:focus-visible, .zbk__cta:focus-visible { outline: 2px solid var(--camp-ouro-2); outline-offset: 3px; }
-
-/* ---------- larguras intermediárias ---------- */
-@media (max-width: 1279.98px) {
-  .zbk__in { gap: 20px; }
-  .zbk__oferta { gap: 18px; }
-}
-@media (max-width: 1023.98px) {
-  .zbk__in { gap: 14px; padding: 0 16px; }
-  .zbk__oferta { gap: 12px; }
-  .zbk__cupom-rot { display: none; }
-  .zbk__pct { font-size: 33px; }
-  .zbk__todos { font-size: 13px; white-space: normal; max-width: 9.5em; }
-}
-
-/* ---------- celular (< 768): dois andares, máx. 100px ---------- */
-@media (max-width: 767.98px) {
-  .zbk__l1 { gap: 10px; }
-  .zbk__tlabel { display: none; }
-  .zbk__l2::before { background: linear-gradient(180deg, #060908 0%, #000 100%); }
-  .zbk__in {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    grid-template-areas: "o o" "c a";
-    align-content: center;
-    gap: 7px 8px;
-    padding: 0 16px;
-  }
-  .zbk__oferta { grid-area: o; display: grid; grid-template-columns: auto auto; justify-content: center; align-items: baseline; column-gap: 8px; row-gap: 3px; }
-  .zbk__hero { gap: 6px; align-items: baseline; }
-  .zbk__ate { align-self: auto; margin-top: 0; font-size: 10px; }
-  .zbk__pct { font-size: 26px; }
-  .zbk__todos { font-size: 13px; white-space: nowrap; max-width: none; color: var(--camp-ouro-1); }
-  .zbk__cupom { grid-area: c; height: 44px; gap: 8px; padding-left: 12px; }
-  .zbk__cta { grid-area: a; height: 44px; justify-content: center; font-size: 12px; padding-left: 14px; }
-  /* arco nasce ABAIXO da linha "ATÉ 85% OFF em todos os planos" */
-  .zbk__disco { --d: 520px; top: 21px; }
-  .zbk__coroa { --d: 580px; top: -9px; }
-  .zbk__reflexo { display: none; }
-}
-@media (max-width: 359.98px) {
-  .zbk__selo-txt { display: none; }
-  .zbk__selo-curto { display: inline; }
-  .zbk__pct { font-size: 23px; }
-  .zbk__todos { font-size: 12px; }
-  .zbk__in { padding: 0 10px; column-gap: 6px; }
-  .zbk__cupom { padding-left: 10px; gap: 6px; }
-  .zbk__code { font-size: 13.5px; letter-spacing: 0.05em; }
-  .zbk__stub { width: 32px; }
-  .zbk__cta { --capw: 30px; padding-left: 12px; font-size: 11px; letter-spacing: 0.04em; }
-}
-
-/* =====================================================================
-   FAIXA da seção de planos — mini-tarja (linha fina + oferta)
-   ===================================================================== */
-/* ---------- raiz ---------- */
-.camp-on .zbk-faixa {
-  --ink: rgba(255, 255, 255, 0.92);
-  --ink-2: rgba(255, 255, 255, 0.72);
-  --faixa-r: 1.8rem;
-  display: block;
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  width: min(100%, 110rem);
-  margin: 0 auto 2.4rem;
-  border-radius: var(--faixa-r);
-  min-height: 14rem;                                   /* altura reservada — sem CLS */
-  background:
-    radial-gradient(120% 140% at 15% 50%, rgba(23, 20, 16, 0.95), #060604 65%, #050404 100%);
-  box-shadow: 0 2.4rem 5.6rem -2.4rem rgba(0, 0, 0, 0.7);
-  color: var(--ink);
-  font-family: var(--tts), system-ui, sans-serif;
-  text-align: left;
-}
-.zbk-faixa .zbk__grao { border-radius: inherit; }
-
-/* Borda em gradiente (ouro translúcido → transparente → menta translúcida).
-   Desenhada por um ::before em cima, sem adicionar peso ao layout.          */
-.camp-on .zbk-faixa::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(135deg,
-    rgba(241, 195, 106, 0.7) 0%,
-    rgba(241, 195, 106, 0.12) 28%,
-    rgba(255, 255, 255, 0.02) 55%,
-    rgba(63, 227, 166, 0.35) 95%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-          mask-composite: exclude;
-  pointer-events: none;
-}
-
-/* Halo âmbar suave "respirando" atrás do número (contido pela faixa) */
-.camp-on .zbk-faixa__halo {
-  position: absolute;
-  left: 18%;
-  top: 50%;
-  width: 24rem;
-  height: 24rem;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(closest-side, rgba(233, 166, 64, 0.22), transparent 72%);
-  pointer-events: none;
-  z-index: 0;
-  animation: zbkFaixaHalo 5s ease-in-out infinite alternate;
-  will-change: opacity;
-}
-@keyframes zbkFaixaHalo { from { opacity: 0.55; } to { opacity: 1; } }
-
-/* ---------- grid: 3 colunas × 2 linhas (selo em cima do oferta) ---------- */
-.zbk-faixa__grid {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 0.9fr);
-  grid-template-rows: auto 1fr;
-  column-gap: 2.8rem;
-  row-gap: 0.6rem;
-  align-items: center;
-  padding: 1.8rem 2.6rem;
-  min-height: 14rem;
-}
-.zbk-faixa__selo   { grid-column: 1; grid-row: 1; align-self: end; justify-self: start; }
-.zbk-faixa__oferta { grid-column: 1; grid-row: 2; align-self: start; }
-.zbk-faixa__clock  { grid-column: 2; grid-row: 1 / span 2; }
-.zbk-faixa__acao   { grid-column: 3; grid-row: 1 / span 2; }
-
-/* ============================================================
-   ECLIPSE da faixa — aro dourado atrás do número.
-   NÃO é um disco preto: o centro é totalmente transparente (nada
-   fica coberto), e a parte de baixo DISSOLVE num mask antes de
-   encostar na borda da caixa. Sem rotação (é só o aro).
-   ============================================================ */
-.zbk-faixa__oferta {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-.zbk-faixa__oferta .zbk__eclipse {
-  z-index: -1;                            /* abaixo de TODOS os filhos do grid */
-  pointer-events: none;
-}
-.zbk-faixa__oferta .zbk__eclipse i {
-  position: absolute;
-  left: calc(var(--d) / -2);
-  top: 0;
-  width: var(--d); height: var(--d);
-  border-radius: 50%;
-  will-change: opacity;
-}
-.zbk-faixa .zbk__disco {
-  --d: 18rem;
-  top: calc(var(--d) / -2);
-  /* Anel fino dourado (centro transparente — não cobre texto) */
-  background: radial-gradient(closest-side,
-    transparent 72%,
-    rgba(255, 215, 150, 0.35) 85%,
-    rgba(233, 166, 64, 0.72) 90%,
-    rgba(233, 166, 64, 0.22) 96%,
-    transparent 100%);
-  /* Fade do hemisfério inferior → dissolve antes da borda da faixa */
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 52%, rgba(0,0,0,0.65) 72%, transparent 100%);
-          mask-image: linear-gradient(180deg, #000 0%, #000 52%, rgba(0,0,0,0.65) 72%, transparent 100%);
-  animation: none;                         /* sem rotação */
-  opacity: 0.9;
-}
-.zbk-faixa .zbk__coroa {
-  --d: 26rem;
-  top: calc(var(--d) / -2);
-  background: radial-gradient(closest-side,
-    rgba(233, 166, 64, 0.22) 0%,
-    rgba(233, 166, 64, 0.06) 48%,
-    transparent 72%);
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 100%);
-          mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 100%);
-  animation: zbkCoroa 6s ease-in-out infinite alternate;
-}
-.zbk-faixa .zbk__reflexo { display: none; }
-
-.zbk-faixa__selo { font-size: 1.05rem; }
-.zbk-faixa__mega {
-  display: inline-flex;
-  align-items: flex-start;
-  gap: 0.8rem;
-  margin: 0;
-  line-height: 1;
-}
-.zbk-faixa__ate {
-  margin-top: 0.3rem;
-  font-size: 1.1rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--camp-ouro-1);
-}
-.zbk-faixa__num { position: relative; display: inline-block; }
-.zbk-faixa__gold {
-  position: relative;
-  display: inline-block;
-  min-width: 7em;                                      /* reserva de "85% OFF" (sem CLS) */
-  padding: 0.2rem 0.3rem 0.3rem 0;
-  font-family: var(--ncs), var(--tts), sans-serif;
-  font-size: 5.2rem;                                   /* ~52px no desktop padrão */
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  background: linear-gradient(100deg, var(--camp-ouro-1), var(--camp-ouro-2) 46%, var(--camp-ouro-3));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 0 20px rgba(233, 166, 64, 0.25));
-}
-.zbk-faixa__gold b { font-weight: inherit; }
-.zbk-faixa__gold .zbk__count { display: inline-block; text-align: right; }
-/* Shimmer preso às letras (mesma mecânica da tarja) */
-.zbk-faixa__shine {
-  position: absolute; inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(100deg, transparent 38%, rgba(0, 0, 0, 0.9) 50%, transparent 62%);
-          mask-image: linear-gradient(100deg, transparent 38%, rgba(0, 0, 0, 0.9) 50%, transparent 62%);
-  transform: translateX(-100%);
-  animation: zbkJanela 5s cubic-bezier(0.45, 0, 0.3, 1) 1.8s infinite;
-}
-.zbk-faixa__shine > span {
-  display: block;
-  padding: 2px 4px 3px 0;
-  white-space: nowrap;
-  color: rgba(255, 244, 214, 0.9);
-  transform: translateX(100%);
-  animation: zbkCopia 5s cubic-bezier(0.45, 0, 0.3, 1) 1.8s infinite;
-}
-
-.zbk-faixa__todos {
-  font-size: 1.3rem;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.78);
-}
-
-/* ============================================================
-   ZONA CENTRO — timer painel (HH : MM : SS + rótulos)
-   ============================================================ */
-.zbk-faixa__clock {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.9rem;
-  text-align: center;
-}
-.zbk-faixa__clock-label {
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.58);
-}
-.zbk-faixa .zbk__timer.zbk-faixa__timer {
-  display: inline-flex;
-  align-items: flex-start;
-  gap: 0.8rem;
-  font-size: 1rem;                                    /* reset do tamanho antigo */
-}
-.zbk-faixa__cell {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.35rem;
-  min-width: 5.6rem;
-  padding: 0.55rem 0.8rem 0.7rem;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 0.8rem;
-  background: rgba(255, 255, 255, 0.05);
-}
-.zbk-faixa__cell-num {
-  display: inline-flex;
-  align-items: baseline;
-  font-family: var(--ncs), var(--tts), sans-serif;
-  font-size: 3rem;                                    /* ~30px tabular */
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  line-height: 1;
-  color: #fff;
-  font-variant-numeric: tabular-nums;
-}
-.zbk-faixa__cell-num .zbk__d {
-  display: inline-block;
-  width: 1ch;
-  text-align: center;
-}
-.zbk-faixa__cell-u {
-  font-size: 0.95rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.52);
-}
-.zbk-faixa__cell-sep {
-  align-self: center;
-  margin-top: -1.3rem;                                /* compensa altura do rótulo */
-  font-size: 2.6rem;
-  font-weight: 700;
-  line-height: 1;
-  color: rgba(255, 255, 255, 0.3);
-}
-/* Última hora: dígitos âmbar (como na tarja). .is-final é posto pelo JS. */
-.zbk-faixa .zbk__timer.is-final .zbk-faixa__cell-num,
-.zbk-faixa .zbk__timer.is-final .zbk-faixa__cell-sep {
-  color: var(--camp-ouro-2);
-}
-/* CLS: labels/unidades visíveis desde o 1º paint; só os dígitos ficam
-   ocultos até o JS pintar o 1º tick (anula o opacity: 0 herdado). */
-.zbk-faixa .zbk__timer:not(.is-pronto) { opacity: 1; }
-.zbk-faixa .zbk__timer:not(.is-pronto) .zbk-faixa__cell-num,
-.zbk-faixa .zbk__timer:not(.is-pronto) .zbk-faixa__cell-sep { visibility: hidden; }
-
-/* ============================================================
-   ZONA DIREITA — ação (cupom + rodapé "Aplique no checkout")
-   ============================================================ */
-.zbk-faixa__acao {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.7rem;
-}
-.zbk-faixa__cupom { height: 4.6rem; padding-left: 1.4rem; }
-.zbk-faixa__cupom .zbk__code { font-size: 1.55rem; }
-.zbk-faixa__cupom .zbk__stub { width: 4rem; }
-.zbk-faixa__apply {
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.55);
-}
-
-/* ---------- larguras intermediárias ---------- */
-@media (max-width: 1279.98px) {
-  .zbk-faixa__grid { column-gap: 2rem; padding: 1.5rem 2rem; }
-  .zbk-faixa__gold { font-size: 4.4rem; }
-  .zbk-faixa__cell-num { font-size: 2.6rem; }
-  .zbk-faixa__cell { min-width: 5rem; }
-  .zbk-faixa__cell-sep { font-size: 2.2rem; }
-}
-@media (max-width: 1023.98px) {
-  .zbk-faixa__grid {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    grid-template-rows: auto auto auto;
-    column-gap: 2rem; row-gap: 1.2rem;
-  }
-  .zbk-faixa__clock  { grid-column: 2; grid-row: 1 / span 2; }
-  .zbk-faixa__acao   { grid-column: 1 / -1; grid-row: 3; flex-direction: row; justify-content: center; gap: 1.2rem; align-items: center; }
-  .zbk-faixa__apply  { align-self: center; }
-  .zbk-faixa__gold   { font-size: 4rem; }
-}
-
-/* ============================================================
-   CELULAR (<768) — layout de 3 linhas, altura-alvo ~170px.
-   Linha 1: selo | timer compacto inline (HH:MM:SS tabular 16px,
-            sem caixinhas, sem rótulos horas/min/seg).
-   Linha 2: "ATÉ 85% OFF" (~34px) + "em todos os planos" abaixo.
-   Linha 3: cupom BLACK07 largura toda + "Aplique" compacto.
-   Eclipse removido (fica só o halo suave do .zbk-faixa__halo).
-   ============================================================ */
-@media (max-width: 767.98px) {
+/* < 1080 a seção de planos vira uma coluna estreita (layout de celular):
+   oferta centralizada em cima; timer e cupom lado a lado embaixo */
+@media (max-width: 1079.98px) {
   .camp-on .zbk-faixa {
-    margin-bottom: 1.6rem;
-    border-radius: 1.4rem;
+    grid-template-columns: auto auto;
+    grid-template-areas: "o o" "t c";
+    justify-content: space-between;
+    row-gap: 1rem;
+    column-gap: 1.2rem;
     min-height: 0;
+    padding-bottom: 1.2rem;
   }
-  .zbk-faixa__grid {
-    grid-template-columns: 1fr auto;
-    grid-template-rows: auto auto auto;
-    column-gap: 1rem; row-gap: 0.7rem;
-    padding: 1rem 1.2rem 1.1rem;
-    min-height: 0;
-    align-items: center;
-  }
-  .zbk-faixa__selo   { grid-column: 1; grid-row: 1; align-self: center; justify-self: start; font-size: 0.95rem; }
-  .zbk-faixa__clock  { grid-column: 2; grid-row: 1; flex-direction: row; align-items: center; gap: 0; align-self: center; }
-  .zbk-faixa__oferta { grid-column: 1 / -1; grid-row: 2; align-items: center; text-align: center; gap: 0.25rem; }
-  .zbk-faixa__acao   { grid-column: 1 / -1; grid-row: 3; flex-direction: row; justify-content: stretch; align-items: center; gap: 0; }
-
-  /* Esconde o rótulo "A oferta termina em" no celular; o timer ao
-     lado do selo já se explica. Mantém o aria-label do timer. */
-  .zbk-faixa__clock-label { display: none; }
-
-  /* Timer compacto inline: HH:MM:SS tabular, sem células, sem rótulos. */
-  .zbk-faixa .zbk__timer.zbk-faixa__timer {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0;
-    font-size: 1rem;
-  }
-  .zbk-faixa__cell {
-    flex: 0 0 auto;
-    min-width: 0;
-    padding: 0;
-    border: none;
-    background: transparent;
-    flex-direction: row;
-    gap: 0;
-  }
-  .zbk-faixa__cell-num {
-    font-size: 1.6rem;                                /* ~16px tabular */
-    letter-spacing: 0.02em;
-  }
-  .zbk-faixa__cell-u { display: none; }
-  .zbk-faixa__cell-sep {
-    margin: 0 0.25rem;
-    font-size: 1.6rem;
-    color: rgba(255, 255, 255, 0.55);
-  }
-
-  /* Número + subtítulo centralizado em uma linha vertical compacta. */
-  .zbk-faixa__mega   { justify-content: center; align-items: baseline; gap: 0.5rem; }
-  .zbk-faixa__ate    { margin-top: 0.15rem; font-size: 0.85rem; letter-spacing: 0.18em; }
-  .zbk-faixa__gold   { font-size: 3.4rem; min-width: 6.4em; }
-  .zbk-faixa__todos  { font-size: 1.05rem; }
-
-  /* Eclipse sai do celular — fica só o halo suave do .zbk-faixa__halo. */
-  .zbk-faixa__oferta .zbk__eclipse { display: none; }
-  .camp-on .zbk-faixa__halo { left: 50%; top: 50%; width: 18rem; height: 18rem; opacity: 0.6; }
-
-  /* Cupom largura toda; "Aplique no checkout" vira hint à esquerda do código.
-     Sem "Aplique" separado embaixo. */
-  .zbk-faixa__cupom { flex: 1 1 auto; height: 4rem; padding-left: 1.1rem; }
-  .zbk-faixa__cupom .zbk__code { font-size: 1.4rem; }
-  .zbk-faixa__cupom .zbk__cupom-rot { display: none; }    /* economiza largura */
-  .zbk-faixa__cupom .zbk__stub { width: 3.4rem; }
-  .zbk-faixa__apply { display: none; }
+  .zbk-faixa__oferta { grid-area: o; justify-self: center; flex-direction: row; gap: 0.3em; font-size: 1.6rem; }
+  .zbk-faixa__gold { align-self: auto; }
+  .zbk-faixa__relogio { grid-area: t; align-items: flex-start; gap: 0.3rem; }
+  .zbk-faixa__rot { font-size: 0.85rem; }
+  .zbk-faixa__timer { font-size: 1.8rem; }
+  .zbk__cupom { grid-area: c; height: 4rem; padding-left: 1.1rem; gap: 0.7rem; }
+  .zbk__code { font-size: 1.5rem; }
+  .zbk__stub { width: 3.6rem; }
 }
 @media (max-width: 359.98px) {
-  .zbk-faixa__grid { padding: 0.9rem 1rem 1rem; }
-  .zbk-faixa__gold { font-size: 3rem; }
-  .zbk-faixa__cell-num { font-size: 1.4rem; }
-  .zbk-faixa__cell-sep { font-size: 1.4rem; }
-  .zbk-faixa__cupom .zbk__code { font-size: 1.25rem; }
-  /* A regra global (<360) esconde o selo-txt e mostra o selo-curto.
-     Na faixa não existe selo-curto, então mantemos o texto completo. */
-  .zbk-faixa__selo .zbk__selo-txt { display: inline; font-size: 0.75rem; letter-spacing: 0.1em; }
+  .zbk-faixa__oferta { font-size: 1.35rem; }
+  .zbk__cupom-rot { display: none; }
+  .zbk-faixa__timer { font-size: 1.6rem; }
 }
 
 /* =====================================================================
-   SEÇÃO DE PLANOS — 50k em destaque, selos e borda do card
-   (elementos criados por js/sectionPlanos.js só com a campanha ativa)
+   SEÇÃO DE PLANOS — destaque opcional do capital (destacarVisualmente),
+   selo do card e borda (criados por js/sectionPlanos.js)
    ===================================================================== */
-.camp-on .seg__option.camp-dest::after {            /* anel âmbar, pulso lento */
+.camp-on .seg__option.camp-dest::after {            /* anel de ouro, pulso lento */
   content: "";
   position: absolute;
   inset: 2px;
   border-radius: 999px;
-  box-shadow: 0 0 0 1.5px rgba(233, 166, 64, 0.7), 0 0 1.4rem rgba(233, 166, 64, 0.4);
+  box-shadow: 0 0 0 1px var(--camp-ouro-2), 0 0 1.4rem var(--o-40);
   pointer-events: none;
   animation: campAnel 3s ease-in-out infinite;
 }
 @keyframes campAnel { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
 .camp-on .seg__option.camp-dest.is-sem-selo::after { display: none; }
-
 .camp-on .camp-seg-selo {
   display: inline-block;
   margin-left: 0.5rem;
   padding: 0.2rem 0.5rem;
   border-radius: 999px;
-  background: linear-gradient(135deg, var(--camp-ouro-1), var(--camp-ouro-2) 55%, var(--camp-ouro-3));
-  color: #241604;
+  background: var(--camp-grad-ouro-claro);
+  color: #0b0b0b;
   font-family: var(--ncs), var(--tts), sans-serif;
   font-size: 0.9rem;
   font-weight: 800;
@@ -884,7 +566,7 @@ html.camp-on {
   pointer-events: none;
 }
 .camp-on .camp-seg-selo:empty { display: none; }
-@media (min-width: 1080px) {                         /* acima do botão (sem rolagem lateral) */
+@media (min-width: 1080px) {
   .camp-on .camp-seg-selo {
     position: absolute;
     left: 50%; bottom: 100%;
@@ -892,43 +574,46 @@ html.camp-on {
     transform: translate(-50%, -0.5rem);
     padding: 0.3rem 0.8rem;
     font-size: 1.05rem;
-    box-shadow: 0 0.6rem 1.6rem -0.4rem rgba(233, 166, 64, 0.55);
+    box-shadow: 0 0.6rem 1.6rem -0.4rem var(--o-60);
   }
   .camp-on .camp-seg-selo::after {
     content: "";
     position: absolute; left: 50%; top: 100%;
     border: 0.4rem solid transparent;
-    border-top-color: var(--camp-ouro-2);
+    border-top-color: var(--camp-ouro-3);
     transform: translateX(-50%);
   }
 }
-
 .camp-on .plan-card.camp-card-dest .camp-card-borda {
   display: block;
   position: absolute; inset: 0;
   z-index: 3;
   border-radius: inherit;
-  padding: 1.5px;
-  background: linear-gradient(135deg, rgba(241, 195, 106, 0.95), rgba(233, 166, 64, 0.45) 40%, rgba(63, 227, 166, 0.55));
+  padding: 1px;
+  background: var(--camp-grad-ouro);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
-  mask-composite: exclude;
+          mask-composite: exclude;
   pointer-events: none;
 }
-/* Selo do card — "PRÉ-BLACK • 85%" / "PRE-BLACK • 80%".
-   80% (contorno): fundo translúcido, borda dourada fina, texto em ouro.
-   85% (.is-dest): fundo com gradiente dourado (--camp-grad-ouro), texto
-   e bolinha em quase-preto (peso 800), borda em dourado claro só para
-   acabamento e glow âmbar sutil para destacar sobre o card escuro.
-   O "·" é uma bolinha real (span), não o caractere (que desalinha). */
+.camp-on .plan-card.camp-card-dest .plan-card__price {
+  background: var(--camp-grad-ouro-num);
+  -webkit-background-clip: text;
+          background-clip: text;
+  color: transparent;
+}
+
+/* Selo do card "BLACK • 80%": planos normais = contorno (fio metálico, texto
+   em ouro); planos black = preenchido em ouro metálico com texto quase preto.
+   O "•" é uma bolinha real (span). */
 .camp-on .camp-card-selo.is-on {
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
   padding: 0.55rem 1.3rem;
   border-radius: 999px;
-  border: 1px solid rgba(241, 195, 106, 0.55);
-  background: rgba(241, 195, 106, 0.08);
+  border: 1px solid transparent;
+  background: linear-gradient(#0b0b0b, #0b0b0b) padding-box, var(--camp-grad-ouro) border-box;
   color: var(--camp-ouro-2);
   font-family: var(--ncs), var(--tts), sans-serif;
   font-size: 1.1rem;
@@ -936,60 +621,566 @@ html.camp-on {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   white-space: nowrap;
-  transition: background 220ms ease, color 220ms ease,
-              border-color 220ms ease, box-shadow 220ms ease;
 }
 .camp-on .camp-card-selo__label,
-.camp-on .camp-card-selo__p {
-  display: inline-block;
-  line-height: 1;
-}
-/* Bolinha no lugar do "·": círculo em currentColor na x-height média. */
+.camp-on .camp-card-selo__p { display: inline-block; line-height: 1; }
 .camp-on .camp-card-selo__dot {
   display: inline-block;
-  width: 0.45em;
-  height: 0.45em;
+  width: 0.45em; height: 0.45em;
   border-radius: 50%;
   background: currentColor;
   flex: none;
   translate: 0 -0.04em;
-  transition: background 220ms ease;
 }
-/* Topo da campanha (85%): fundo em gradiente dourado + texto quase preto. */
 .camp-on .camp-card-selo.is-dest {
+  background: var(--camp-grad-ouro-claro) padding-box, var(--camp-grad-ouro) border-box;
+  color: #0b0b0b;
+  box-shadow: 0 0 1.2rem var(--o-25), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* =====================================================================
+   PLANOS BLACK — o "black card" (Activation e Challenge)
+   Tudo nasce do objeto de campanha (C.black.modos) em js/sectionPlanos.js:
+     .mode-toggle -> .mt-black (grupo das abas black: fibra + moldura + rótulo)
+     .plan-card   -> .is-black + .bc-fx (fibra, reflexo, varredura, impacto)
+                     + .bc-ring (fio de ouro) + .bc-lacre (selo "SEM COLCHÃO",
+                     vazando do canto superior direito)
+   - Efeitos em z-index:-1 dentro do card isolado: entre o fundo do card e o
+     conteúdo. Nada de efeito por cima de texto.
+   - Só transform/opacity animam (giros = propriedade rotate; tilt =
+     propriedade rotate do card, que compõe com o transform do AOS).
+   - Pausa fora da tela (.is-fora) e com a aba oculta (.camp-pausa).
+   ===================================================================== */
+
+/* ---------- 1. Seletor: grupo "BLACK • SEM COLCHÃO" ---------- */
+.camp-on .mode-toggle { padding: 0.75rem; margin-top: 1.2rem; }   /* espaço do rótulo pendurado, desde o 1º frame */
+/* O grupo é criado pelo JS e ganha margem. A mesma medida fica reservada no
+   seletor desde o 1º frame (html.camp-black vem do objeto, no <head>) e é
+   devolvida quando o grupo existe: agrupar não desloca nada (sem CLS). */
+.camp-black .mode-toggle { padding-right: calc(0.75rem + 1.4rem); }
+.camp-black .mode-toggle:has(.mt-black) { padding-right: 0.75rem; }
+.mt-black {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-right: 1.4rem;                  /* respiro + separador até Liberty */
+  isolation: isolate;
+}
+.mt-black__fibra { inset: -0.45rem; z-index: -2; border-radius: 999rem; }
+.mt-black__ring {                        /* fio de 1px em ouro metálico (fora da caixa: sem peso no layout) */
+  position: absolute;
+  inset: -0.45rem;
+  z-index: -1;
+  border-radius: 999rem;
+  padding: 1px;
+  overflow: hidden;
   background: var(--camp-grad-ouro);
-  border-color: rgba(255, 230, 180, 0.7);
-  color: #0b0b0b;                                   /* herdado por label/número */
-  box-shadow: 0 0 12px rgba(241, 195, 106, 0.25);   /* glow âmbar sutil */
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+  pointer-events: none;
+}
+.mt-black__ring::before {                /* brilho que percorre o fio: quadrado girando sob a máscara */
+  content: "";
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 200%;
+  aspect-ratio: 1;
+  margin: -100% 0 0 -100%;               /* centrado por layout (ver .bc-ring::before) */
+  background: conic-gradient(from 0deg, transparent 0deg, transparent 290deg, rgba(255, 246, 214, 0.95) 335deg, transparent 360deg);
+  animation: bcGira 6s linear infinite;
+}
+@keyframes bcGira { to { rotate: 360deg; } }
+.mt-black__rot {                         /* rótulo pendurado no topo da moldura */
+  position: absolute;
+  left: 50%; top: -0.45rem;
+  translate: -50% -50%;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 1.1rem;
+  border-radius: 999rem;
+  border: 1px solid transparent;
+  background: var(--camp-grad-ouro-claro) padding-box, var(--camp-grad-ouro) border-box;
+  color: #0b0b0b;
+  font-family: var(--tts), system-ui, sans-serif;
+  font-size: 0.95rem;
   font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 0 1.2rem var(--o-25), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  pointer-events: none;
 }
-.camp-on .camp-card-selo.is-dest .camp-card-selo__dot {
-  background: #0b0b0b;
+.mt-black__dot { width: 0.4em; height: 0.4em; border-radius: 50%; background: currentColor; flex: none; }
+.mt-black::after {                       /* separador vertical sutil até Liberty / Funding Pass */
+  content: "";
+  position: absolute;
+  right: -1.05rem;
+  top: 18%; bottom: 18%;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.24), transparent);
 }
-.camp-on .plan-card.camp-card-dest .plan-card__price {
-  background: linear-gradient(100deg, var(--camp-ouro-1), var(--camp-ouro-2) 50%, var(--camp-ouro-3));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+/* abas do grupo: a fibra aparece por trás das inativas; ativa = preto + texto em ouro */
+.mt-black .z7-btnx.z7-btnx--toggle:not(.is-active) { background: rgba(0, 0, 0, 0.45); color: #fff; border-color: rgba(255, 255, 255, 0.1); }
+.mt-black .z7-btnx.z7-btnx--toggle.is-active {
+  border-color: transparent;
+  box-shadow: 0 0 2.4rem var(--o-25), 0 0 0 0.2rem var(--o-06);
 }
-.camp-on .plan-card.camp-card-dest .plan-card__price-from { color: #c4c4c4; font-size: 1.25em; }
+.mt-black .z7-btnx.z7-btnx--toggle.is-active .z7-btnx__bg {
+  background:
+    radial-gradient(140% 180% at 50% 0%, var(--o-12), transparent 62%),
+    #050505;
+  animation: none;
+}
+.mt-black .z7-btnx.z7-btnx--toggle.is-active::before {
+  background: radial-gradient(130% 160% at var(--mx) var(--my), var(--o-40) 0%, var(--o-06) 40%, transparent 74%);
+}
+.mt-black .z7-btnx.z7-btnx--toggle.is-active::after {          /* fio que gira: tons do ouro metálico */
+  background: conic-gradient(from var(--spin), var(--camp-ouro-6) 0deg, var(--camp-ouro-1) 60deg, var(--camp-ouro-4) 130deg, var(--camp-ouro-2) 210deg, var(--camp-ouro-5) 290deg, var(--camp-ouro-6) 360deg);
+}
+.mt-black .z7-btnx.z7-btnx--toggle.is-active .z7-btnx__shine {
+  background: linear-gradient(115deg, transparent 44%, rgba(255, 240, 200, 0.12) 50%, transparent 56%);
+}
+@media (max-width: 768px) {
+  .camp-on .mode-toggle { padding: 0; margin-top: 0.4rem; }
+  /* reserva = margem-topo + padding × 2 + margem-base do grupo (1,3 + 0,6 + 0,6 + 1,4) */
+  .camp-black .mode-toggle { padding: 3.9rem 0 0; }
+  .camp-black .mode-toggle:has(.mt-black) { padding: 0; }
+  .mt-black {                            /* empilhado: o grupo vem primeiro e envolve as duas abas */
+    display: grid;
+    grid-template-columns: 1fr;
+    width: 100%;
+    margin: 1.3rem 0 1.4rem;
+    padding: 0.6rem;
+    border-radius: 3.6rem;
+    box-shadow: 0 1.2rem 2.8rem -1.2rem rgba(0, 0, 0, 0.45);
+  }
+  .mt-black .mode-toggle__item { width: 100%; }
+  .mt-black__fibra, .mt-black__ring { inset: 0; border-radius: 3.6rem; }
+  .mt-black__rot { top: 0; }
+  .mt-black::after {
+    right: 20%; left: 20%; top: auto; bottom: -0.75rem;
+    width: auto; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+  }
+}
+
+/* ---------- 2. Card black: camadas (todas atrás do conteúdo) ---------- */
+.camp-on .plan-card { isolation: isolate; }                        /* z-index:-1 = entre o fundo e o conteúdo */
+.camp-on .plan-stack { perspective: 1800px; }                      /* tilt 3D do card */
+/* espaço para o lacre que vaza para cima do card (reservado sempre: trocar
+   de plano não move nada) */
+.camp-black .plan-card { margin-top: 4.6rem; }
+.bc-fx {
+  position: absolute; inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.plan-card.is-black .bc-fx { opacity: 1; }
+.bc-fx::after {                           /* luz quente no topo + vinheta de borda */
+  content: "";
+  position: absolute; inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(110% 55% at 50% -8%, var(--o-06), transparent 62%),
+    radial-gradient(150% 120% at 50% 45%, transparent 58%, rgba(0, 0, 0, 0.55) 100%);
+}
+.bc-spec {                                /* reflexo de luz — segue o mouse (JS: style.translate) */
+  position: absolute;
+  left: 0; top: 0;
+  z-index: 2;
+  width: 60rem; height: 60rem;
+  margin: -30rem 0 0 -30rem;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 240, 205, 0.11), rgba(255, 240, 205, 0.035) 46%, transparent 72%);
+  translate: 70% 12%;
+  will-change: translate;
+}
+@media (hover: none), (pointer: coarse) {
+  .bc-spec {                              /* toque: sem mouse, o reflexo passa sozinho a cada ~5s */
+    top: -20%;
+    width: 60%; height: 140%;
+    margin: 0;
+    border-radius: 0;
+    background: linear-gradient(100deg, transparent 0%, rgba(255, 240, 205, 0) 30%, rgba(255, 240, 205, 0.07) 47%, rgba(255, 246, 225, 0.12) 50%, rgba(255, 240, 205, 0.07) 53%, transparent 70%);
+    translate: -120% 0;
+    animation: bcSpecPassa 5s cubic-bezier(0.45, 0, 0.3, 1) 1.2s infinite;
+  }
+}
+@keyframes bcSpecPassa { 0% { translate: -120% 0; } 42%, 100% { translate: 220% 0; } }
+.bc-sweep {                               /* varredura de luz dourada ao entrar no modo black (uma vez, 700ms) */
+  position: absolute;
+  top: -10%; bottom: -10%; left: 0;
+  z-index: 3;
+  width: 55%;
+  background: linear-gradient(100deg, transparent 0%, transparent 24%, var(--o-12) 43%, rgba(255, 240, 200, 0.3) 50%, var(--o-12) 57%, transparent 76%);
+  translate: -130% 0;
+}
+.plan-card.is-varrendo .bc-sweep { animation: bcVarre 700ms cubic-bezier(0.55, 0.05, 0.25, 1) both; }
+@keyframes bcVarre { from { translate: -130% 0; } to { translate: 200% 0; } }
+.bc-impacto {                             /* onda do carimbo (atrás do conteúdo, no canto do lacre) */
+  position: absolute;
+  top: 2.4rem; right: 2.4rem;
+  z-index: 3;
+  width: 12rem; height: 12rem;
+  margin: -6rem -6rem 0 0;
+  border-radius: 50%;
+  border: 1px solid var(--camp-ouro-2);
+  box-shadow: 0 0 2.4rem var(--o-40), inset 0 0 1.6rem var(--o-25);
+  opacity: 0;
+}
+.plan-card.is-carimbo .bc-impacto { animation: bcImpacto 760ms ease-out 360ms both; }
+@keyframes bcImpacto { from { opacity: 0.95; scale: 0.7; } to { opacity: 0; scale: 2.4; } }
+
+.bc-ring {                                /* fio de 1px em ouro metálico, com o brilho girando devagar */
+  position: absolute; inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 1px;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 520ms ease;
+}
+.plan-card.is-black .bc-ring { opacity: 1; }
+.bc-ring::before {
+  content: "";
+  position: absolute;
+  left: 50%; top: 50%;
+  /* quadrado que sempre cobre o card inteiro (lado ≥ diagonal), centrado
+     por LAYOUT (margem em % = da largura), não por translate: a caixa de
+     layout já cobre o card desde o 1º quadro -> sem layout shift */
+  width: 300%;
+  aspect-ratio: 1;
+  margin: -150% 0 0 -150%;
+  background: conic-gradient(from 0deg,
+    var(--camp-ouro-6) 0deg, var(--camp-ouro-3) 30deg, var(--camp-ouro-1) 55deg, var(--camp-ouro-2) 75deg, var(--camp-ouro-4) 110deg, var(--camp-ouro-6) 150deg,
+    var(--camp-ouro-5) 180deg, var(--camp-ouro-3) 210deg, var(--camp-ouro-1) 235deg, var(--camp-ouro-2) 255deg, var(--camp-ouro-4) 290deg, var(--camp-ouro-6) 330deg, var(--camp-ouro-6) 360deg);
+  animation: bcGira 16s linear infinite;
+}
+.plan-card:not(.is-black) .bc-ring::before,
+.plan-card:not(.is-black) .bc-spec { animation-play-state: paused; }
+
+/* ---------- 3. Lacre "SEM COLCHÃO" — vaza do canto superior direito ----------
+   Aro em ouro metálico com relevo (luz em cima, sombra embaixo: gradientes
+   #z7-ouro e #z7-ouro-bisel no SVG da tarja), miolo preto, texto em ouro.
+   A parte de dentro do card fica no canto vazio (nenhum texto por baixo —
+   conferido com elementsFromPoint em tools/screenshots.mjs). O relevo fica
+   parado; um brilho estreito percorre devagar só o aro. */
+.bc-lacre {
+  position: absolute;
+  top: -4.4rem; right: -4.6rem;
+  z-index: 4;
+  width: 14rem; height: 14rem;
+  container-type: size;                  /* o texto escala com o lacre */
+  pointer-events: none;
+  rotate: -9deg;
+  opacity: 0;
+  scale: 0.6;
+  transition: opacity 360ms ease, scale 520ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.plan-card.is-black .bc-lacre { opacity: 1; scale: 1; }
+.bc-lacre::before {                       /* halo de ouro respirando por trás */
+  content: "";
+  position: absolute; inset: -14%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--o-25), transparent 72%);
+  opacity: 0.5;
+  animation: bcLacreLuz 3.6s ease-in-out infinite alternate;
+}
+.bc-lacre::after {                        /* sombra (sem filter: barato de animar) */
+  content: "";
+  position: absolute; inset: 9%;
+  z-index: -1;
+  border-radius: 50%;
+  box-shadow: 0 1.4rem 2.6rem rgba(0, 0, 0, 0.7);
+}
+@keyframes bcLacreLuz { from { opacity: 0.3; } to { opacity: 0.8; } }
+.bc-lacre__svg { display: block; width: 100%; height: 100%; }
+.bc-lacre__brilho {                       /* brilho estreito girando só no aro (máscara em anel) */
+  position: absolute; inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0deg, transparent 300deg, rgba(255, 248, 226, 0.55) 336deg, transparent 360deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 72%, #000 74%, #000 88%, transparent 90%);
+          mask: radial-gradient(closest-side, transparent 72%, #000 74%, #000 88%, transparent 90%);
+  animation: bcGira 9s linear infinite;
+}
+.bc-lacre__txt {
+  position: absolute; inset: 21%;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-family: var(--tts), system-ui, sans-serif;
+  font-size: 1.3rem;
+  font-size: 9.6cqi;
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+/* elemento surpresa: na 1ª vez que a seção aparece, o lacre é CARIMBADO no card */
+.plan-card.is-black.is-carimbo .bc-lacre { animation: bcCarimbo 760ms cubic-bezier(0.2, 0.9, 0.25, 1) both; }
+@keyframes bcCarimbo {
+  0%   { opacity: 0; scale: 1.9;  rotate: -30deg; }
+  52%  { opacity: 1; scale: 0.9;  rotate: -7deg; }
+  74%  {             scale: 1.05; rotate: -10deg; }
+  100% { opacity: 1; scale: 1;    rotate: -9deg; }
+}
+
+/* ---------- 4. Conteúdo do card black: ouro só nos detalhes ---------- */
+.camp-on .plan-card.is-black {
+  border-color: transparent;
+  box-shadow: 0 4rem 8rem -2rem rgba(0, 0, 0, 0.75), 0 0 9rem -3rem var(--o-25);
+}
+.camp-on .plan-card.is-black .plan-card__price { background-image: var(--camp-grad-ouro-num); }
+.camp-on .plan-card.is-black .plan-card__badge {
+  border: 1px solid transparent;
+  background: linear-gradient(180deg, #141414, #070707) padding-box, var(--camp-grad-ouro) border-box;
+}
+.camp-on .plan-card.is-black .plan-card__cupom {
+  border: 1px solid transparent;
+  background: linear-gradient(180deg, #111, #050505) padding-box, var(--camp-grad-ouro) border-box;
+  color: #fff;
+}
+.camp-on .plan-card.is-black .plan-card__chead--flow,
+.camp-on .plan-card.is-black .plan-card__flow-arrow,
+.camp-on .plan-card.is-black .plan-card__cval--highlight,
+.camp-on .plan-card.is-black .plan-card__item--highlight .plan-card__item-label,
+.camp-on .plan-card.is-black .plan-card__item--highlight .plan-card__item-value { color: var(--camp-ouro-2); }
+.camp-on .plan-card.is-black .plan-card__cval--reward {
+  border-color: transparent;
+  background: linear-gradient(105deg, #131109, #080808) padding-box, var(--camp-grad-fio) border-box;
+}
+.camp-on .plan-card.is-black .plan-card__panel--reward {              /* painel Funding (celular): fio de ouro, não verde */
+  border-color: transparent;
+  background: linear-gradient(180deg, #13110a, #070707) padding-box, var(--camp-grad-fio) border-box;
+}
+.camp-on .plan-card.is-black .plan-card__panel--challenge { background: rgba(0, 0, 0, 0.6); }
+/* CTA black: fundo preto, fio e texto em ouro metálico; só a tampa da seta é
+   ouro cheio (detalhe). */
+.camp-on .plan-card.is-black .z7-btnx--card {
+  border-color: transparent;
+  box-shadow: 0 0 3.6rem -0.6rem var(--o-40), 0 1.6rem 3.2rem -1.2rem rgba(0, 0, 0, 0.6);
+}
+.camp-on .plan-card.is-black .z7-btnx--card:hover {
+  filter: none;
+  box-shadow: 0 0 4.8rem -0.4rem var(--o-60), 0 1.6rem 3.2rem -1.2rem rgba(0, 0, 0, 0.6);
+}
+.camp-on .plan-card.is-black .z7-btnx--card .z7-btnx__bg {
+  background:
+    radial-gradient(140% 180% at var(--mx) var(--my), rgba(212, 175, 55, 0.16) 0%, rgba(212, 175, 55, 0.04) 30%, rgba(0, 0, 0, 0) 60%),
+    linear-gradient(180deg, #151515, #050505);
+  background-size: 130% 130%;
+  filter: none;
+}
+.camp-on .plan-card.is-black .z7-btnx--card::before {
+  background: radial-gradient(130% 160% at var(--mx) var(--my), var(--o-40) 0%, var(--o-06) 40%, transparent 74%);
+}
+.camp-on .plan-card.is-black .z7-btnx--card::after {               /* o fio (z7-btnx já gira o --spin) */
+  background: conic-gradient(from var(--spin), var(--camp-ouro-6) 0deg, var(--camp-ouro-3) 50deg, var(--camp-ouro-1) 90deg, var(--camp-ouro-2) 120deg, var(--camp-ouro-4) 170deg, var(--camp-ouro-6) 220deg, var(--camp-ouro-3) 280deg, var(--camp-ouro-1) 320deg, var(--camp-ouro-6) 360deg);
+  opacity: 1;
+}
+.camp-on .plan-card.is-black .z7-btnx--card .z7-btnx__shine {
+  background: linear-gradient(115deg, transparent 44%, rgba(255, 240, 200, 0.14) 50%, transparent 56%);
+}
+.camp-on .plan-card.is-black .z7-btnx--card .z7-btnx__label { font-weight: 800; }
+.camp-on .plan-card.is-black .z7-btnx--card .z7-btnx__cap {
+  border-color: transparent;
+  background: radial-gradient(120% 120% at 30% 25%, rgba(255, 255, 255, 0.35), transparent 55%), var(--camp-grad-ouro-claro);
+  color: #0b0b0b;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -1px 0 rgba(0, 0, 0, 0.25), 0 0.6rem 1.6rem rgba(0, 0, 0, 0.4);
+}
+
+/* 769–1079: a seção vira uma coluna estreita (card de ~45rem com a tabela de 3
+   colunas): o topo do card ganha respiro e o lacre sobe, para a parte dele
+   que fica dentro do card cair nesse respiro (nada de texto por baixo) */
+@media (min-width: 769px) and (max-width: 1079.98px) {
+  .camp-black .plan-card { padding-top: 5.4rem; }
+  .bc-lacre { top: -5.8rem; right: -3rem; width: 10rem; height: 10rem; }
+  .bc-impacto { top: 0; right: 2rem; width: 9rem; height: 9rem; margin: -4.5rem -4.5rem 0 0; }
+}
+@media (max-width: 768px) {
+  .camp-black .plan-card { margin-top: 4rem; }
+  .bc-ring::before { width: 520%; margin: -260% 0 0 -260%; }   /* card estreito e alto: o lado ainda cobre a diagonal */
+  .bc-lacre { top: -3.8rem; right: -1.2rem; width: 10rem; height: 10rem; }
+  .bc-impacto { top: 1.2rem; right: 3.8rem; width: 9rem; height: 9rem; margin: -4.5rem -4.5rem 0 0; }
+}
+
+/* =====================================================================
+   HERO — durante a campanha (só com .camp-on; sem campanha nada disto
+   existe e a pílula "PROP FIRM · SINCE 2023" volta, sem salto):
+   - selo da Black no lugar da pílula, com a mesma altura dela: fibra de
+     carbono + fio de ouro metálico + "BLACK FRIDAY · 80% OFF EM TODOS OS
+     PLANOS" em ouro, com o mesmo shimmer lento do "80% OFF";
+   - linha do cupom logo abaixo do botão (o cupom em ouro);
+   - halo dourado suave atrás do botão (a cor do botão não muda);
+   - brilho âmbar discreto no globo, por baixo do texto e dos tickers.
+   No celular a imagem do topo encolhe um pouco enquanto a campanha está no
+   ar, para a linha nova caber sem a hero crescer.
+   ===================================================================== */
+.hero-black, .hero-camp { display: none; }
+.camp-on #home .hero-badge { display: none; }
+.camp-on .hero-black {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  margin-bottom: 1.8rem;
+  padding: 1.05rem 2rem;
+  border: 1px solid transparent;          /* = a borda da pílula: mesma altura */
+  border-radius: 999px;
+  overflow: hidden;
+  isolation: isolate;
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28), 0 0 1.6rem var(--o-12);
+}
+.camp-on .hero-black::before { content: ""; z-index: -1; }          /* fibra (regra da fibra lá em cima) */
+.camp-on .hero-black::after {                                        /* fio de 1px em ouro metálico */
+  content: "";
+  position: absolute; inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--camp-grad-ouro);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+  pointer-events: none;
+}
+.hero-black__txt { position: relative; display: inline-block; }
+.hero-black__txt b { font-weight: inherit; }
+.hero-black__shine {
+  position: absolute; inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(100deg, transparent 40%, rgba(0, 0, 0, 0.85) 50%, transparent 60%);
+          mask-image: linear-gradient(100deg, transparent 40%, rgba(0, 0, 0, 0.85) 50%, transparent 60%);
+  transform: translateX(-100%);
+  animation: campJanela 7s cubic-bezier(0.45, 0, 0.3, 1) 2.6s infinite;
+}
+.hero-black__shine > span {
+  display: block;
+  white-space: nowrap;
+  color: rgba(255, 248, 226, 0.9);
+  -webkit-text-fill-color: rgba(255, 248, 226, 0.9);
+  transform: translateX(100%);
+  animation: campCopia 7s cubic-bezier(0.45, 0, 0.3, 1) 2.6s infinite;
+}
+
+.camp-on .hero-camp {
+  display: block;
+  margin-top: 1.6rem;
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.8);
+}
+.hero-camp b { font-weight: 800; }
+.hero-camp__sep { margin: 0 0.6em; font-style: normal; color: var(--camp-ouro-2); }
+.camp-on .hero-camp__cupom { letter-spacing: 0.04em; }
+.camp-on .hero-camp__cupom .z0::after { background: var(--camp-ouro-2); }
+/* v2 (hero clara): o cupom em ouro escuro (o claro some no branco) */
+.camp-on .v2 .hero-camp { color: #3a3a3a; }
+.camp-on .v2 #home .hero-camp__cupom { background: none; color: var(--camp-ouro-5); -webkit-text-fill-color: var(--camp-ouro-5); }
+.camp-on .v2 .hero-camp__sep,
+.camp-on .v2 .hero-camp__cupom .z0::after { color: var(--camp-ouro-5); background: var(--camp-ouro-5); }
+.camp-on .v2 .hero-camp__sep { background: none; }
+
+/* halo dourado suave atrás do botão "Iniciar desafio" */
+.camp-on #home .text > .z7-btnx {
+  box-shadow: 0 0 5.6rem 0.4rem var(--o-25), 0 0 4.5rem rgba(11, 93, 59, 0.34), 0 0 4.6rem rgba(52, 211, 153, 0.24), 0 0 0 0.4rem rgba(52, 211, 153, 0.1);
+}
+.camp-on #home .text > .z7-btnx:hover {
+  box-shadow: 0 0 6.4rem 0.6rem var(--o-40), var(--sh1x, 0rem) var(--sh1y, 0rem) 7.5rem rgba(11, 93, 59, 0.52), var(--sh2x, 0rem) var(--sh2y, 0rem) 4.6rem rgba(52, 211, 153, 0.36), 0 0 0 0.4rem rgba(52, 211, 153, 0.16);
+}
+
+/* brilho âmbar no globo: por cima da imagem (modo screen = só ilumina),
+   por baixo dos tickers (z 2) e do texto (z 3) */
+.camp-on #home .image::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 10vw; width: 80vw;
+  top: calc(7% + (var(--menu-sobre) - var(--hero-sobra, 0px)) / 2); height: 86%;   /* acompanha o centro da área visível */
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(214, 150, 50, 0.17), rgba(214, 150, 50, 0.05) 55%, transparent 78%);
+  mix-blend-mode: screen;
+  animation: campAparece 1.6s ease-out both;
+}
+.camp-on .v2 #home .image::before {         /* hero clara: aquece por multiplicação, atrás da composição */
+  left: 44vw; width: 54vw;
+  top: calc(8% + (var(--altura-menu) + var(--menu-sobre) - var(--hero-sobra, 0px)) / 2); height: 80%;
+  background: radial-gradient(closest-side, rgba(232, 178, 86, 0.22), transparent 74%);
+  mix-blend-mode: multiply;
+}
+@keyframes campAparece { from { opacity: 0; } to { opacity: 1; } }
+/* com a tarja, o menu encosta nela (não flutua 3rem abaixo do topo) */
+@media (min-width: 1080px) {
+  html.camp-on { --menu-sobre: 0px; }
+}
+@media (max-width: 1079px) {
+  .camp-on #home { --hero-img-w: min(92vw, 52rem); }
+  .camp-on .v2 #home { --hero-img-w: min(72vw, 41rem); }
+  /* no celular a imagem está no fluxo (.image é o bloco dela): o brilho fica em volta da composição */
+  .camp-on #home .image::before,
+  .camp-on .v2 #home .image::before { left: -12%; width: 124%; top: -12%; height: 124%; }
+  .camp-on .hero-camp { margin-top: 1.2rem; font-size: 1.25rem; }
+  .camp-on .hero-camp__sep { display: none; }
+  .camp-on .hero-camp > span:last-child { display: block; }
+}
+@media (max-width: 768px) {
+  .camp-on .hero-black { font-size: 0.95rem; padding: 0.85rem 1.6rem; margin-bottom: 1.4rem; }
+}
+@media (max-width: 359.98px) {
+  .camp-on .hero-black { letter-spacing: 0.06em; padding-inline: 1.2rem; }
+}
 
 /* ---------- pausas e movimento reduzido ---------- */
 .camp-pausa .zbk *, .camp-pausa .zbk *::before, .camp-pausa .zbk *::after,
 .camp-pausa .zbk-faixa *, .camp-pausa .zbk-faixa *::before, .camp-pausa .zbk-faixa *::after,
-.camp-pausa .seg__option.camp-dest::after,
+.camp-pausa .hero-black *, .camp-pausa .seg__option.camp-dest::after,
+.camp-pausa .mt-black__ring::before, .camp-pausa .bc-ring::before, .camp-pausa .bc-spec,
+.camp-pausa .bc-lacre__brilho, .camp-pausa .bc-lacre::before,
 .zbk.is-fora *, .zbk.is-fora *::before, .zbk.is-fora *::after,
-.zbk-faixa.is-fora *, .zbk-faixa.is-fora *::before, .zbk-faixa.is-fora *::after {
+.zbk-faixa.is-fora *, .zbk-faixa.is-fora *::before, .zbk-faixa.is-fora *::after,
+.hero-black.is-fora *,
+.mt-black.is-fora .mt-black__ring::before,
+.plan-card.is-fora .bc-ring::before, .plan-card.is-fora .bc-spec,
+.plan-card.is-fora .bc-lacre__brilho, .plan-card.is-fora .bc-lacre::before {
   animation-play-state: paused !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  .zbk *, .zbk *::before, .zbk *::after,
-  .zbk-faixa *, .zbk-faixa *::before, .zbk-faixa *::after,
-  .camp-on .seg__option.camp-dest::after { animation: none !important; }
-  .zbk__brilho,
-  .zbk-faixa__shine,
-  .zbk-faixa__halo { display: none; }
-  .zbk__coroa { opacity: 0.8; }
-  .zbk__eclipse.is-pos { transition: none; }
+  .zbk__l1::before, .zbk__pulse, .zbk__luz, .zbk-faixa__shine, .zbk-faixa__shine > span,
+  .hero-black__shine, .hero-black__shine > span, .camp-on #home .image::before,
+  .camp-on .seg__option.camp-dest::after,
+  .mt-black__ring::before, .bc-ring::before, .bc-spec, .bc-sweep, .bc-impacto,
+  .bc-lacre, .bc-lacre__brilho, .bc-lacre::before { animation: none !important; }
+  .zbk__l1::before, .zbk__luz, .zbk-faixa__shine, .hero-black__shine, .bc-sweep, .bc-impacto, .bc-lacre__brilho { display: none; }
+  .bc-lacre { transition: none; }
+  /* letreiro parado: um grupo só, centralizado */
+  .zbk__trilho { width: 100%; justify-content: center; animation: zbkMostra 0s linear 3.5s forwards; }
+  .zbk__grupo[aria-hidden="true"], .zbk__grupo > .zbk__sep:last-child { display: none; }
   .camp-on .seg__option.camp-dest::after { opacity: 0.8; }
+}
+@media (prefers-reduced-motion: reduce) and (max-width: 899.98px) {
+  .zbk__grupo .zbk__sep, .zbk__grupo .zbk__pilar { display: none; }   /* no celular cabe só a oferta */
 }

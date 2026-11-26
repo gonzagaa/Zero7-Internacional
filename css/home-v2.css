@@ -21,8 +21,17 @@ body.v2 {
     background: linear-gradient(to bottom, #fff, #ededed);
 }
 
+/* celular: a composição (cards + blocos) ocupa até 0,40 da altura da imagem;
+   abaixo disso só há blocos de vidro apagados, que somem antes do texto */
 .v2 #home .image img.mobile {
-    mask-image: none;
+    --img-razao: 1.778;
+    --img-topo: 0.077;        /* os cards começam em 0,087·L */
+    --img-fim: 0.737;         /* a composição acaba em ~0,70·L */
+    /* some embaixo (blocos apagados) e nas laterais (a imagem é mais estreita que a tela) */
+    -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent 47%), linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+            mask-image: linear-gradient(to bottom, #000 40%, transparent 47%), linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+    -webkit-mask-composite: source-in;
+            mask-composite: intersect;
 }
 
 /* Título escuro para contraste com o fundo claro
@@ -113,7 +122,7 @@ body.v2 {
 }
 
 .v2 header#home a {
-    margin-top: 3rem;
+    margin-top: 2.4rem;
 }
 
 
@@ -122,8 +131,19 @@ body.v2 {
    Desktop
    -------------------------------------------------------------------------- */
 @media (min-width: 1080px) {
+    /* a hero da v2 passa por trás do menu de vidro: altura = tela − tarja, e o
+       menu entra como respiro de cima */
     .v2 header#home {
         margin-top: 0;
+        min-height: calc(100svh - var(--altura-tarja, 0px));
+        --hero-sobra: calc(5vw + 2.8rem);       /* os cards da v2 sobem menos que os da v1 */
+        padding: calc(var(--altura-menu) + var(--menu-sobre) + var(--hero-pad)) 0 calc(var(--hero-sobra) + var(--hero-pad));
+    }
+
+    /* cubos no centro da mesma área visível do texto (a composição fica 3,4% da
+       altura da imagem acima do centro dela: +2,1vw) */
+    .v2 header#home .image img.desktop {
+        top: calc(50% + (var(--altura-menu) + var(--menu-sobre) - var(--hero-sobra)) / 2 + 2.1vw);
     }
 
     .v2 header#home .content {
@@ -138,7 +158,6 @@ body.v2 {
     .v2 header#home .text {
         align-items: start;
         text-align: left;
-        margin-top: -10%;
     }
 
     .v2 header#home h1 {
@@ -148,7 +167,7 @@ body.v2 {
 
     /* Tópicos — 2 linhas: "Sem mínimo de dias..." em cima, os outros dois embaixo */
     .v2 header#home .content .hero-benefits {
-        margin-top: 3rem;
+        margin-top: 2.4rem;
 
         display: grid;
         grid-template-columns: repeat(2, max-content);
@@ -266,26 +285,27 @@ body.v2:not(.menu-expanded) nav#navigation:not(.scroll) .close-menu path {
    Mobile
    -------------------------------------------------------------------------- */
 @media (max-width: 1079px) {
-    /* hero solta dos 90vh: cresce conforme o conteúdo (pode passar de 100vh) */
+    /* hero = tela − tarja (cresce se o conteúdo pedir); embaixo, a curva preta
+       entra ~2,6rem nas laterais do texto */
     .v2 #home {
-        height: auto;
-        max-height: none;
-        min-height: 100vh;
-        padding-bottom: 6rem; /* folga pro conteúdo não encostar na curva */
+        --hero-img-w: min(92vw, 52rem);
+        padding-bottom: calc(2.6rem + var(--hero-pad));
     }
 
-    /* texto todo mais pra baixo, dando respiro pra imagem no topo */
-    .v2 #home .text {
-        margin-top: 115%;
-    }
-
-    /* caixinhas preenchendo 100% da largura */
+    /* caixinhas preenchendo 100% da largura, mais justas */
     .v2 #home .hero-benefits {
         width: 100%;
+        margin-top: 1.6rem;
+        gap: 0.7rem;
     }
 
     .v2 #home .hero-benefits li {
         width: 100%;
+        padding-block: 0.55rem;
+    }
+
+    .v2 header#home a {
+        margin-top: 2rem;
     }
 
     /* curva mais baixa (menos acentuada) */

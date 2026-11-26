@@ -6,13 +6,15 @@
      (comportamento de sempre). Só o dígito que muda entra de baixo
      (translateY 40% -> 0 + opacidade, 250ms). Última hora: âmbar.
      Leitor de tela recebe o tempo por MINUTO, nunca por segundo.
-   - O número ("ATÉ X% OFF") conta de 0 ao alvo uma vez (largura travada:
-     nada se mexe). O alvo vem de C.pct.ate.
-   - Cupom: copia o código e mostra "Copiado!".
+   - O número da faixa ("80% OFF") conta de 0 ao alvo uma vez (largura
+     travada: nada se mexe). O alvo vem de C.pct.ate. O letreiro da tarja
+     não conta (texto em movimento).
+   - Letreiro: CSS puro (trilho com 8 grupos iguais anda meio trilho e
+     recomeça). Aqui só liberamos o trilho quando as fontes chegam.
+   - Cupom (só na faixa): copia o código e mostra "Copiado!".
    - Animações pausam com a aba oculta e quando a tarja/faixa sai da tela.
-   - CTA da tarja: quando CAMP.destaque.selecionarPorPadrao estiver ligado,
-     também força a seleção do capital destacado ao chegar em #plan. Fora
-     disso, o CTA só navega para #plan sem forçar seletor nenhum.
+   - A tarja inteira é um link para #plan: com CAMP.destaque.selecionarPorPadrao
+     ligado, o clique também seleciona o modo e o capital destacados.
    - O fim da campanha durante a visita não remove nada (sem salto de
      layout); na próxima carga, js/campanha.js já não liga a campanha.
    ===================================================================== */
@@ -77,10 +79,9 @@
   function ligar() { desligar(); rodar(true); tick = setInterval(function () { rodar(false); }, 1000); }
   function desligar() { if (tick) { clearInterval(tick); tick = null; } }
 
-  /* ---------- conta de 0 até C.pct.ate uma vez (85 nesta campanha) ---------- */
+  /* ---------- conta de 0 até C.pct.ate uma vez (número da faixa) ---------- */
   function contar() {
-    // Pega os números da tarja E da faixa (o selo + a cópia do brilho em cada).
-    var els = $$('.zbk .zbk__count, .zbk-faixa .zbk__count');
+    var els = $$('.zbk-faixa .zbk__count');
     if (!els.length || reduz) return;
     var alvo = C.pct.ate;
     var w = els.map(function (el) { return el.getBoundingClientRect().width; });
@@ -132,35 +133,18 @@
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) { e.target.classList.toggle('is-fora', !e.isIntersecting); });
     });
-    $$('.zbk, .zbk-faixa').forEach(function (el) { io.observe(el); });
+    $$('.zbk, .zbk-faixa, .hero-black').forEach(function (el) { io.observe(el); });
   }
 
-  /* ---------- eclipse: posicionado por transform (não é layout -> sem CLS)
-       - Tarja: y = bottom do número (horizonte que nasce abaixo do texto).
-       - Faixa: y = centro vertical do número (backdrop coeso dentro
-         de ~140px de altura, sem corte seco em nenhuma borda). ---------- */
-  var ecRaf = null;
-  function posicionarEclipses() {
-    $$('.zbk__eclipse').forEach(function (ec) {
-      var box = ec.parentElement, num = box && box.querySelector('.zbk__pct, .zbk-faixa__gold');
-      if (!num || !num.getClientRects().length) return;
-      var r = num.getBoundingClientRect(), c = box.getBoundingClientRect();
-      ec.style.setProperty('--ecl-x', Math.round(r.left + r.width / 2 - (c.left + c.width / 2)) + 'px');
-      var y = ec.closest('.zbk-faixa')
-        ? Math.round(r.top + r.height / 2 - c.top)
-        : Math.round(r.bottom - c.top);
-      ec.style.setProperty('--ecl-y', y + 'px');
-      ec.classList.add('is-pos');
-    });
-  }
-  function reposicionar() { if (ecRaf) cancelAnimationFrame(ecRaf); ecRaf = requestAnimationFrame(posicionarEclipses); }
-
-  /* ---------- CTA da tarja: só força o capital destacado quando o
-       bloco de destaque está ligado. Fora disso, o <a href="#plan"> apenas navega. ---------- */
+  /* ---------- tarja = link: só força modo/capital quando o destaque pede
+       seleção. Fora disso, o <a href="#plan"> apenas navega. ---------- */
   function ligarCta() {
     if (!C.destaque || !C.destaque.selecionarPorPadrao) return;
     $$('[data-camp-ir]').forEach(function (a) {
       a.addEventListener('click', function () {
+        // modo primeiro (ele pode habilitar/desabilitar capitais), depois o capital
+        var m = C.destaque.modo && $('#plan .mode-toggle [data-mode="' + C.destaque.modo + '"]');
+        if (m && !m.classList.contains('is-active')) m.click();
         var b = $('#plan .seg--capital [data-capital="' + C.destaque.capital + '"]');
         if (b && !b.disabled && !b.classList.contains('selecionado')) b.click();
       });
@@ -171,12 +155,11 @@
     sincronizar();
     timers = $$('.zbk__timer');
     ligar();
-    posicionarEclipses();
     var liberado = false;
-    function liberar() {                                   // fontes prontas (ou 1,5s): mostra a oferta
+    function liberar() {                                   // fontes prontas (ou 2,5s): solta o letreiro
       if (liberado) return; liberado = true;
       $$('.zbk').forEach(function (z) { z.classList.add('is-fontes'); });
-      contar(); reposicionar();
+      contar();
     }
     // pede explicitamente as faces da tarja (fonts.ready resolve antes de o 800 ser pedido)
     var faces = ['800 40px "Zalando Sans Expanded"', '700 13px "Zalando Sans Expanded"', '600 15px "TT Fors Trial"', '700 11px "TT Fors Trial"'];
@@ -185,7 +168,6 @@
         .then(function () { return document.fonts.ready; }).then(liberar, liberar);
     } else liberar();
     setTimeout(liberar, 2500);
-    window.addEventListener('resize', reposicionar);
     ligarCupom();
     ligarPausas();
     ligarCta();
@@ -193,7 +175,6 @@
       sincronizar();
       timers.forEach(function (el) { el._min = null; });
       rodar(true);
-      reposicionar();
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

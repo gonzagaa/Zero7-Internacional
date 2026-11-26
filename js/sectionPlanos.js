@@ -582,9 +582,179 @@
          definido) alvo + CTA da tarja força esse capital em #plan.
        - destacarVisualmente: liga o anel âmbar, selo "-XX%" flutuante
          e o card dourado do capital destacado.
+     E os planos "black" (CAMP.black.modos): ver montarBlack().
      Sem campanha ativa, nada disto roda e nada é criado.
      ============================================================ */
   const CAMP = (window.Z7_CAMPANHA && window.Z7_CAMPANHA.ativa) ? window.Z7_CAMPANHA : null;
+  const BLACK = (CAMP && CAMP.black && Array.isArray(CAMP.black.modos)) ? CAMP.black.modos : [];
+  const ehModoBlack = (modo) => BLACK.includes(modo);
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  // <svg viewBox="0 0 120 120"><use href="#z7-lacre"/></svg> (símbolo definido na tarja)
+  function lacreSvg(cls) {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('class', cls);
+    svg.setAttribute('viewBox', '0 0 120 120');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    const use = document.createElementNS(SVG_NS, 'use');
+    use.setAttribute('href', '#z7-lacre');
+    svg.appendChild(use);
+    return svg;
+  }
+  function el(tag, cls, attrs) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (attrs) for (const k in attrs) n.setAttribute(k, attrs[k]);
+    return n;
+  }
+
+  /* ============================================================
+     PLANOS BLACK — monta tudo a partir de CAMP.black.modos (1x, antes do
+     1º render). Nada aqui entra no fluxo do layout além do grupo de abas,
+     cujo espaço o CSS já reservou desde o 1º frame (html.camp-black).
+     ============================================================ */
+  function montarBlack() {
+    // 1. Seletor: agrupa as abas black num container com moldura + rótulo
+    const itens = refs.botoesModo
+      .filter((b) => ehModoBlack(b.dataset.mode))
+      .map((b) => b.closest('.mode-toggle__item'))
+      .filter(Boolean);
+    if (itens.length) {
+      const grupo = el('div', 'mt-black', { role: 'group' });
+      const rot = el('span', 'mt-black__rot', { 'aria-hidden': 'true' });
+      grupo.append(el('i', 'mt-black__fibra', { 'aria-hidden': 'true' }), el('i', 'mt-black__ring', { 'aria-hidden': 'true' }), rot);
+      itens[0].before(grupo);
+      itens.forEach((it) => grupo.appendChild(it));
+      refs.mtGrupo = grupo;
+      refs.mtRot = rot;
+    }
+
+    // 2. Card: camadas de efeito (atrás do conteúdo), borda e o lacre "SEM COLCHÃO"
+    const fx = el('div', 'bc-fx', { 'aria-hidden': 'true' });
+    refs.bcSpec = el('i', 'bc-spec');
+    fx.append(el('i', 'bc-fibra'), refs.bcSpec, el('i', 'bc-sweep'), el('i', 'bc-impacto'));
+    const ring = el('div', 'bc-ring', { 'aria-hidden': 'true' });
+
+    // Lacre visual; para o leitor de tela a condição vai no nome do card (textosBlack).
+    const lacre = el('div', 'bc-lacre', { 'aria-hidden': 'true' });
+    refs.bcLacreTxt = el('span', 'bc-lacre__txt');
+    lacre.append(lacreSvg('bc-lacre__svg'), el('i', 'bc-lacre__brilho'), refs.bcLacreTxt);
+    refs.bcSr = el('span', 'camp-sr');
+    refs.card.append(fx, ring, lacre);
+    if (refs.cardBadge) refs.cardBadge.after(refs.bcSr);
+  }
+
+  // Textos do Black (rodam a cada render, inclusive na troca de idioma)
+  function textosBlack() {
+    const black = tr('camp.card_label');
+    const semColchao = tr('camp.sem_colchao');
+    if (refs.mtGrupo) {
+      refs.mtGrupo.setAttribute('aria-label', `${black} · ${semColchao}`);
+      refs.mtRot.replaceChildren(
+        document.createTextNode(black),
+        el('i', 'mt-black__dot', { 'aria-hidden': 'true' }),
+        document.createTextNode(semColchao),
+      );
+    }
+    if (refs.bcLacreTxt) refs.bcLacreTxt.textContent = semColchao;
+    if (refs.bcSr) refs.bcSr.textContent = ehModoBlack(state.modo) ? ` (${semColchao})` : '';
+  }
+
+  // Liga/desliga o modo black do card. Na troca com animação, o topo do card
+  // (preço, CTA) faz um fade curto e a classe vira no ponto invisível: o
+  // dourado nunca "pisca" sobre o preço antigo. Entrando no black: varredura.
+  let blackAtual = null;
+  let trocaBlack = null;
+  function aplicarBlack({ animar }) {
+    const quer = ehModoBlack(state.modo);
+    if (quer === blackAtual) return;
+    const primeira = blackAtual === null;
+    blackAtual = quer;
+    safeCancel(trocaBlack);
+    const topo = refs.card.querySelector('.plan-card__topbar');
+    const virar = () => {
+      refs.card.classList.toggle('is-black', quer);
+      if (quer && !primeira) varrer();
+    };
+    if (!animar || primeira || prefersReducedMotion || !topo) { virar(); return; }
+    const out = topo.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: EASE_OUT, fill: 'forwards' });
+    trocaBlack = out;
+    out.finished.then(() => {
+      virar();
+      out.cancel();
+      trocaBlack = topo.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: EASE_OUT });
+    }, () => {});
+  }
+
+  function varrer() {
+    if (prefersReducedMotion) return;
+    const c = refs.card;
+    c.classList.remove('is-varrendo');
+    void c.offsetWidth;                // reinicia a animação se trocar rápido
+    c.classList.add('is-varrendo');
+    clearTimeout(varrer._t);
+    varrer._t = setTimeout(() => c.classList.remove('is-varrendo'), 800);
+  }
+
+  // Elemento surpresa: na 1ª vez que o card black entra na tela, o lacre é
+  // carimbado (cai, bate, assenta) junto com a varredura. Uma vez por visita.
+  // O mesmo observador pausa os loops quando o card/grupo sai da tela.
+  function observarBlack() {
+    if (!('IntersectionObserver' in window)) return;
+    let carimbou = false;
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => {
+        e.target.classList.toggle('is-fora', !e.isIntersecting);
+        if (e.target !== refs.card || !e.isIntersecting || carimbou) return;
+        if (!refs.card.classList.contains('is-black') || prefersReducedMotion) return;
+        carimbou = true;
+        refs.card.classList.add('is-carimbo');
+        varrer();
+        setTimeout(() => refs.card.classList.remove('is-carimbo'), 1300);
+      });
+    }, { threshold: 0.3 });
+    io.observe(refs.card);
+    if (refs.mtGrupo) io.observe(refs.mtGrupo);
+  }
+
+  // Reflexo especular + tilt 3D (máx. 3,5°) seguindo o mouse — só com mouse
+  // de verdade e sem reduced-motion. Só transform (propriedades translate e
+  // rotate), suavizado por lerp num rAF que para sozinho ao assentar.
+  function ligarReflexo() {
+    if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;   // toque: CSS anima sozinho
+    const card = refs.card, spec = refs.bcSpec;
+    const TILT = 3.5;
+    const alvo = { x: 0, y: 0, nx: 0, ny: 0 }, atual = { x: 0, y: 0, nx: 0, ny: 0 };
+    let raf = null, iniciado = false;
+    const pintar = () => {
+      raf = null;
+      let mexendo = false;
+      for (const k of ['x', 'y', 'nx', 'ny']) {
+        const d = alvo[k] - atual[k];
+        atual[k] += d * 0.14;
+        if (Math.abs(d) > (k.length === 1 ? 0.5 : 0.002)) mexendo = true;
+      }
+      spec.style.translate = `${atual.x.toFixed(1)}px ${atual.y.toFixed(1)}px`;
+      const mag = Math.min(1, Math.hypot(atual.nx, atual.ny));
+      card.style.rotate = mag > 0.004
+        ? `${(-atual.ny).toFixed(3)} ${atual.nx.toFixed(3)} 0 ${(mag * TILT).toFixed(2)}deg`
+        : '';
+      if (mexendo) raf = requestAnimationFrame(pintar);
+    };
+    const pedir = () => { if (!raf) raf = requestAnimationFrame(pintar); };
+    card.addEventListener('pointermove', (e) => {
+      if (prefersReducedMotion || !card.classList.contains('is-black')) return;
+      const r = card.getBoundingClientRect();
+      alvo.x = e.clientX - r.left;
+      alvo.y = e.clientY - r.top;
+      alvo.nx = Math.max(-1, Math.min(1, (alvo.x / r.width) * 2 - 1));
+      alvo.ny = Math.max(-1, Math.min(1, (alvo.y / r.height) * 2 - 1));
+      if (!iniciado) { atual.x = alvo.x; atual.y = alvo.y; iniciado = true; }
+      pedir();
+    });
+    card.addEventListener('pointerleave', () => { alvo.nx = 0; alvo.ny = 0; pedir(); });
+  }
 
   function descontoReal(capital, modo) {
     const c = state.dados && state.dados.capitais[capital];
@@ -640,17 +810,20 @@
       refs.card.appendChild(borda);
     }
 
-    // selo "PRÉ-BLACK · -XX%" vale para TODOS os cards (independente do destaque visual)
+    // selo "BLACK • XX%" vale para TODOS os cards (independente do destaque visual)
     const header = refs.cardBadge && refs.cardBadge.parentElement;
     if (header) {
       refs.campCardSelo = document.createElement('span');
       refs.campCardSelo.className = 'camp-card-selo';
       header.appendChild(refs.campCardSelo);
     }
+
+    if (BLACK.length) montarBlack();
   }
 
-  function renderCampanha() {
+  function renderCampanha({ animar = true } = {}) {
     if (!CAMP) return;
+    if (BLACK.length) { textosBlack(); aplicarBlack({ animar }); }
     const visual = !!CAMP.destaque.destacarVisualmente;
     const naCamp = CAMP.modos.includes(state.modo);
 
@@ -668,10 +841,10 @@
     }
 
     const p = naCamp ? descontoReal(state.capital, state.modo) : null;
-    // topo da campanha = este card atingiu o % máximo (ex.: 85 na Pré-Black).
-    // Dispara o texto do selo com gradiente dourado, independente do destaque
-    // visual geral (a bolinha acompanha a cor; o selo de 80% fica inalterado).
-    const topo = !!p && p >= CAMP.pct.ate;
+    // Selo preenchido de ouro ("topo"): nos planos black, quando a campanha os
+    // define; sem planos black, no card que atinge o % máximo da campanha.
+    // Os demais ficam em contorno (ex.: Liberty e Funding Pass no Planos Black).
+    const topo = BLACK.length ? ehModoBlack(state.modo) : (!!p && p >= CAMP.pct.ate);
     // card inteiro dourado — SÓ com destaque visual + topo
     refs.card.classList.toggle('camp-card-dest', visual && topo);
     if (refs.campCardSelo) {
@@ -679,9 +852,9 @@
     }
   }
 
-  // Monta "PRÉ-BLACK · 85%" no selo do card com uma bolinha real
-  // (span, em currentColor) e aria-label dedicado ("85% de desconto"
-  // / "85% off" / "85% de descuento") para o leitor de tela.
+  // Monta "BLACK • 80%" no selo do card com uma bolinha real
+  // (span, em currentColor) e aria-label dedicado ("80% de desconto"
+  // / "80% off" / "80% de descuento") para o leitor de tela.
   function pintarCardSelo(el, pct, topo) {
     el.classList.toggle('is-on', !!pct);
     el.classList.toggle('is-dest', !!topo);
@@ -713,8 +886,65 @@
     renderLabel({ animar });
     renderBadge({ animar });
     renderCupom();
-    renderCampanha();
+    renderCampanha({ animar });
     renderCheckoutHref();
+  }
+
+  /* ============================================================
+     Altura fixa do card: pinta TODAS as combinações modo × capital
+     (síncrono, sem animação, dentro de um único frame — nada aparece),
+     mede cada uma e trava a maior como min-height. Assim trocar de
+     plano ou de tamanho nunca muda a altura do card nem empurra o que
+     vem embaixo. Refaz quando a largura do card muda, quando as fontes
+     chegam e na troca de idioma.
+     ============================================================ */
+  function pintarConteudo() {
+    montarCompare();
+    montarLista(refs.listaDesafio, 'desafio');
+    montarLista(refs.listaIncubadora, 'incubadora');
+    renderPreco({ animar: false });
+    renderPrecoOriginal({ animar: false });
+    renderLabel({ animar: false });
+    renderBadge({ animar: false });
+    renderCupom();
+    if (CAMP && refs.campCardSelo) {
+      const p = CAMP.modos.includes(state.modo) ? descontoReal(state.capital, state.modo) : null;
+      pintarCardSelo(refs.campCardSelo, p, BLACK.length ? ehModoBlack(state.modo) : (!!p && p >= CAMP.pct.ate));
+    }
+  }
+  let larguraTravada = 0;
+  function travarAltura() {
+    const card = refs.card;
+    if (!card || !state.dados) return;
+    const salvo = { modo: state.modo, capital: state.capital };
+    card.style.minHeight = '';
+    let max = 0;
+    for (const modo of refs.botoesModo.map((b) => b.dataset.mode)) {
+      for (const capital of Object.keys(state.dados.capitais)) {
+        if (!capitalCompativelComModo(modo, capital)) continue;
+        state.modo = modo;
+        state.capital = capital;
+        pintarConteudo();
+        max = Math.max(max, card.offsetHeight);
+      }
+    }
+    state.modo = salvo.modo;
+    state.capital = salvo.capital;
+    pintarConteudo();
+    card.style.minHeight = max + 'px';
+    larguraTravada = card.offsetWidth;
+    // a faixa da campanha (acima das abas) usa a mesma largura do card
+    refs.secao.style.setProperty('--plan-card-w', larguraTravada + 'px');
+  }
+  function vigiarAltura() {
+    let raf = null;
+    const pedir = () => { if (!raf) raf = requestAnimationFrame(() => { raf = null; travarAltura(); }); };
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(() => {
+        if (Math.abs(refs.card.offsetWidth - larguraTravada) > 1) pedir();
+      }).observe(refs.card);
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(pedir);
   }
 
   /* ============================================================
@@ -819,6 +1049,7 @@
      Init
      ============================================================ */
   function inicializarRefs(secao) {
+    refs.secao = secao;
     refs.segMode = $('.mode-toggle', secao);
     refs.segCapital = $('.seg--capital', secao);
     refs.botoesModo = $$('.mode-toggle .mode-toggle__btn[data-mode]', secao);
@@ -893,15 +1124,27 @@
     aplicarRestricaoCapitais();
 
     renderTudo({ animar: false });
+    travarAltura();
+    vigiarAltura();
 
     ativarSeg(refs.segMode);
     ativarSeg(refs.segCapital);
 
     bindEventos();
 
+    if (CAMP && BLACK.length) {
+      observarBlack();
+      ligarReflexo();
+      // aba oculta: pausa os loops do black (mesma classe que a tarja usa)
+      document.addEventListener('visibilitychange', () => {
+        document.documentElement.classList.toggle('camp-pausa', document.hidden);
+      });
+    }
+
     document.addEventListener('i18n:change', () => {
       if (!state.dados) return;
       renderTudo({ animar: false });
+      travarAltura();
     });
   }
 
