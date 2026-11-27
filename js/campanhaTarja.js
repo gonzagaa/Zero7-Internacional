@@ -48,7 +48,9 @@
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
   function restante() {
     var agora = new Date(), alvo = new Date(agora);
-    alvo.setHours(24, 0, 0, 0);
+    var fixo = C.timerFim && Date.parse(C.timerFim);
+    if (fixo) alvo = new Date(fixo);
+    else alvo.setHours(24, 0, 0, 0);
     return Math.max(0, alvo - agora);
   }
   function pintar(el, d, animar) {

@@ -19,6 +19,11 @@
     // Fim da campanha, horário de Brasília (-03:00). Depois disso tudo some junto.
     fim: '2027-12-31T23:59:00-03:00',
 
+    // Fim do cronômetro da tarja/faixa (horário de Brasília): 24 h a partir de
+    // 27/11 12:32. Ao zerar, fica em 00:00:00 (a campanha segue até "fim").
+    // Sem esta chave, o cronômetro conta até a meia-noite local de cada dia.
+    timerFim: '2026-11-28T12:32:00-03:00',
+
     cupom: 'BLACK07',                     // um código só (tarja; o card usa PLAN_CUPOM em sectionPlanos.js)
 
     // número da copy "80% OFF em todos os planos" (chave "ate" mantida por
