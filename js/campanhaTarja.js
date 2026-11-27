@@ -49,7 +49,7 @@
   function restante() {
     var agora = new Date(), alvo = new Date(agora);
     var fixo = C.timerFim && Date.parse(C.timerFim);
-    if (fixo) alvo = new Date(fixo);
+    if (fixo && fixo > agora) alvo = new Date(fixo);
     else alvo.setHours(24, 0, 0, 0);
     return Math.max(0, alvo - agora);
   }
