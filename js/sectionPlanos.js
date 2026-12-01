@@ -589,6 +589,11 @@
   const CAMP = (window.Z7_CAMPANHA && window.Z7_CAMPANHA.ativa) ? window.Z7_CAMPANHA : null;
   const BLACK = (CAMP && CAMP.black && Array.isArray(CAMP.black.modos)) ? CAMP.black.modos : [];
   const ehModoBlack = (modo) => BLACK.includes(modo);
+  // card especial (fibra, fio, selo vazando): desligável por CAMP.black.card = false;
+  // o grupo de abas destacado continua valendo para BLACK.
+  const CARD_ESPECIAL = BLACK.length > 0 && !(CAMP && CAMP.black && CAMP.black.card === false);
+  // 2º selo ao lado do nome do plano (ex.: "COMPRE 1, LEVE 2")
+  const SELO_EXTRA = (CAMP && CAMP.seloExtra && Array.isArray(CAMP.seloExtra.modos)) ? CAMP.seloExtra : null;
   // textos do card especial (chaves de i18n no objeto; padrão = Planos Black)
   const TXT = Object.assign({
     grupo: ['camp.card_label', 'camp.sem_colchao'], lacre: 'camp.sem_colchao', sr: 'camp.sem_colchao',
@@ -639,6 +644,7 @@
     }
 
     // 2. Card: camadas de efeito (atrás do conteúdo), borda e o lacre "SEM COLCHÃO"
+    if (!CARD_ESPECIAL) return;
     const fx = el('div', 'bc-fx', { 'aria-hidden': 'true' });
     refs.bcSpec = el('i', 'bc-spec');
     fx.append(el('i', 'bc-fibra'), refs.bcSpec, el('i', 'bc-sweep'), el('i', 'bc-impacto'));
@@ -694,11 +700,19 @@
     refs.cardPrice.before(valor);
     valor.appendChild(refs.cardPrice);
     refs.bcContas = el('span', 'bc-contas');
-    refs.bcContasN = el('b', 'bc-contas__n');
-    refs.bcContasPor = el('small', 'bc-contas__por');
-    refs.bcContas.append(refs.bcContasN, refs.bcContasPor);
+    refs.bcContasN = el('span', 'bc-contas__n');
+    refs.bcContasPor = el('span', 'bc-contas__por');
+    refs.bcContas.append(refs.bcContasN, el('span', 'bc-contas__sep', { 'aria-hidden': 'true' }), refs.bcContasPor);
     valor.appendChild(refs.bcContas);
   }
+  function pintarSeloExtra() {
+    const s = refs.campSeloExtra;
+    if (!s) return;
+    const on = SELO_EXTRA.modos.includes(state.modo);
+    s.classList.toggle('is-on', on);
+    s.textContent = on ? tr(SELO_EXTRA.chave) : '';
+  }
+
   function renderContas() {
     if (!refs.bcContas) return;
     const n = Number(CONTAS.n) || 2;
@@ -866,6 +880,10 @@
       refs.campCardSelo = document.createElement('span');
       refs.campCardSelo.className = 'camp-card-selo';
       header.appendChild(refs.campCardSelo);
+      if (SELO_EXTRA) {
+        refs.campSeloExtra = el('span', 'camp-card-selo camp-card-selo--extra');
+        header.appendChild(refs.campSeloExtra);
+      }
     }
 
     if (BLACK.length) montarBlack();
@@ -874,7 +892,8 @@
 
   function renderCampanha({ animar = true } = {}) {
     if (!CAMP) return;
-    if (BLACK.length) { textosBlack(); aplicarBlack({ animar }); }
+    if (BLACK.length) { textosBlack(); if (CARD_ESPECIAL) aplicarBlack({ animar }); }
+    pintarSeloExtra();
     renderContas();
     const visual = !!CAMP.destaque.destacarVisualmente;
     const naCamp = CAMP.modos.includes(state.modo);
@@ -896,7 +915,7 @@
     // Selo preenchido de ouro ("topo"): nos planos black, quando a campanha os
     // define; sem planos black, no card que atinge o % máximo da campanha.
     // Os demais ficam em contorno (ex.: Liberty e Funding Pass no Planos Black).
-    const topo = BLACK.length ? ehModoBlack(state.modo) : (!!p && p >= CAMP.pct.ate);
+    const topo = CARD_ESPECIAL ? ehModoBlack(state.modo) : (!BLACK.length && !!p && p >= CAMP.pct.ate);
     // card inteiro dourado — SÓ com destaque visual + topo
     refs.card.classList.toggle('camp-card-dest', visual && topo);
     if (refs.campCardSelo) {
@@ -969,25 +988,34 @@
     renderContas();
     if (CAMP && refs.campCardSelo) {
       const p = CAMP.modos.includes(state.modo) ? descontoReal(state.capital, state.modo) : null;
-      pintarCardSelo(refs.campCardSelo, p, BLACK.length ? ehModoBlack(state.modo) : (!!p && p >= CAMP.pct.ate));
+      pintarCardSelo(refs.campCardSelo, p, CARD_ESPECIAL ? ehModoBlack(state.modo) : (!BLACK.length && !!p && p >= CAMP.pct.ate));
     }
+    pintarSeloExtra();
   }
   let larguraTravada = 0;
   function travarAltura() {
     const card = refs.card;
     if (!card || !state.dados) return;
     const salvo = { modo: state.modo, capital: state.capital };
-    card.style.minHeight = '';
-    let max = 0;
+    const combos = [];
     for (const modo of refs.botoesModo.map((b) => b.dataset.mode)) {
       for (const capital of Object.keys(state.dados.capitais)) {
-        if (!capitalCompativelComModo(modo, capital)) continue;
-        state.modo = modo;
-        state.capital = capital;
-        pintarConteudo();
-        max = Math.max(max, card.offsetHeight);
+        if (capitalCompativelComModo(modo, capital)) combos.push([modo, capital]);
       }
     }
+    const medir = (fn) => combos.reduce((m, [modo, capital]) => {
+      state.modo = modo; state.capital = capital; pintarConteudo(); return Math.max(m, fn());
+    }, 0);
+    card.style.minHeight = '';
+    // Com campanha, a LARGURA também fica travada na maior combinação (o
+    // texto "2 contas · $X por conta" alarga o topo do card em alguns
+    // planos): trocar de aba não estreita/alarga o card. Cada largura
+    // medida já cabe na tela atual; a trava é refeita no resize.
+    if (CAMP) {
+      card.style.minWidth = '';
+      card.style.minWidth = Math.ceil(medir(() => card.getBoundingClientRect().width)) + 'px';
+    }
+    const max = medir(() => card.offsetHeight);
     state.modo = salvo.modo;
     state.capital = salvo.capital;
     pintarConteudo();
@@ -999,6 +1027,11 @@
   function vigiarAltura() {
     let raf = null;
     const pedir = () => { if (!raf) raf = requestAnimationFrame(() => { raf = null; travarAltura(); }); };
+    // largura travada: a tela mudou de tamanho -> mede de novo
+    if (CAMP) {
+      let ultimaW = window.innerWidth;
+      window.addEventListener('resize', () => { if (window.innerWidth !== ultimaW) { ultimaW = window.innerWidth; pedir(); } });
+    }
     if ('ResizeObserver' in window) {
       new ResizeObserver(() => {
         if (Math.abs(refs.card.offsetWidth - larguraTravada) > 1) pedir();
@@ -1193,8 +1226,8 @@
     bindEventos();
 
     if (CAMP && BLACK.length) {
-      observarBlack();
-      ligarReflexo();
+      observarBlack();                 // pausa o grupo de abas (e o card especial) fora da tela
+      if (CARD_ESPECIAL) ligarReflexo();
       // aba oculta: pausa os loops do black (mesma classe que a tarja usa)
       document.addEventListener('visibilitychange', () => {
         document.documentElement.classList.toggle('camp-pausa', document.hidden);

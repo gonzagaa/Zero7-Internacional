@@ -25,9 +25,13 @@
                  clique na tarja garante esse capital/modo em #plan);
                  destacarVisualmente: anel + selo "-XX%" no seletor de capital
      modos       modos que exibem o selo de desconto no card
-     black.modos planos com o CARD ESPECIAL (grupo de abas destacado, card
-                 com fibra, fio, selo vazando do canto). Nome "black" mantido
-                 por compatibilidade: é o mecanismo, o tema decide o visual.
+     black.modos planos da oferta especial: grupo de abas destacado e, com
+                 black.card (padrão: ligado), o CARD ESPECIAL (fibra, fio,
+                 selo vazando do canto). black.card: false = card padrão do
+                 site. Nome "black" mantido por compatibilidade: é o
+                 mecanismo, o tema decide o visual.
+     seloExtra   (opcional) { chave, modos }: 2º selo ao lado do nome do
+                 plano nesses modos (ex.: "COMPRE 1, LEVE 2")
      contas      (opcional) { modos, n }: "n contas" ao lado do preço e o
                  preço por conta (preço ÷ n) nesses modos
      textos      chaves de i18n do card especial: grupo (rótulo das abas,
@@ -62,9 +66,12 @@
 
       modos: ['com_ativacao', 'sem_ativacao', 'liberty', 'funding_pass'],
 
-      // Compre 1, leve 2: Activation e Challenge (card especial + 2 contas)
-      black: { modos: ['com_ativacao', 'sem_ativacao'] },
+      // Compre 1, leve 2: Activation e Challenge — grupo de abas destacado,
+      // card PADRÃO (card especial desligado: card: false), selo extra e
+      // "2 contas · $X por conta" ao lado do preço.
+      black: { modos: ['com_ativacao', 'sem_ativacao'], card: false },
       contas: { modos: ['com_ativacao', 'sem_ativacao'], n: 2 },
+      seloExtra: { chave: 'dobro.compre', modos: ['com_ativacao', 'sem_ativacao'] },
 
       textos: {
         grupo: ['dobro.compre'],
@@ -156,6 +163,10 @@
   h.classList.add('camp-on');
   if (C.tema) h.classList.add('camp-tema-' + C.tema);
   // planos com card especial: o CSS reserva o espaço do grupo de abas desde o 1º frame
-  if (C.black && C.black.modos && C.black.modos.length) h.classList.add('camp-black');
+  if (C.black && C.black.modos && C.black.modos.length) {
+    h.classList.add('camp-black');
+    // card especial ligado: reserva o espaço do selo que vaza do canto
+    if (C.black.card !== false) h.classList.add('camp-black-card');
+  }
   for (var k in C.cores) h.style.setProperty('--camp-' + k, C.cores[k]);
 })();

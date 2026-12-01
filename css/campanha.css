@@ -778,7 +778,7 @@ html.camp-on {
 .camp-on .plan-stack { perspective: 1800px; }                      /* tilt 3D do card */
 /* espaço para o lacre que vaza para cima do card (reservado sempre: trocar
    de plano não move nada) */
-.camp-black .plan-card { margin-top: 4.6rem; }
+.camp-black-card .plan-card { margin-top: 4.6rem; }
 .bc-fx {
   position: absolute; inset: 0;
   z-index: -1;
@@ -1012,12 +1012,12 @@ html.camp-on {
    colunas): o topo do card ganha respiro e o lacre sobe, para a parte dele
    que fica dentro do card cair nesse respiro (nada de texto por baixo) */
 @media (min-width: 769px) and (max-width: 1079.98px) {
-  .camp-black .plan-card { padding-top: 5.4rem; }
+  .camp-black-card .plan-card { padding-top: 5.4rem; }
   .bc-lacre { top: -5.8rem; right: -3rem; width: 10rem; height: 10rem; }
   .bc-impacto { top: 0; right: 2rem; width: 9rem; height: 9rem; margin: -4.5rem -4.5rem 0 0; }
 }
 @media (max-width: 768px) {
-  .camp-black .plan-card { margin-top: 4rem; }
+  .camp-black-card .plan-card { margin-top: 4rem; }
   .bc-ring::before { width: 520%; margin: -260% 0 0 -260%; }   /* card estreito e alto: o lado ainda cobre a diagonal */
   .bc-lacre { top: -3.8rem; right: -1.2rem; width: 10rem; height: 10rem; }
   .bc-impacto { top: 1.2rem; right: 3.8rem; width: 9rem; height: 9rem; margin: -4.5rem -4.5rem 0 0; }

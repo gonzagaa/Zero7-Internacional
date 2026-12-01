@@ -17,9 +17,10 @@
    tudo o que a estrutura pinta "em ouro" sai em ciano/violeta.
 
    Símbolo: "x2" + duas contas/fichas sobrepostas e deslocadas (#z7-fichas,
-   #z7-contas no SVG da TARJA). Card do Activation e do Challenge: selo
-   "LEVE 2" vazando do canto + uma 2ª conta "fantasma" atrás (sombra
-   deslocada: não ocupa layout, não muda a altura) + "2 contas · $X por conta".
+   #z7-contas no SVG da TARJA). Card: hoje o PADRÃO do site (black.card:
+   false) com os selos e o "2 contas · $X por conta" (fim do arquivo). O
+   card especial (selo "LEVE 2" vazando, conta fantasma atrás, fibra, fio e
+   CTA duotone) continua aqui, inerte, para quando black.card voltar.
 
    Regras da casa mantidas: nada sobre texto (efeitos atrás do conteúdo),
    sem CLS, animações só em transform/opacity (este arquivo não cria
@@ -256,45 +257,52 @@ html.camp-tema-dobro .plan-card.is-black .z7-btnx--card .z7-btnx__cap {
   color: #000;
 }
 
-/* selo do card "80% OFF": Liberty/Funding Pass = contorno duotone, texto
-   ciano; Activation/Challenge = preenchido em duotone, texto preto */
-html.camp-tema-dobro .camp-card-selo.is-on { letter-spacing: 0.1em; }
-html.camp-tema-dobro .camp-card-selo.is-dest { color: #000; }
+/* =====================================================================
+   CARD PADRÃO (black.card: false no objeto): o card é o do site, em todos
+   os planos. Da campanha ficam só, discretos:
+   - selos ao lado do nome do plano: "80% OFF" (todos) e "COMPRE 1, LEVE 2"
+     (Activation e Challenge) — pílula no formato da .plan-card__badge,
+     fio neutro, o duotone só no texto;
+   - "2 contas · $X por conta" perto do preço, texto pequeno sem caixa.
+   (As regras do card especial acima ficam para quando black.card voltar.)
+   ===================================================================== */
+html.camp-tema-dobro .camp-card-selo.is-on,
+html.camp-tema-dobro .camp-card-selo.is-dest {
+  padding: 0.6rem 1.3rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+  background: var(--camp-grad-txt);
+  -webkit-background-clip: text;
+          background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  font-size: 1.05rem;
+  letter-spacing: 0.1em;
+  line-height: 1;
+}
 
 /* ---------- "2 contas · $X por conta" ao lado do preço ----------
-   Bloco mais baixo que o preço (não muda a altura). Fora do Activation e do
-   Challenge some (Liberty e Funding Pass = card normal). */
+   Mais baixo que o preço (não muda a altura). Fora do Activation e do
+   Challenge some. Celular: duas linhas curtas (sem o ponto). */
 .camp-on .bc-valor { display: inline-flex; align-items: center; gap: 1.2rem; order: 2; }
-.camp-on .bc-valor .plan-card__price { order: 0; }                 /* o preço fica à esquerda do bloco */
+.camp-on .bc-valor .plan-card__price { order: 0; }                 /* o preço fica à esquerda do texto */
 .camp-on .bc-contas {
   display: inline-flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.45rem;
-}
-.camp-on .bc-contas:not(.is-on) { display: none; }
-.bc-contas__n {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.35rem 0.85rem;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background: linear-gradient(#0b0b12, #0b0b12) padding-box, var(--camp-grad) border-box;
-  color: #fff;
-  font-size: 1.15rem;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.bc-contas__por {
-  font-size: 1.15rem;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 1.2rem;
   font-weight: 600;
-  line-height: 1;
-  color: #b9c2d6;
+  line-height: 1.2;
+  color: #a9a9a9;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+.camp-on .bc-contas:not(.is-on) { display: none; }
+.bc-contas__n { color: #e8e8e8; font-weight: 700; }
+.bc-contas__sep::before { content: "·"; }
+@media (max-width: 768px) {
+  .camp-on .bc-contas { flex-direction: column; align-items: flex-start; gap: 0.2rem; }
+  .bc-contas__sep { display: none; }
 }
 
 /* =====================================================================
@@ -321,4 +329,9 @@ html.camp-tema-dobro.camp-on #home .text > .z7-btnx {
 }
 html.camp-tema-dobro.camp-on #home .text > .z7-btnx:hover {
   box-shadow: var(--sh1x, 0rem) var(--sh1y, 0rem) 7.5rem rgba(11, 93, 59, 0.52), var(--sh2x, 0rem) var(--sh2y, 0rem) 4.6rem rgba(52, 211, 153, 0.36), 0 0 0 0.4rem rgba(52, 211, 153, 0.16);
+}
+@media (max-width: 768px) {
+  /* celular: se o texto não couber ao lado do preço, desce para baixo dele
+     (nunca alarga o card) */
+  .camp-on .bc-valor { flex-wrap: wrap; justify-content: center; row-gap: 0.4rem; }
 }
