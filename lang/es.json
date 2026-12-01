@@ -47,6 +47,20 @@
     "card_label": "Black",
     "seg_selo_aria": "{p}% de descuento"
   },
+  "dobro": {
+    "aria": "Al Doble",
+    "selo": "Al Doble",
+    "selo_curto": "x2",
+    "chip": "Compra 1, llévate 2 en Activation y Challenge",
+    "compre": "Compra 1, llévate 2",
+    "lacre": "Llévate 2",
+    "hero_2x1": "2 cuentas por el precio de 1 en Activation y Challenge",
+    "selo_card": "{p}% OFF",
+    "contas": "{n} cuentas",
+    "por_conta": "{v} por cuenta",
+    "cupom_aria": "Copiar el cupón ZERO7",
+    "copiado_sr": "Cupón ZERO7 copiado"
+  },
   "hero": {
     "titulo_inicio": "Financiamos traders con cuentas de hasta",
     "titulo_destaque": "$250.000",

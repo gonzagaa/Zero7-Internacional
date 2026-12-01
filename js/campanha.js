@@ -1,76 +1,152 @@
 /* =====================================================================
-   CAMPANHA ATUAL — objeto único. Na próxima promoção, trocar ESTE objeto
-   (e as chaves "camp.*" em lang/*.json, se a copy mudar) deve bastar.
+   CAMPANHAS — uma lista de objetos; vai ao ar a PRIMEIRA que não estiver
+   desligada (desligada: true). Campanha nova = objeto novo no topo (e as
+   chaves de copy em lang/*.json). Campanha antiga fica aqui, desligada,
+   para reaproveitar.
 
    Carregado SÍNCRONO no <head> (arquivo minúsculo): decide antes do 1º
-   paint se a campanha está no ar. Se estiver, liga <html class="camp-on">
-   e as cores. Todo o CSS da campanha (tarja, faixa dos planos, selos e
-   destaque do 50k — css/campanha.css) só existe sob .camp-on.
-   Depois do fim: nada aparece, nada é reservado, nada pula.
+   paint se a campanha está no ar. Se estiver, liga <html class="camp-on">,
+   o tema (html.camp-tema-<tema>) e as cores. Todo o CSS da campanha
+   (css/campanha.css = estrutura; css/campanha-<tema>.css = identidade) só
+   existe sob .camp-on. Depois do fim: nada aparece, nada é reservado,
+   nada pula.
 
    Comportamento: js/campanhaTarja.js (tarja/faixa) e js/sectionPlanos.js
-   (pré-seleção, selos do card, "black card"). Conferir: node tools/check-tarja.mjs
+   (pré-seleção, selos do card, card especial). Conferir: node tools/check-tarja.mjs
+
+   Chaves:
+     fim         fim da campanha, horário de Brasília (-03:00)
+     timerFim    (opcional) fim fixo do cronômetro; sem ela (ou depois dela)
+                 o cronômetro conta até a meia-noite local de cada dia
+     cupom       um código só (tarja, faixa, hero e card)
+     pct.ate     número da copy "X% OFF em todos os planos" (conferido contra
+                 o data/planos.json por tools/check-tarja.mjs)
+     destaque    selecionarPorPadrao: abre a seção no capital/modo alvo (e o
+                 clique na tarja garante esse capital/modo em #plan);
+                 destacarVisualmente: anel + selo "-XX%" no seletor de capital
+     modos       modos que exibem o selo de desconto no card
+     black.modos planos com o CARD ESPECIAL (grupo de abas destacado, card
+                 com fibra, fio, selo vazando do canto). Nome "black" mantido
+                 por compatibilidade: é o mecanismo, o tema decide o visual.
+     contas      (opcional) { modos, n }: "n contas" ao lado do preço e o
+                 preço por conta (preço ÷ n) nesses modos
+     textos      chaves de i18n do card especial: grupo (rótulo das abas,
+                 lista), lacre (texto do selo vazando), sr (complemento do
+                 nome do card p/ leitor de tela), seloCard (modelo do selo
+                 do card, "{p}"; sem ele: "<card_label> • {p}%"),
+                 copiadoSr (aviso de cupom copiado), contas ("{n} contas") e
+                 porConta ("{v} por conta")
+     lacre       { svg: símbolo do selo vazando (definido na TARJA), marca:
+                 texto grande no selo (opcional) }
+     cores       viram --camp-* no :root antes do 1º paint. Os tons
+                 "ouro-1..6" são os tokens ESTRUTURAIS do css/campanha.css
+                 (1 = brilho ... 6 = sombra funda); cada tema os define.
    ===================================================================== */
 (function () {
-  var C = window.Z7_CAMPANHA = {
-    id: 'planos-black-2026',
-    nome: 'Planos Black',
+  var CAMPANHAS = [
+    {
+      id: 'em-dobro-2026',
+      nome: 'Em Dobro',
+      tema: 'dobro',
 
-    // Fim da campanha, horário de Brasília (-03:00). Depois disso tudo some junto.
-    fim: '2027-12-31T23:59:00-03:00',
+      fim: '2027-12-31T23:59:00-03:00',
+      cupom: 'ZERO7',
+      pct: { ate: 80 },
 
-    // Fim do cronômetro da tarja/faixa (horário de Brasília): 24 h a partir de
-    // 27/11 12:32. Depois desse horário (ou sem esta chave), o cronômetro volta
-    // ao normal: conta até a meia-noite local de cada dia.
-    timerFim: '2026-11-28T12:32:00-03:00',
+      destaque: {
+        capital: '50k',
+        modo: 'com_ativacao',
+        selecionarPorPadrao: true,
+        destacarVisualmente: false,
+      },
 
-    cupom: 'BLACK07',                     // um código só (tarja; o card usa PLAN_CUPOM em sectionPlanos.js)
+      modos: ['com_ativacao', 'sem_ativacao', 'liberty', 'funding_pass'],
 
-    // número da copy "80% OFF em todos os planos" (chave "ate" mantida por
-    // compatibilidade com data-camp-num="ate" e tools/check-tarja.mjs).
-    // Os selos do card NÃO usam este número: calculam o desconto real de
-    // cada plano a partir do data/planos.json.
-    pct: { ate: 80 },
+      // Compre 1, leve 2: Activation e Challenge (card especial + 2 contas)
+      black: { modos: ['com_ativacao', 'sem_ativacao'] },
+      contas: { modos: ['com_ativacao', 'sem_ativacao'], n: 2 },
 
-    // Pré-seleção e destaque visual do plano são flags independentes:
-    //   - selecionarPorPadrao: abre a seção já no capital/modo alvo, e o CTA
-    //     "Ver planos" da tarja garante esse capital/modo ao chegar em #plan.
-    //   - destacarVisualmente: liga o anel âmbar pulsante, o selo "-XX%"
-    //     flutuante e a borda/card dourado do capital destacado. Off: com
-    //     80% em tudo, destacar um capital sugeriria uma vantagem que não existe.
-    destaque: {
-      capital: '50k',
-      modo: 'com_ativacao',
-      selecionarPorPadrao: true,
-      destacarVisualmente: false,
+      textos: {
+        grupo: ['dobro.compre'],
+        lacre: 'dobro.lacre',
+        sr: 'dobro.compre',
+        seloCard: 'dobro.selo_card',
+        copiadoSr: 'dobro.copiado_sr',
+        contas: 'dobro.contas',
+        porConta: 'dobro.por_conta',
+      },
+      lacre: { svg: '#z7-fichas', marca: 'x2' },
+
+      // DUOTONE: ciano elétrico + violeta, sobre o preto do site. Sem dourado.
+      // Os "ouro-*" são os tokens estruturais, aqui em ciano -> violeta.
+      cores: {
+        'ciano':       '#22e5ff',
+        'violeta':     '#7c5cff',
+        'ciano-esc':   '#006f80',   /* ciano para texto em fundo claro (AA)   */
+        'violeta-esc': '#5b3fe0',   /* violeta para texto em fundo claro (AA) */
+        'ouro-1': '#a5f6ff',        /* brilho (ciano claro)  */
+        'ouro-2': '#22e5ff',        /* tom médio (ciano)     */
+        'ouro-3': '#4aa8ff',        /* meio-tom (azul)       */
+        'ouro-4': '#7c5cff',        /* violeta               */
+        'ouro-5': '#5b3fe0',        /* sombra (violeta escuro) */
+        'ouro-6': '#3a2899',        /* sombra funda (só superfície e borda) */
+        'menta':  '#3fe3a6',
+        'base':   '#000000',
+      },
     },
 
-    // modos que exibem o selo "BLACK • 80%" no card
-    modos: ['com_ativacao', 'sem_ativacao', 'liberty', 'funding_pass'],
+    {
+      id: 'planos-black-2026',
+      nome: 'Planos Black',
+      tema: 'black',
+      desligada: true,                    // Black Friday acabou (01/12/2026)
 
-    // "Black card": planos com a condição especial da campanha. Ligam, no
-    // seletor, o grupo "BLACK • SEM COLCHÃO"; no card, a fibra de carbono +
-    // borda de ouro, o lacre "SEM COLCHÃO" e o selo do card preenchido.
-    // Lista vazia (ou sem a chave) = nenhum plano black.
-    black: {
-      modos: ['com_ativacao', 'sem_ativacao'],
-    },
+      fim: '2027-12-31T23:59:00-03:00',
+      timerFim: '2026-11-28T12:32:00-03:00',
+      cupom: 'BLACK07',
+      pct: { ate: 80 },
 
-    // cores (viram --camp-* no :root, antes do 1º paint). Ouro METÁLICO: o que
-    // faz parecer ouro é o contraste sombra/brilho dentro do gradiente, não a
-    // saturação. 1 = brilho ... 6 = sombra funda. Os gradientes que usam estes
-    // tons ficam em css/campanha.css (--camp-grad-ouro e variantes).
-    cores: {
-      'ouro-1': '#f3dc8a',   /* brilho quente                  */
-      'ouro-2': '#d4af37',   /* ouro clássico (tom médio)      */
-      'ouro-3': '#c9a033',   /* meio-tom                       */
-      'ouro-4': '#a8812a',   /* ouro escuro                    */
-      'ouro-5': '#7a5a16',   /* sombra                         */
-      'ouro-6': '#6b4e12',   /* sombra funda (só em superfície e borda, nunca em texto) */
-      'menta':  '#3fe3a6',
-      'base':   '#000000',
+      // Off: com 80% em tudo, destacar um capital sugeriria uma vantagem que não existe.
+      destaque: {
+        capital: '50k',
+        modo: 'com_ativacao',
+        selecionarPorPadrao: true,
+        destacarVisualmente: false,
+      },
+
+      modos: ['com_ativacao', 'sem_ativacao', 'liberty', 'funding_pass'],
+
+      // "Black card": Activation e Challenge sem colchão
+      black: { modos: ['com_ativacao', 'sem_ativacao'] },
+
+      textos: {
+        grupo: ['camp.card_label', 'camp.sem_colchao'],
+        lacre: 'camp.sem_colchao',
+        sr: 'camp.sem_colchao',
+        copiadoSr: 'camp.copiado_sr',
+      },
+      lacre: { svg: '#z7-lacre' },
+
+      // Ouro METÁLICO: o que faz parecer ouro é o contraste sombra/brilho
+      // dentro do gradiente, não a saturação.
+      cores: {
+        'ouro-1': '#f3dc8a',   /* brilho quente                  */
+        'ouro-2': '#d4af37',   /* ouro clássico (tom médio)      */
+        'ouro-3': '#c9a033',   /* meio-tom                       */
+        'ouro-4': '#a8812a',   /* ouro escuro                    */
+        'ouro-5': '#7a5a16',   /* sombra                         */
+        'ouro-6': '#6b4e12',   /* sombra funda (só em superfície e borda, nunca em texto) */
+        'menta':  '#3fe3a6',
+        'base':   '#000000',
+      },
     },
-  };
+  ];
+
+  var C = null;
+  for (var i = 0; i < CAMPANHAS.length; i++) if (!CAMPANHAS[i].desligada) { C = CAMPANHAS[i]; break; }
+  window.Z7_CAMPANHAS = CAMPANHAS;
+  if (!C) { window.Z7_CAMPANHA = { ativa: false }; return; }
+  window.Z7_CAMPANHA = C;
 
   var fim = Date.parse(C.fim);
   C.ativa = !(fim && Date.now() >= fim);
@@ -78,7 +154,8 @@
 
   var h = document.documentElement;
   h.classList.add('camp-on');
-  // planos black configurados: o CSS reserva o espaço do grupo de abas desde o 1º frame
+  if (C.tema) h.classList.add('camp-tema-' + C.tema);
+  // planos com card especial: o CSS reserva o espaço do grupo de abas desde o 1º frame
   if (C.black && C.black.modos && C.black.modos.length) h.classList.add('camp-black');
   for (var k in C.cores) h.style.setProperty('--camp-' + k, C.cores[k]);
 })();

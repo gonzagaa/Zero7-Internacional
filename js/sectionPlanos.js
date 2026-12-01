@@ -556,8 +556,8 @@
     if (href) refs.cardCta.setAttribute('href', href);
   }
 
-  // Cupom exibido no card — hoje é "BLACK07" para TODOS os modos (Pré-Black Friday;
-  // o código da tarja vem de js/campanha.js).
+  // Cupom exibido no card fora de campanha (com campanha no ar, vale o
+  // código do objeto da campanha: js/campanha.js).
   // Mantenho o mapa por modo pra facilitar quando voltar a ter cupom
   // diferente por produto.
   const PLAN_CUPOM = {
@@ -568,7 +568,8 @@
   };
   function renderCupom() {
     if (!refs.cardCupom) return;
-    const code = PLAN_CUPOM[state.modo] || 'BLACK07';
+    // com campanha no ar, o código vem do objeto da campanha (js/campanha.js)
+    const code = (CAMP && CAMP.cupom) || PLAN_CUPOM[state.modo] || 'BLACK07';
     const t = tr('plan.cupom_prefixo');
     const prefixo = t && t !== 'plan.cupom_prefixo' ? t : 'Use o cupom:';
     refs.cardCupom.innerHTML = `${prefixo} <b>${code}</b>`;
@@ -588,6 +589,13 @@
   const CAMP = (window.Z7_CAMPANHA && window.Z7_CAMPANHA.ativa) ? window.Z7_CAMPANHA : null;
   const BLACK = (CAMP && CAMP.black && Array.isArray(CAMP.black.modos)) ? CAMP.black.modos : [];
   const ehModoBlack = (modo) => BLACK.includes(modo);
+  // textos do card especial (chaves de i18n no objeto; padrão = Planos Black)
+  const TXT = Object.assign({
+    grupo: ['camp.card_label', 'camp.sem_colchao'], lacre: 'camp.sem_colchao', sr: 'camp.sem_colchao',
+  }, (CAMP && CAMP.textos) || {});
+  const LACRE = Object.assign({ svg: '#z7-lacre', marca: '' }, (CAMP && CAMP.lacre) || {});
+  // "Compre 1, leve 2": n contas ao lado do preço + preço por conta
+  const CONTAS = (CAMP && CAMP.contas && Array.isArray(CAMP.contas.modos)) ? CAMP.contas : null;
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
   // <svg viewBox="0 0 120 120"><use href="#z7-lacre"/></svg> (símbolo definido na tarja)
@@ -598,7 +606,7 @@
     svg.setAttribute('aria-hidden', 'true');
     svg.setAttribute('focusable', 'false');
     const use = document.createElementNS(SVG_NS, 'use');
-    use.setAttribute('href', '#z7-lacre');
+    use.setAttribute('href', LACRE.svg);
     svg.appendChild(use);
     return svg;
   }
@@ -645,20 +653,62 @@
     if (refs.cardBadge) refs.cardBadge.after(refs.bcSr);
   }
 
-  // Textos do Black (rodam a cada render, inclusive na troca de idioma)
+  // Textos do card especial (rodam a cada render, inclusive na troca de idioma).
+  // Chaves em CAMP.textos: Planos Black = "BLACK • SEM COLCHÃO"; Em Dobro = "COMPRE 1, LEVE 2".
   function textosBlack() {
-    const black = tr('camp.card_label');
-    const semColchao = tr('camp.sem_colchao');
+    const grupo = [].concat(TXT.grupo).map((k) => tr(k));
+    const lacre = tr(TXT.lacre);
     if (refs.mtGrupo) {
-      refs.mtGrupo.setAttribute('aria-label', `${black} · ${semColchao}`);
-      refs.mtRot.replaceChildren(
-        document.createTextNode(black),
-        el('i', 'mt-black__dot', { 'aria-hidden': 'true' }),
-        document.createTextNode(semColchao),
-      );
+      refs.mtGrupo.setAttribute('aria-label', grupo.join(' · '));
+      const partes = [];
+      grupo.forEach((t, i) => {
+        if (i) partes.push(el('i', 'mt-black__dot', { 'aria-hidden': 'true' }));
+        partes.push(document.createTextNode(t));
+      });
+      refs.mtRot.replaceChildren(...partes);
     }
-    if (refs.bcLacreTxt) refs.bcLacreTxt.textContent = semColchao;
-    if (refs.bcSr) refs.bcSr.textContent = ehModoBlack(state.modo) ? ` (${semColchao})` : '';
+    if (refs.bcLacreTxt) {
+      if (LACRE.marca) {
+        const marca = el('b', 'bc-lacre__marca');
+        marca.textContent = LACRE.marca;
+        const txt = el('span', 'bc-lacre__sub');
+        txt.textContent = lacre;
+        refs.bcLacreTxt.replaceChildren(marca, txt);
+      } else refs.bcLacreTxt.textContent = lacre;
+    }
+    if (refs.bcSr) refs.bcSr.textContent = ehModoBlack(state.modo) ? ` (${tr(TXT.sr)})` : '';
+  }
+
+  /* ---------- n contas + preço por conta (CAMP.contas) ----------
+     O preço ganha um invólucro com o bloco "2 contas / $X por conta" ao
+     lado (mais baixo que o preço: a altura do card não muda). Fora dos
+     modos da oferta o bloco fica invisível mas OCUPA o lugar: o preço não
+     anda e a largura do card não muda ao trocar de aba. */
+  function formatarUSD(v) {
+    const [int, dec] = v.toFixed(2).split('.');
+    return '$' + int.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + dec;
+  }
+  function montarContas() {
+    if (!CONTAS || !refs.cardPrice) return;
+    const valor = el('span', 'bc-valor');
+    refs.cardPrice.before(valor);
+    valor.appendChild(refs.cardPrice);
+    refs.bcContas = el('span', 'bc-contas');
+    refs.bcContasN = el('b', 'bc-contas__n');
+    refs.bcContasPor = el('small', 'bc-contas__por');
+    refs.bcContas.append(refs.bcContasN, refs.bcContasPor);
+    valor.appendChild(refs.bcContas);
+  }
+  function renderContas() {
+    if (!refs.bcContas) return;
+    const n = Number(CONTAS.n) || 2;
+    const on = CONTAS.modos.includes(state.modo);
+    const preco = parseBRL(precoTexto());
+    refs.bcContas.classList.toggle('is-on', on);
+    refs.bcContas.setAttribute('aria-hidden', on ? 'false' : 'true');
+    refs.bcContasN.textContent = String(tr(TXT.contas || 'dobro.contas')).replace('{n}', n);
+    refs.bcContasPor.textContent = isFinite(preco)
+      ? String(tr(TXT.porConta || 'dobro.por_conta')).replace('{v}', formatarUSD(preco / n)) : '';
   }
 
   // Liga/desliga o modo black do card. Na troca com animação, o topo do card
@@ -819,11 +869,13 @@
     }
 
     if (BLACK.length) montarBlack();
+    if (CONTAS) montarContas();
   }
 
   function renderCampanha({ animar = true } = {}) {
     if (!CAMP) return;
     if (BLACK.length) { textosBlack(); aplicarBlack({ animar }); }
+    renderContas();
     const visual = !!CAMP.destaque.destacarVisualmente;
     const naCamp = CAMP.modos.includes(state.modo);
 
@@ -864,6 +916,13 @@
     const label = document.createElement('span');
     label.className = 'camp-card-selo__label';
     label.setAttribute('aria-hidden', 'true');
+    // modelo do objeto (ex.: "{p}% OFF"): selo de um texto só, sem bolinha
+    if (TXT.seloCard) {
+      label.textContent = String(tr(TXT.seloCard)).replace('{p}', pct);
+      el.append(label);
+      el.setAttribute('aria-label', String(tr('camp.seg_selo_aria')).replace('{p}', pct));
+      return;
+    }
     label.textContent = tr('camp.card_label');
 
     const dot = document.createElement('span');
@@ -907,6 +966,7 @@
     renderLabel({ animar: false });
     renderBadge({ animar: false });
     renderCupom();
+    renderContas();
     if (CAMP && refs.campCardSelo) {
       const p = CAMP.modos.includes(state.modo) ? descontoReal(state.capital, state.modo) : null;
       pintarCardSelo(refs.campCardSelo, p, BLACK.length ? ehModoBlack(state.modo) : (!!p && p >= CAMP.pct.ate));

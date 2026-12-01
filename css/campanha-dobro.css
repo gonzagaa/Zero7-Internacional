@@ -1,0 +1,324 @@
+/* =====================================================================
+   CAMPANHA — tema EM DOBRO (html.camp-tema-dobro, ligado por js/campanha.js)
+   Mesma ESTRUTURA do css/campanha.css (tarja + letreiro, faixa, grupo de
+   abas, card especial com selo vazando); aqui só a identidade nova:
+   DUOTONE ciano elétrico (#22e5ff) + violeta (#7c5cff) sobre o preto do
+   site. Nada de dourado; o verde da marca continua só nos botões do site.
+
+   Gradientes (cores no objeto da campanha: --camp-ciano, --camp-violeta…):
+     --camp-grad        o duotone (substitui o ouro). Texto grande e números
+                        sobre preto; fundo com texto PRETO por cima (o
+                        violeta dá 4,8:1 com #000, o ciano ~14:1).
+     --camp-grad-txt    texto pequeno sobre preto/fibra: ciano -> violeta
+                        claro (≥ 4,5:1 também sobre a fibra).
+     --camp-grad-escuro fundo CLARO (faixa da seção): tons escuros do ciano
+                        e do violeta (≥ 4,5:1 sobre o cinza da seção).
+   Os gradientes estruturais (--camp-grad-ouro*) passam a ser duotone, então
+   tudo o que a estrutura pinta "em ouro" sai em ciano/violeta.
+
+   Símbolo: "x2" + duas contas/fichas sobrepostas e deslocadas (#z7-fichas,
+   #z7-contas no SVG da TARJA). Card do Activation e do Challenge: selo
+   "LEVE 2" vazando do canto + uma 2ª conta "fantasma" atrás (sombra
+   deslocada: não ocupa layout, não muda a altura) + "2 contas · $X por conta".
+
+   Regras da casa mantidas: nada sobre texto (efeitos atrás do conteúdo),
+   sem CLS, animações só em transform/opacity (este arquivo não cria
+   animação nova), reduced-motion parado.
+   ===================================================================== */
+
+html.camp-tema-dobro {
+  --camp-violeta-claro: #9d87ff;
+  --camp-grad: linear-gradient(90deg, var(--camp-ciano), var(--camp-violeta));
+  --camp-grad-txt: linear-gradient(90deg, var(--camp-ciano), var(--camp-violeta-claro));
+  --camp-grad-escuro: linear-gradient(90deg, var(--camp-ciano-esc), var(--camp-violeta-esc));
+
+  /* a estrutura em duotone */
+  --camp-grad-ouro: linear-gradient(135deg, var(--camp-ciano) 0%, var(--camp-ouro-3) 50%, var(--camp-violeta) 100%);
+  --camp-grad-ouro-num: var(--camp-grad);
+  --camp-grad-ouro-claro: var(--camp-grad-txt);
+  --camp-grad-ouro-escuro: var(--camp-grad-escuro);
+  --camp-grad-fio: linear-gradient(135deg, var(--o-60), rgba(124, 92, 255, 0.18) 50%, rgba(124, 92, 255, 0.6));
+
+  /* tokens neutros do card (célula promocional "de/por") */
+  --camp-accent: var(--camp-ciano);
+  --camp-line: rgba(34, 229, 255, 0.45);
+  --camp-tint: rgba(124, 92, 255, 0.1);
+}
+
+/* ---------- fibra: mais escura e neutra (sem calor) ---------- */
+html.camp-tema-dobro .zbk__fibra,
+html.camp-tema-dobro .bc-fibra,
+html.camp-tema-dobro .mt-black__fibra,
+html.camp-tema-dobro.camp-on .hero-black::before {
+  background:
+    radial-gradient(140% 90% at 50% -25%, rgba(255, 255, 255, 0.04), transparent 62%),
+    linear-gradient(27deg, #070707 var(--a), transparent var(--a)) 0 var(--a) / var(--cf-s) var(--cf-s),
+    linear-gradient(207deg, #070707 var(--a), transparent var(--a)) var(--b) 0 / var(--cf-s) var(--cf-s),
+    linear-gradient(27deg, #101010 var(--a), transparent var(--a)) 0 var(--b) / var(--cf-s) var(--cf-s),
+    linear-gradient(207deg, #101010 var(--a), transparent var(--a)) var(--b) var(--a) / var(--cf-s) var(--cf-s),
+    linear-gradient(90deg, #0a0a0a var(--b), transparent var(--b)) 0 0 / var(--cf-s) var(--cf-s),
+    linear-gradient(#0c0c0c 25%, #080808 25%, #080808 50%, transparent 50%, transparent 75%, #111 75%, #111) 0 0 / var(--cf-s) var(--cf-s),
+    #040404;
+}
+html.camp-tema-dobro .zbk__luz {
+  background: linear-gradient(105deg, transparent 18%, rgba(255, 255, 255, 0.025) 38%, rgba(170, 240, 255, 0.06) 50%, rgba(255, 255, 255, 0.025) 62%, transparent 82%);
+}
+
+/* =====================================================================
+   TARJA
+   ===================================================================== */
+/* linha 1: duotone com texto preto (#000: 4,8:1 no violeta, ~14:1 no ciano) */
+html.camp-tema-dobro .zbk__l1 { background: var(--camp-grad); color: #000; }
+html.camp-tema-dobro .zbk__pulse { background: #000; }
+html.camp-tema-dobro .zbk__selo { display: none; }                  /* linha 1 = só "A oferta termina em 00:00:00" */
+@media (max-width: 767.98px) {
+  html.camp-tema-dobro .zbk__tlabel { display: inline; }            /* no celular o rótulo volta (era escondido p/ caber o selo) */
+}
+html.camp-tema-dobro .zbk__l1 .zbk__timer { color: #000; }
+html.camp-tema-dobro .zbk__l1 .zbk__timer.is-final { background: #000; color: var(--camp-ciano); }
+html.camp-tema-dobro .zbk__link:focus-visible { outline-color: var(--camp-ciano); }
+
+/* linha 2: letreiro sobre preto, fios duotone em cima e embaixo */
+html.camp-tema-dobro .zbk__l2::after {
+  background:
+    linear-gradient(90deg, transparent, var(--camp-ciano) 18%, var(--camp-ouro-3) 50%, var(--camp-violeta) 82%, transparent) top / 100% 1px no-repeat,
+    linear-gradient(90deg, transparent, var(--camp-violeta) 18%, var(--camp-ouro-3) 50%, var(--camp-ciano) 82%, transparent) bottom / 100% 1px no-repeat;
+}
+html.camp-tema-dobro .zbk__ouro { background-image: var(--camp-grad); }
+
+/* o símbolo: duas contas empilhadas + "x2" grande */
+.zbk__x2 { display: inline-flex; align-items: center; gap: 7px; flex: none; }
+.zbk__x2-contas { width: 30px; height: 22.5px; flex: none; }
+.zbk__x2 b {
+  font-family: var(--ncs), var(--tts), sans-serif;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  background: var(--camp-grad);
+  -webkit-background-clip: text;
+          background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+html.camp-tema-dobro .zbk__pilar { text-transform: uppercase; letter-spacing: 0.05em; font-weight: 800; }
+/* cupom no letreiro: ticket tracejado em ciano, código em duotone */
+.zbk__cupom-l {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  padding: 5px 11px;
+  border: 1px dashed rgba(34, 229, 255, 0.55);
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #d6dcf0;
+}
+.zbk__cupom-l b {
+  font-family: var(--ncs), var(--tts), sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  background: var(--camp-grad-txt);
+  -webkit-background-clip: text;
+          background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+@media (max-width: 767.98px) {
+  html.camp-tema-dobro .zbk__ouro { background-image: var(--camp-grad); }   /* 17px sobre #000: 4,8:1 */
+  .zbk__x2 { gap: 6px; }
+  .zbk__x2-contas { width: 25px; height: 19px; }
+  .zbk__x2 b { font-size: 21px; }
+  .zbk__cupom-l { padding: 4px 9px; font-size: 10px; gap: 6px; }
+  .zbk__cupom-l b { font-size: 13px; }
+}
+
+/* =====================================================================
+   FAIXA da seção (fundo claro): duotone ESCURO
+   ===================================================================== */
+html.camp-tema-dobro .zbk-faixa::after {
+  background: linear-gradient(90deg, transparent, var(--camp-ciano-esc) 12%, var(--camp-violeta-esc) 88%, transparent);
+}
+html.camp-tema-dobro .zbk-faixa__gold { background: var(--camp-grad-escuro); -webkit-background-clip: text; background-clip: text; }
+html.camp-tema-dobro .zbk-faixa__shine > span { color: var(--camp-violeta); -webkit-text-fill-color: var(--camp-violeta); }
+html.camp-tema-dobro .zbk-faixa__sep { color: var(--camp-violeta-esc); }
+html.camp-tema-dobro .zbk-faixa__timer.is-final { color: var(--camp-violeta-esc); }
+html.camp-tema-dobro .zbk__cupom { border-color: var(--camp-violeta-esc); background: rgba(124, 92, 255, 0.07); }
+html.camp-tema-dobro .zbk__cupom:hover { background: rgba(124, 92, 255, 0.14); }
+html.camp-tema-dobro .zbk__cupom:focus-visible { outline-color: var(--camp-violeta-esc); }
+html.camp-tema-dobro .zbk__stub { border-left-color: var(--camp-violeta-esc); }
+html.camp-tema-dobro .zbk__stub-ok { color: var(--camp-ciano); }
+
+/* =====================================================================
+   ABAS: grupo "COMPRE 1, LEVE 2" (Activation + Challenge), borda duotone
+   ===================================================================== */
+html.camp-tema-dobro .mt-black__ring::before {
+  background: conic-gradient(from 0deg, transparent 0deg, transparent 290deg, rgba(215, 250, 255, 0.95) 335deg, transparent 360deg);
+}
+html.camp-tema-dobro .mt-black__rot { color: #000; letter-spacing: 0.14em; }
+html.camp-tema-dobro .mt-black .z7-btnx.z7-btnx--toggle.is-active .z7-btnx__shine {
+  background: linear-gradient(115deg, transparent 44%, rgba(210, 250, 255, 0.12) 50%, transparent 56%);
+}
+
+/* =====================================================================
+   CARD do Activation e do Challenge (.is-black = card especial)
+   ===================================================================== */
+/* a 2ª conta: um card fantasma atrás, deslocado para cima (sombras sem
+   desfoque = não ocupa layout nem muda a altura; fio violeta de 1px) */
+html.camp-tema-dobro .plan-card.is-black {
+  box-shadow:
+    0.6rem -1.6rem 0 -0.55rem #0b0b12,
+    0.6rem -1.6rem 0 -0.45rem rgba(124, 92, 255, 0.65),
+    0 4rem 8rem -2rem rgba(0, 0, 0, 0.75),
+    0 0 9rem -3rem var(--o-25);
+}
+html.camp-tema-dobro .bc-spec {
+  background: radial-gradient(closest-side, rgba(200, 245, 255, 0.09), rgba(200, 245, 255, 0.03) 46%, transparent 72%);
+}
+@media (hover: none), (pointer: coarse) {
+  html.camp-tema-dobro .bc-spec {
+    background: linear-gradient(100deg, transparent 0%, rgba(200, 245, 255, 0) 30%, rgba(200, 245, 255, 0.06) 47%, rgba(225, 250, 255, 0.1) 50%, rgba(200, 245, 255, 0.06) 53%, transparent 70%);
+  }
+}
+html.camp-tema-dobro .bc-sweep {
+  background: linear-gradient(100deg, transparent 0%, transparent 24%, var(--o-12) 43%, rgba(205, 250, 255, 0.28) 50%, rgba(124, 92, 255, 0.14) 57%, transparent 76%);
+}
+
+/* selo "LEVE 2": duas fichas (#z7-fichas); "x2" + texto sobre a ficha da frente */
+html.camp-tema-dobro .bc-lacre__brilho {         /* brilho só no aro da ficha da frente (centro 70,50 · r 36 de 120) */
+  inset: auto;
+  left: 28.33%; top: 11.67%;
+  width: 60%; height: 60%;
+  background: conic-gradient(from 0deg, transparent 0deg, transparent 300deg, rgba(225, 252, 255, 0.6) 336deg, transparent 360deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 84%, #000 86%, #000 95%, transparent 97%);
+          mask: radial-gradient(closest-side, transparent 84%, #000 86%, #000 95%, transparent 97%);
+}
+html.camp-tema-dobro .bc-lacre__txt {
+  inset: auto;
+  left: 33.75%; top: 17.1%;
+  width: 49%; height: 49%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2cqi;
+  background: none;
+  color: #fff;
+  -webkit-text-fill-color: currentColor;
+}
+.bc-lacre__marca {
+  font-family: var(--ncs), var(--tts), sans-serif;
+  font-size: 2.8rem;
+  font-size: 21cqi;
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  background: var(--camp-grad-txt);
+  -webkit-background-clip: text;
+          background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+.bc-lacre__sub {
+  font-size: 1.1rem;
+  font-size: 6.4cqi;                       /* cabe "LLÉVATE 2" dentro da ficha */
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+/* conteúdo: duotone só nos detalhes */
+html.camp-tema-dobro .plan-card.is-black .plan-card__price { background-image: var(--camp-grad); }
+html.camp-tema-dobro .plan-card.is-black .plan-card__cval--reward {
+  background: linear-gradient(105deg, #0c0d16, #080808) padding-box, var(--camp-grad-fio) border-box;
+}
+html.camp-tema-dobro .plan-card.is-black .plan-card__panel--reward {
+  background: linear-gradient(180deg, #0c0d16, #070707) padding-box, var(--camp-grad-fio) border-box;
+}
+/* CTA "Quero esse plano": fundo preto, fio duotone girando, texto duotone, tampa duotone */
+html.camp-tema-dobro .plan-card.is-black .z7-btnx--card .z7-btnx__bg {
+  background:
+    radial-gradient(140% 180% at var(--mx) var(--my), rgba(34, 229, 255, 0.14) 0%, rgba(124, 92, 255, 0.06) 30%, rgba(0, 0, 0, 0) 60%),
+    linear-gradient(180deg, #121218, #050505);
+  background-size: 130% 130%;
+}
+html.camp-tema-dobro .plan-card.is-black .z7-btnx--card .z7-btnx__shine {
+  background: linear-gradient(115deg, transparent 44%, rgba(210, 250, 255, 0.14) 50%, transparent 56%);
+}
+html.camp-tema-dobro .plan-card.is-black .z7-btnx--card .z7-btnx__cap {
+  background: radial-gradient(120% 120% at 30% 25%, rgba(255, 255, 255, 0.35), transparent 55%), var(--camp-grad);
+  color: #000;
+}
+
+/* selo do card "80% OFF": Liberty/Funding Pass = contorno duotone, texto
+   ciano; Activation/Challenge = preenchido em duotone, texto preto */
+html.camp-tema-dobro .camp-card-selo.is-on { letter-spacing: 0.1em; }
+html.camp-tema-dobro .camp-card-selo.is-dest { color: #000; }
+
+/* ---------- "2 contas · $X por conta" ao lado do preço ----------
+   Bloco mais baixo que o preço (não muda a altura). Fora do Activation e do
+   Challenge some (Liberty e Funding Pass = card normal). */
+.camp-on .bc-valor { display: inline-flex; align-items: center; gap: 1.2rem; order: 2; }
+.camp-on .bc-valor .plan-card__price { order: 0; }                 /* o preço fica à esquerda do bloco */
+.camp-on .bc-contas {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
+}
+.camp-on .bc-contas:not(.is-on) { display: none; }
+.bc-contas__n {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.85rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: linear-gradient(#0b0b12, #0b0b12) padding-box, var(--camp-grad) border-box;
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.bc-contas__por {
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1;
+  color: #b9c2d6;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* =====================================================================
+   HERO: a pílula de sempre (sem selo de campanha) + linha do cupom
+   ===================================================================== */
+html.camp-tema-dobro .hero-black__shine > span { color: rgba(230, 252, 255, 0.9); -webkit-text-fill-color: rgba(230, 252, 255, 0.9); }
+/* sem selo de campanha na hero: volta a pílula "PROP FIRM · SINCE 2023";
+   e sem o brilho atrás do texto (só a linha do cupom fica, abaixo do botão) */
+html.camp-tema-dobro.camp-on .hero-black { display: none; }
+html.camp-tema-dobro.camp-on #home .hero-badge { display: inline-flex; }
+html.camp-tema-dobro.camp-on #home .image::before { content: none; }
+html.camp-tema-dobro.camp-on .v2 #home .hero-camp__cupom { color: var(--camp-violeta-esc); -webkit-text-fill-color: var(--camp-violeta-esc); }
+html.camp-tema-dobro.camp-on .v2 .hero-camp__sep { color: var(--camp-violeta-esc); }
+
+/* ---------- movimento reduzido: letreiro parado mostra o essencial ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .zbk__grupo .zbk__x2, .zbk__grupo .zbk__sep--x2,
+  .zbk__grupo .zbk__sep--cupom, .zbk__grupo .zbk__cupom-l { display: none; }
+}
+
+/* botão da hero: só o brilho verde da marca (sem o halo extra da campanha) */
+html.camp-tema-dobro.camp-on #home .text > .z7-btnx {
+  box-shadow: 0 0 4.5rem rgba(11, 93, 59, 0.34), 0 0 4.6rem rgba(52, 211, 153, 0.24), 0 0 0 0.4rem rgba(52, 211, 153, 0.1);
+}
+html.camp-tema-dobro.camp-on #home .text > .z7-btnx:hover {
+  box-shadow: var(--sh1x, 0rem) var(--sh1y, 0rem) 7.5rem rgba(11, 93, 59, 0.52), var(--sh2x, 0rem) var(--sh2y, 0rem) 4.6rem rgba(52, 211, 153, 0.36), 0 0 0 0.4rem rgba(52, 211, 153, 0.16);
+}

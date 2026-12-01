@@ -47,6 +47,20 @@
     "card_label": "Black",
     "seg_selo_aria": "{p}% de desconto"
   },
+  "dobro": {
+    "aria": "Em Dobro",
+    "selo": "Em Dobro",
+    "selo_curto": "x2",
+    "chip": "Compre 1, leve 2 no Activation e no Challenge",
+    "compre": "Compre 1, leve 2",
+    "lacre": "Leve 2",
+    "hero_2x1": "2 contas pelo preço de 1 no Activation e Challenge",
+    "selo_card": "{p}% OFF",
+    "contas": "{n} contas",
+    "por_conta": "{v} por conta",
+    "cupom_aria": "Copiar o cupom ZERO7",
+    "copiado_sr": "Cupom ZERO7 copiado"
+  },
   "hero": {
     "titulo_inicio": "Financiamos Traders com contas de até",
     "titulo_destaque": "$ 250.000",

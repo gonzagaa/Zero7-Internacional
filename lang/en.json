@@ -47,6 +47,20 @@
     "card_label": "Black",
     "seg_selo_aria": "{p}% off"
   },
+  "dobro": {
+    "aria": "Double Up",
+    "selo": "Double Up",
+    "selo_curto": "x2",
+    "chip": "Buy 1, get 2 on Activation and Challenge",
+    "compre": "Buy 1, get 2",
+    "lacre": "Get 2",
+    "hero_2x1": "2 accounts for the price of 1 on Activation and Challenge",
+    "selo_card": "{p}% OFF",
+    "contas": "{n} accounts",
+    "por_conta": "{v} per account",
+    "cupom_aria": "Copy the coupon code ZERO7",
+    "copiado_sr": "Coupon ZERO7 copied"
+  },
   "hero": {
     "titulo_inicio": "We fund traders with accounts up to",
     "titulo_destaque": "$250,000",

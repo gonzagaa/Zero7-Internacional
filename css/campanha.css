@@ -1,5 +1,7 @@
 /* =====================================================================
-   CAMPANHA — Planos Black · fibra de carbono + ouro metálico
+   CAMPANHA — ESTRUTURA (e o tema Planos Black: fibra de carbono + ouro
+   metálico). Outros temas só trocam a identidade por cima desta estrutura:
+   css/campanha-<tema>.css, sob html.camp-tema-<tema> (ex.: campanha-dobro.css).
    Tarja (timer + letreiro) · faixa da seção de planos (oferta, timer,
    cupom) · grupo de abas Black · card Black · selos do card.
 
@@ -157,6 +159,7 @@ html.camp-on {
   font-family: var(--tts), system-ui, sans-serif;
   color: #fff;
   -webkit-font-smoothing: antialiased;
+  --zbk-vel: 57;                         /* px/s do letreiro (js/campanhaTarja.js -> --zbk-dur) */
 }
 .zbk__link {
   display: block;
@@ -334,7 +337,7 @@ html.camp-on {
   .zbk__pilar { font-size: 12.5px; gap: 7px; }
   .zbk__pilar-selo { width: 19px; height: 19px; }
   .zbk__sep { width: 6px; height: 6px; margin: 0 20px; }
-  .zbk { --zbk-dur: 44s; }
+  .zbk { --zbk-dur: 44s; --zbk-vel: 60; }
 }
 @media (max-width: 359.98px) {
   .zbk__selo-txt { display: none; }

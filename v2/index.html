@@ -30,8 +30,8 @@
 
   <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
-  <script src="../js/campanha.js?v=20261127-2"></script>
-  <link rel="stylesheet" href="../css/index.css?v=20261126-1">
+  <script src="../js/campanha.js?v=20261201-1"></script>
+  <link rel="stylesheet" href="../css/index.css?v=20261201-1">
 
   <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -95,17 +95,17 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <body id="body" class="smooth-scroll-wrapper v2">
 
   <!-- TARJA: manter idêntico em /home e /home/v2 -->
-  <!-- Tarja da campanha (Planos Black). Objeto da campanha (fim, cupom, %, planos black, cores):
+  <!-- Tarja da campanha (hoje: Em Dobro). Objeto da campanha (fim, cupom, %, card especial, cores):
        js/campanha.js · visual: css/campanha.css · comportamento: js/campanhaTarja.js (defer) ·
-       copy: lang/*.json > "camp". Só aparece com <html class="camp-on"> (ligado por js/campanha.js
+       copy: lang/*.json > "camp" e "dobro". Só aparece com <html class="camp-on"> (ligado por js/campanha.js
        antes do 1º paint). A tarja inteira é um link para #plan (abre em Activation 50k).
        Linha 2 = letreiro infinito: o 1º grupo é o que o leitor de tela lê; as 7 cópias (aria-hidden)
        só fecham o loop sem emenda (metade do trilho = 4 grupos, mais larga que qualquer tela).
        Conferir as duas cópias: node tools/check-tarja.mjs
        Classes tarja-topo* mantidas como ganchos (offset do FAQ em script/sectionFaq.js e tracking). -->
-  <aside class="zbk tarja-topo" role="region" aria-label="Planos Black" data-i18n-attr="aria-label:camp.aria">
-    <!-- Lacre "sem colchão" em folha de ouro, definido uma vez: #z7-lacre = selo grande do card;
-         #z7-selo = medalha mini (letreiro, chip da faixa). Cores = tokens --camp-ouro-*. -->
+  <aside class="zbk tarja-topo" role="region" aria-label="Em Dobro" data-i18n-attr="aria-label:dobro.aria">
+    <!-- Símbolos das campanhas, definidos uma vez. PLANOS BLACK (desligada, mantida p/ reaproveitar):
+         #z7-lacre = selo grande do card; #z7-selo = medalha mini. Cores = tokens --camp-ouro-*. -->
     <svg class="z7-defs" width="0" height="0" aria-hidden="true" focusable="false">
       <defs>
         <linearGradient id="z7-ouro" x1="0" y1="0" x2=".25" y2="1">
@@ -139,11 +139,41 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           <circle cx="60" cy="60" r="40" fill="none" stroke="url(#z7-ouro-bisel)" stroke-width="4"/>
           <path fill="#050505" d="M60 31L67.2 50.1L87.6 50.9L71.6 63.6L77.1 83.2L60 72L42.9 83.2L48.4 63.6L32.4 50.9L52.8 50.1Z"/>
         </symbol>
+        <!-- EM DOBRO (duotone ciano -> violeta): #z7-fichas = selo "LEVE 2" do card (duas fichas
+             sobrepostas; o "x2" e o texto vêm por cima, em HTML); #z7-contas = duas contas
+             empilhadas (letreiro). Cores = tokens --camp-ciano / --camp-violeta. -->
+        <linearGradient id="z7-duo" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" style="stop-color:var(--camp-ciano,#22e5ff)"/>
+          <stop offset="1" style="stop-color:var(--camp-violeta,#7c5cff)"/>
+        </linearGradient>
+        <linearGradient id="z7-duo-bisel" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#a5f6ff"/>
+          <stop offset=".5" style="stop-color:var(--camp-violeta,#7c5cff)"/>
+          <stop offset="1" stop-color="#2a1d73"/>
+        </linearGradient>
+        <symbol id="z7-fichas" viewBox="0 0 120 120">
+          <circle cx="48" cy="72" r="30" fill="url(#z7-duo)" opacity=".85"/>
+          <circle cx="48" cy="72" r="28" fill="none" stroke="#050508" stroke-opacity=".55" stroke-width="3" stroke-dasharray="5 7"/>
+          <circle cx="48" cy="72" r="24.5" fill="#0b0b12"/>
+          <circle cx="48" cy="72" r="21" fill="none" style="stroke:var(--camp-ciano,#22e5ff)" stroke-opacity=".28" stroke-width=".8" stroke-dasharray="1.2 2.6"/>
+          <circle cx="70" cy="50" r="37" fill="#000" fill-opacity=".55"/>
+          <circle cx="70" cy="50" r="36" fill="url(#z7-duo)"/>
+          <circle cx="70" cy="50" r="34" fill="none" stroke="#050508" stroke-opacity=".5" stroke-width="3.2" stroke-dasharray="6 8"/>
+          <circle cx="70" cy="50" r="31" fill="none" stroke="url(#z7-duo-bisel)" stroke-width="1.6"/>
+          <circle cx="70" cy="50" r="29.5" fill="#050508"/>
+          <circle cx="70" cy="50" r="26" fill="none" style="stroke:var(--camp-ciano,#22e5ff)" stroke-opacity=".35" stroke-width=".8" stroke-dasharray="1.2 2.6"/>
+        </symbol>
+        <symbol id="z7-contas" viewBox="0 0 120 90">
+          <rect x="5" y="5" width="80" height="54" rx="10" fill="#0b0b12" stroke="url(#z7-duo)" stroke-width="5" stroke-opacity=".7"/>
+          <rect x="35" y="31" width="80" height="54" rx="10" fill="#050508" stroke="url(#z7-duo)" stroke-width="5"/>
+          <rect x="47" y="45" width="24" height="7" rx="3.5" fill="url(#z7-duo)"/>
+          <rect x="47" y="64" width="46" height="5" rx="2.5" fill="#fff" fill-opacity=".35"/>
+        </symbol>
       </defs>
     </svg>
     <a class="zbk__link tarja-topo__btn" href="#plan" data-camp-ir>
       <span class="zbk__l1">
-        <span class="zbk__selo"><span class="zbk__pulse" aria-hidden="true"></span><span class="zbk__selo-txt" data-i18n="camp.selo">Planos Black</span><span class="zbk__selo-curto" aria-hidden="true" data-i18n="camp.selo_curto">Black</span></span>
+        <span class="zbk__selo"><span class="zbk__pulse" aria-hidden="true"></span><span class="zbk__selo-txt" data-i18n="dobro.selo">Em Dobro</span><span class="zbk__selo-curto" aria-hidden="true" data-i18n="dobro.selo_curto">x2</span></span>
         <span class="zbk__tlabel" data-i18n="camp.timer_label">A oferta termina em</span>
         <span class="zbk__timer" role="timer" aria-label="Tempo restante"><span class="zbk__d" aria-hidden="true"><i>0</i></span><span class="zbk__d" aria-hidden="true"><i>0</i></span><span class="zbk__c" aria-hidden="true">:</span><span class="zbk__d" aria-hidden="true"><i>0</i></span><span class="zbk__d" aria-hidden="true"><i>0</i></span><span class="zbk__c" aria-hidden="true">:</span><span class="zbk__d" aria-hidden="true"><i>0</i></span><span class="zbk__d" aria-hidden="true"><i>0</i></span></span>
       </span>
@@ -151,14 +181,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <span class="zbk__fibra" aria-hidden="true"></span>
         <span class="zbk__luz" aria-hidden="true"></span>
         <span class="zbk__trilho">
-          <span class="zbk__grupo"><span class="zbk__ouro"><b data-camp-num="ate">80</b>% OFF <span data-i18n="camp.todos">em todos os planos</span></span><i class="zbk__sep" aria-hidden="true"></i><span class="zbk__pilar"><svg class="zbk__pilar-selo" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><use href="#z7-selo"/></svg><span data-i18n="camp.chip">Activation e Challenge sem colchão</span></span><i class="zbk__sep" aria-hidden="true"></i></span>
-          <span class="zbk__grupo" aria-hidden="true"><span class="zbk__ouro"><b data-camp-num="ate">80</b>% OFF <span data-i18n="camp.todos">em todos os planos</span></span><i class="zbk__sep" aria-hidden="true"></i><span class="zbk__pilar"><svg class="zbk__pilar-selo" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><use href="#z7-selo"/></svg><span data-i18n="camp.chip">Activation e Challenge sem colchão</span></span><i class="zbk__sep" aria-hidden="true"></i></span>
-          <span class="zbk__grupo" aria-hidden="true"><span class="zbk__ouro"><b data-camp-num="ate">80</b>% OFF <span data-i18n="camp.todos">em todos os planos</span></span><i class="zbk__sep" aria-hidden="true"></i><span class="zbk__pilar"><svg class="zbk__pilar-selo" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><use href="#z7-selo"/></svg><span data-i18n="camp.chip">Activation e Challenge sem colchão</span></span><i class="zbk__sep" aria-hidden="true"></i></span>
-          <span class="zbk__grupo" aria-hidden="true"><span class="zbk__ouro"><b data-camp-num="ate">80</b>% OFF <span data-i18n="camp.todos">em todos os planos</span></span><i class="zbk__sep" aria-hidden="true"></i><span class="zbk__pilar"><svg class="zbk__pilar-selo" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><use href="#z7-selo"/></svg><span data-i18n="camp.chip">Activation e Challenge sem colchão</span></span><i class="zbk__sep" aria-hidden="true"></i></span>
-          <span class="zbk__grupo" aria-hidden="true"><span class="zbk__ouro"><b data-camp-num="ate">80</b>% OFF <span data-i18n="camp.todos">em todos os planos</span></span><i class="zbk__sep" aria-hidden="true"></i><span class="zbk__pilar"><svg class="zbk__pilar-selo" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><use href="#z7-selo"/></svg><span data-i18n="camp.chip">Activation e Challenge sem colchão</span></span><i class="zbk__sep" aria-hidden="true"></i></span>
-          <span class="zbk__grupo" aria-hidden="true"><span class="zbk__ouro"><b data-camp-num="ate">80</b>% OFF <span data-i18n="camp.todos">em todos os planos</span></span><i class="zbk__sep" aria-hidden="true"></i><span class="zbk__pilar"><svg class="zbk__pilar-selo" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><use href="#z7-selo"/></svg><span data-i18n="camp.chip">Activation e Challenge sem colchão</span></span><i class="zbk__sep" aria-hidden="true"></i></span>
-          <span class="zbk__grupo" aria-hidden="true"><span class="zbk__ouro"><b data-camp-num="ate">80</b>% OFF <span data-i18n="camp.todos">em todos os planos</span></span><i class="zbk__sep" aria-hidden="true"></i><span class="zbk__pilar"><svg class="zbk__pilar-selo" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><use href="#z7-selo"/></svg><span data-i18n="camp.chip">Activation e Challenge sem colchão</span></span><i class="zbk__sep" aria-hidden="true"></i></span>
-          <span class="zbk__grupo" aria-hidden="true"><span class="zbk__ouro"><b data-camp-num="ate">80</b>% OFF <span data-i18n="camp.todos">em todos os planos</span></span><i class="zbk__sep" aria-hidden="true"></i><span class="zbk__pilar"><svg class="zbk__pilar-selo" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><use href="#z7-selo"/></svg><span data-i18n="camp.chip">Activation e Challenge sem colchão</span></span><i class="zbk__sep" aria-hidden="true"></i></span>
+          <span class="zbk__grupo"><span class="zbk__ouro"><b data-camp-num="ate">80</b>% OFF <span data-i18n="camp.todos">em todos os planos</span></span><i class="zbk__sep" aria-hidden="true"></i><span class="zbk__x2" aria-hidden="true"><svg class="zbk__x2-contas" viewBox="0 0 120 90" focusable="false"><use href="#z7-contas"/></svg><b>x2</b></span><i class="zbk__sep zbk__sep--x2" aria-hidden="true"></i><span class="zbk__pilar" data-i18n="dobro.chip">Compre 1, leve 2 no Activation e no Challenge</span><i class="zbk__sep zbk__sep--cupom" aria-hidden="true"></i><span class="zbk__cupom-l"><span data-i18n="camp.cupom_rot">Cupom</span> <b data-camp-code>ZERO7</b></span><i class="zbk__sep" aria-hidden="true"></i></span>
+          <span class="zbk__grupo" aria-hidden="true"><span class="zbk__ouro"><b data-camp-num="ate">80</b>% OFF <span data-i18n="camp.todos">em todos os planos</span></span><i class="zbk__sep" aria-hidden="true"></i><span class="zbk__x2" aria-hidden="true"><svg class="zbk__x2-contas" viewBox="0 0 120 90" focusable="false"><use href="#z7-contas"/></svg><b>x2</b></span><i class="zbk__sep zbk__sep--x2" aria-hidden="true"></i><span class="zbk__pilar" data-i18n="dobro.chip">Compre 1, leve 2 no Activation e no Challenge</span><i class="zbk__sep zbk__sep--cupom" aria-hidden="true"></i><span class="zbk__cupom-l"><span data-i18n="camp.cupom_rot">Cupom</span> <b data-camp-code>ZERO7</b></span><i class="zbk__sep" aria-hidden="true"></i></span>
+          <span class="zbk__grupo" aria-hidden="true"><span class="zbk__ouro"><b data-camp-num="ate">80</b>% OFF <span data-i18n="camp.todos">em todos os planos</span></span><i class="zbk__sep" aria-hidden="true"></i><span class="zbk__x2" aria-hidden="true"><svg class="zbk__x2-contas" viewBox="0 0 120 90" focusable="false"><use href="#z7-contas"/></svg><b>x2</b></span><i class="zbk__sep zbk__sep--x2" aria-hidden="true"></i><span class="zbk__pilar" data-i18n="dobro.chip">Compre 1, leve 2 no Activation e no Challenge</span><i class="zbk__sep zbk__sep--cupom" aria-hidden="true"></i><span class="zbk__cupom-l"><span data-i18n="camp.cupom_rot">Cupom</span> <b data-camp-code>ZERO7</b></span><i class="zbk__sep" aria-hidden="true"></i></span>
+          <span class="zbk__grupo" aria-hidden="true"><span class="zbk__ouro"><b data-camp-num="ate">80</b>% OFF <span data-i18n="camp.todos">em todos os planos</span></span><i class="zbk__sep" aria-hidden="true"></i><span class="zbk__x2" aria-hidden="true"><svg class="zbk__x2-contas" viewBox="0 0 120 90" focusable="false"><use href="#z7-contas"/></svg><b>x2</b></span><i class="zbk__sep zbk__sep--x2" aria-hidden="true"></i><span class="zbk__pilar" data-i18n="dobro.chip">Compre 1, leve 2 no Activation e no Challenge</span><i class="zbk__sep zbk__sep--cupom" aria-hidden="true"></i><span class="zbk__cupom-l"><span data-i18n="camp.cupom_rot">Cupom</span> <b data-camp-code>ZERO7</b></span><i class="zbk__sep" aria-hidden="true"></i></span>
+          <span class="zbk__grupo" aria-hidden="true"><span class="zbk__ouro"><b data-camp-num="ate">80</b>% OFF <span data-i18n="camp.todos">em todos os planos</span></span><i class="zbk__sep" aria-hidden="true"></i><span class="zbk__x2" aria-hidden="true"><svg class="zbk__x2-contas" viewBox="0 0 120 90" focusable="false"><use href="#z7-contas"/></svg><b>x2</b></span><i class="zbk__sep zbk__sep--x2" aria-hidden="true"></i><span class="zbk__pilar" data-i18n="dobro.chip">Compre 1, leve 2 no Activation e no Challenge</span><i class="zbk__sep zbk__sep--cupom" aria-hidden="true"></i><span class="zbk__cupom-l"><span data-i18n="camp.cupom_rot">Cupom</span> <b data-camp-code>ZERO7</b></span><i class="zbk__sep" aria-hidden="true"></i></span>
+          <span class="zbk__grupo" aria-hidden="true"><span class="zbk__ouro"><b data-camp-num="ate">80</b>% OFF <span data-i18n="camp.todos">em todos os planos</span></span><i class="zbk__sep" aria-hidden="true"></i><span class="zbk__x2" aria-hidden="true"><svg class="zbk__x2-contas" viewBox="0 0 120 90" focusable="false"><use href="#z7-contas"/></svg><b>x2</b></span><i class="zbk__sep zbk__sep--x2" aria-hidden="true"></i><span class="zbk__pilar" data-i18n="dobro.chip">Compre 1, leve 2 no Activation e no Challenge</span><i class="zbk__sep zbk__sep--cupom" aria-hidden="true"></i><span class="zbk__cupom-l"><span data-i18n="camp.cupom_rot">Cupom</span> <b data-camp-code>ZERO7</b></span><i class="zbk__sep" aria-hidden="true"></i></span>
+          <span class="zbk__grupo" aria-hidden="true"><span class="zbk__ouro"><b data-camp-num="ate">80</b>% OFF <span data-i18n="camp.todos">em todos os planos</span></span><i class="zbk__sep" aria-hidden="true"></i><span class="zbk__x2" aria-hidden="true"><svg class="zbk__x2-contas" viewBox="0 0 120 90" focusable="false"><use href="#z7-contas"/></svg><b>x2</b></span><i class="zbk__sep zbk__sep--x2" aria-hidden="true"></i><span class="zbk__pilar" data-i18n="dobro.chip">Compre 1, leve 2 no Activation e no Challenge</span><i class="zbk__sep zbk__sep--cupom" aria-hidden="true"></i><span class="zbk__cupom-l"><span data-i18n="camp.cupom_rot">Cupom</span> <b data-camp-code>ZERO7</b></span><i class="zbk__sep" aria-hidden="true"></i></span>
+          <span class="zbk__grupo" aria-hidden="true"><span class="zbk__ouro"><b data-camp-num="ate">80</b>% OFF <span data-i18n="camp.todos">em todos os planos</span></span><i class="zbk__sep" aria-hidden="true"></i><span class="zbk__x2" aria-hidden="true"><svg class="zbk__x2-contas" viewBox="0 0 120 90" focusable="false"><use href="#z7-contas"/></svg><b>x2</b></span><i class="zbk__sep zbk__sep--x2" aria-hidden="true"></i><span class="zbk__pilar" data-i18n="dobro.chip">Compre 1, leve 2 no Activation e no Challenge</span><i class="zbk__sep zbk__sep--cupom" aria-hidden="true"></i><span class="zbk__cupom-l"><span data-i18n="camp.cupom_rot">Cupom</span> <b data-camp-code>ZERO7</b></span><i class="zbk__sep" aria-hidden="true"></i></span>
         </span>
       </span>
     </a>
@@ -246,9 +276,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             <span class="hero-badge__sep" aria-hidden="true">•</span>
             <span class="hero-badge__year">Since 2023</span>
           </span>
-          <!-- Campanha: selo da Black no lugar da pílula, e a linha do cupom abaixo do botão.
+          <!-- Campanha: selo da campanha no lugar da pílula, e a linha do cupom abaixo do botão.
                Só aparecem com html.camp-on (css/campanha.css); sem campanha, volta a pílula. -->
-          <span class="hero-black"><span class="hero-black__txt"><span data-i18n="camp.hero_bf">Black Friday</span> · <b data-camp-num="ate">80</b>% OFF <span data-i18n="camp.todos">em todos os planos</span><span class="hero-black__shine" aria-hidden="true"><span><span data-i18n="camp.hero_bf">Black Friday</span> · <b data-camp-num="ate">80</b>% OFF <span data-i18n="camp.todos">em todos os planos</span></span></span></span></span>
+          <span class="hero-black"><span class="hero-black__txt"><b data-camp-num="ate">80</b>% OFF <span data-i18n="camp.todos">em todos os planos</span> · <span data-i18n="dobro.compre">Compre 1, leve 2</span><span class="hero-black__shine" aria-hidden="true"><span><b data-camp-num="ate">80</b>% OFF <span data-i18n="camp.todos">em todos os planos</span> · <span data-i18n="dobro.compre">Compre 1, leve 2</span></span></span></span></span>
           <h1>
             <span data-i18n="hero_v2.titulo_inicio">Transforme seu conhecimento</span>
             <span data-i18n="hero_v2.titulo_destaque">em grandes lucros</span>
@@ -291,7 +321,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
               <span class="z7-btnx__arrow">→</span>
             </span>
           </a>
-          <div class="hero-camp"><span><b data-camp-num="ate">80</b>% OFF <span data-i18n="camp.hero_cupom">com o cupom</span> <b class="hero-camp__cupom" data-camp-code>BLACK<span class="z0">0</span>7</b></span><i class="hero-camp__sep" aria-hidden="true">·</i><span data-i18n="camp.chip">Activation e Challenge sem colchão</span></div>
+          <div class="hero-camp"><span><span data-i18n="camp.cupom_rot">Cupom</span> <b class="hero-camp__cupom" data-camp-code>ZERO7</b></span><i class="hero-camp__sep" aria-hidden="true">·</i><span data-i18n="dobro.hero_2x1">2 contas pelo preço de 1 no Activation e Challenge</span></div>
         </div>
       </div>
     </div>
@@ -727,15 +757,15 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           <!-- Cabeçalho da campanha na seção de planos: oferta · timer · cupom (o cupom fica só aqui).
                Sem fundo e sem caixa: direto sobre o fundo claro da seção, na largura do card do plano
                (--plan-card-w, medido em js/sectionPlanos.js). Só existe com html.camp-on. -->
-          <div class="zbk-faixa" role="note" aria-label="Planos Black" data-i18n-attr="aria-label:camp.aria">
+          <div class="zbk-faixa" role="note" aria-label="Em Dobro" data-i18n-attr="aria-label:dobro.aria">
             <p class="zbk-faixa__oferta"><span class="zbk-faixa__gold"><b class="zbk__count" data-camp-num="ate">80</b>% OFF<span class="zbk-faixa__shine" aria-hidden="true"><span><b class="zbk__count" data-camp-num="ate">80</b>% OFF</span></span></span> <span class="zbk-faixa__todos" data-i18n="camp.todos">em todos os planos</span></p>
             <div class="zbk-faixa__relogio">
               <span class="zbk-faixa__rot" data-i18n="camp.timer_label">A oferta termina em</span>
               <span class="zbk__timer zbk-faixa__timer" role="timer" aria-label="Tempo restante"><span class="zbk__d" aria-hidden="true"><i>0</i></span><span class="zbk__d" aria-hidden="true"><i>0</i></span><span class="zbk-faixa__sep" aria-hidden="true">:</span><span class="zbk__d" aria-hidden="true"><i>0</i></span><span class="zbk__d" aria-hidden="true"><i>0</i></span><span class="zbk-faixa__sep" aria-hidden="true">:</span><span class="zbk__d" aria-hidden="true"><i>0</i></span><span class="zbk__d" aria-hidden="true"><i>0</i></span></span>
             </div>
-            <button type="button" class="zbk__cupom zbk-faixa__cupom" data-camp-cupom aria-label="Copiar o cupom BLACK07" data-i18n-attr="aria-label:camp.cupom_aria">
+            <button type="button" class="zbk__cupom zbk-faixa__cupom" data-camp-cupom aria-label="Copiar o cupom ZERO7" data-i18n-attr="aria-label:dobro.cupom_aria">
               <span class="zbk__cupom-rot" data-i18n="camp.cupom_rot">Cupom</span>
-              <span class="zbk__code" data-camp-code>BLACK<span class="z0">0</span>7</span>
+              <span class="zbk__code" data-camp-code>ZERO7</span>
               <span class="zbk__stub" aria-hidden="true"><svg class="zbk__stub-ic" viewBox="0 0 24 24" fill="none"><rect x="9" y="9" width="11" height="11" rx="2.4" stroke="currentColor" stroke-width="1.8"/><path d="M5 15V6a2 2 0 0 1 2-2h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="zbk__stub-ok" data-i18n="camp.copiado">Copiado!</span></span>
             </button>
             <span class="zbk__sr" aria-live="polite"></span>
@@ -812,7 +842,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
                   </div>
                   <span class="plan-card__price">$19,00</span>
                 </div>
-                <span class="plan-card__cupom">Use o cupom: <b>BLACK07</b></span>
+                <span class="plan-card__cupom">Use o cupom: <b>ZERO7</b></span>
               </div>
 
               <!-- Sub-coluna 2: meta (apoio) -->
@@ -1273,7 +1303,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <script src="../script/sectionFaq.js?v=20261126-1" defer></script>
   <script src="../js/utmForward.js?v=20261126-1"></script>
   <script src="../js/metaPixel.js?v=20261126-1"></script>
-  <script src="../js/sectionPlanos.js?v=20261126-1" defer></script>
-  <script src="../js/campanhaTarja.js?v=20261127-2" defer></script>
+  <script src="../js/sectionPlanos.js?v=20261201-1" defer></script>
+  <script src="../js/campanhaTarja.js?v=20261201-1" defer></script>
 </body>
 </html>

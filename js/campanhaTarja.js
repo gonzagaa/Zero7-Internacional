@@ -117,7 +117,7 @@
         copiar(C.cupom).then(function (ok) {
           if (!ok) return;
           btn.classList.add('is-copied');
-          if (sr) sr.textContent = tr('camp.copiado_sr', 'Cupom ' + C.cupom + ' copiado');
+          if (sr) sr.textContent = tr((C.textos && C.textos.copiadoSr) || 'camp.copiado_sr', 'Cupom ' + C.cupom + ' copiado');
           clearTimeout(t);
           t = setTimeout(function () { btn.classList.remove('is-copied'); if (sr) sr.textContent = ''; }, 1800);
         });
@@ -153,6 +153,18 @@
     });
   }
 
+  /* ---------- letreiro: mesma velocidade (px/s) qualquer que seja a copy ----------
+     O trilho anda meio trilho (4 grupos) por ciclo. --zbk-vel (px/s, no CSS)
+     vira a duração a partir da largura real do grupo, medida com as fontes
+     prontas e ANTES de o trilho aparecer (nenhum salto visível). */
+  function velocidade(z) {
+    var g = $('.zbk__grupo', z), t = $('.zbk__trilho', z);
+    var vel = parseFloat(getComputedStyle(z).getPropertyValue('--zbk-vel'));
+    if (!g || !t || !vel) return;
+    var w = g.getBoundingClientRect().width;
+    if (w > 0) z.style.setProperty('--zbk-dur', (4 * w / vel).toFixed(1) + 's');
+  }
+
   function init() {
     sincronizar();
     timers = $$('.zbk__timer');
@@ -160,7 +172,7 @@
     var liberado = false;
     function liberar() {                                   // fontes prontas (ou 2,5s): solta o letreiro
       if (liberado) return; liberado = true;
-      $$('.zbk').forEach(function (z) { z.classList.add('is-fontes'); });
+      $$('.zbk').forEach(function (z) { velocidade(z); z.classList.add('is-fontes'); });
       contar();
     }
     // pede explicitamente as faces da tarja (fonts.ready resolve antes de o 800 ser pedido)
