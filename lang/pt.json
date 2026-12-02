@@ -23,11 +23,17 @@
     "menu": {
       "home": "Home",
       "planos": "Planos",
-      "afiliado": "Seja um afiliado"
+      "afiliado": "Seja um afiliado",
+      "blog": "Blog",
+      "comunidade": "Comunidade"
     },
     "botao_trader": "Área do Trader",
     "abrir_menu": "Abrir menu",
-    "fechar_menu": "Fechar menu"
+    "fechar_menu": "Fechar menu",
+    "aria_nav": "Navegação principal",
+    "logo_aria": "Zero7, início",
+    "comunidade_aria": "Entrar na comunidade do Discord",
+    "idioma_aria": "Idioma"
   },
   "camp": {
     "aria": "Planos Black",
