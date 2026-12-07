@@ -30,8 +30,8 @@
 
   <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
-  <script src="../js/campanha.js?v=20261201-2"></script>
-  <link rel="stylesheet" href="../css/index.css?v=20261201-3">
+  <script src="../js/campanha.js?v=20261207-1"></script>
+  <link rel="stylesheet" href="../css/index.css?v=20261207-1">
 
   <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -95,15 +95,15 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <body id="body" class="smooth-scroll-wrapper v2">
 
   <!-- TARJA: manter idêntico em /home e /home/v2 -->
-  <!-- Tarja da campanha (hoje: Em Dobro). Objeto da campanha (fim, cupom, %, card especial, cores):
+  <!-- Tarja da campanha (hoje: Natal Zero7). Objeto da campanha (fim, cupom, %, card especial, cores):
        js/campanha.js · visual: css/campanha.css · comportamento: js/campanhaTarja.js (defer) ·
-       copy: lang/*.json > "camp" e "dobro". Só aparece com <html class="camp-on"> (ligado por js/campanha.js
+       copy: lang/*.json > "camp", "dobro" e "natal". Neve: js/campanhaNeve.js. Só aparece com <html class="camp-on"> (ligado por js/campanha.js
        antes do 1º paint). A tarja inteira é um link para #plan (abre em Activation 50k).
        Linha 2 = letreiro infinito: o 1º grupo é o que o leitor de tela lê; as 7 cópias (aria-hidden)
        só fecham o loop sem emenda (metade do trilho = 4 grupos, mais larga que qualquer tela).
        Conferir as duas cópias: node tools/check-tarja.mjs
        Classes tarja-topo* mantidas como ganchos (offset do FAQ em script/sectionFaq.js e tracking). -->
-  <aside class="zbk tarja-topo" role="region" aria-label="Em Dobro" data-i18n-attr="aria-label:dobro.aria">
+  <aside class="zbk tarja-topo" role="region" aria-label="Natal Zero7" data-i18n-attr="aria-label:natal.aria">
     <!-- Símbolos das campanhas, definidos uma vez. PLANOS BLACK (desligada, mantida p/ reaproveitar):
          #z7-lacre = selo grande do card; #z7-selo = medalha mini. Cores = tokens --camp-ouro-*. -->
     <svg class="z7-defs" width="0" height="0" aria-hidden="true" focusable="false">
@@ -169,11 +169,44 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           <rect x="47" y="45" width="24" height="7" rx="3.5" fill="url(#z7-duo)"/>
           <rect x="47" y="64" width="46" height="5" rx="2.5" fill="#fff" fill-opacity=".35"/>
         </symbol>
+        <!-- NATAL ZERO7 (vermelho natalino + verde-pinheiro + branco-neve): #z7-presente = caixa de
+             presente (letreiro); #z7-azevinho = ramo de azevinho (faixa); #z7-laco = laço do card
+             embrulhado (vaza do canto). Cores = tokens --camp-vermelho / --camp-pinheiro / --camp-neve. -->
+        <linearGradient id="z7-laco-g" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style="stop-color:var(--camp-vermelho-claro,#e63946)"/>
+          <stop offset="1" stop-color="#9b0c24"/>
+        </linearGradient>
+        <symbol id="z7-presente" viewBox="0 0 24 24">
+          <rect x="3.5" y="10" width="17" height="11" rx="1.6" style="fill:var(--camp-vermelho,#c8102e)"/>
+          <rect x="2.5" y="7" width="19" height="4.2" rx="1.2" style="fill:var(--camp-vermelho-claro,#e63946)"/>
+          <rect x="10.9" y="7" width="2.2" height="14" style="fill:var(--camp-neve,#f5f7fa)"/>
+          <path d="M12 7C10.6 4.1 7.3 3.4 7 5.3c-.2 1.7 2.7 2 5 1.7z" style="fill:var(--camp-neve,#f5f7fa)"/>
+          <path d="M12 7c1.4-2.9 4.7-3.6 5-1.7.2 1.7-2.7 2-5 1.7z" style="fill:var(--camp-neve,#f5f7fa)"/>
+        </symbol>
+        <symbol id="z7-azevinho" viewBox="0 0 32 24">
+          <path d="M15.4 13.2C13 9.6 8.6 8.4 2.6 10.6c1.6.6 2.2 1.9 1.6 3.3 1.6-.3 2.7.5 2.8 2 1.4-1.1 2.9-.9 3.6.5.9-1.5 2.6-1.8 4.8-3.2z" style="fill:var(--camp-pinheiro-claro,#1b5e3f)"/>
+          <path d="M16.6 13.2c2.4-3.6 6.8-4.8 12.8-2.6-1.6.6-2.2 1.9-1.6 3.3-1.6-.3-2.7.5-2.8 2-1.4-1.1-2.9-.9-3.6.5-.9-1.5-2.6-1.8-4.8-3.2z" style="fill:var(--camp-pinheiro,#0f3d2e)"/>
+          <circle cx="13.9" cy="12.2" r="2.3" style="fill:var(--camp-vermelho,#c8102e)"/>
+          <circle cx="18.1" cy="12.2" r="2.3" style="fill:var(--camp-vermelho,#c8102e)"/>
+          <circle cx="16" cy="9" r="2.3" style="fill:var(--camp-vermelho-claro,#e63946)"/>
+        </symbol>
+        <symbol id="z7-laco" viewBox="0 0 120 84">
+          <path d="M55 44L42 80l7.5-4 3.5 7L61 50z" fill="#8f0b21"/>
+          <path d="M65 44l13 36-7.5-4-3.5 7L59 50z" fill="#8f0b21"/>
+          <path d="M58 40C41 14 11 8 8.5 26 6.5 42 34 48 58 44z" fill="url(#z7-laco-g)"/>
+          <path d="M62 40c17-26 47-32 49.5-14 2 16-25.5 22-49.5 18z" fill="url(#z7-laco-g)"/>
+          <path d="M56 41.5C43 25 24 21 21.5 28.5 20 34 36 40 56 42.5z" fill="#6e081a" opacity=".5"/>
+          <path d="M64 41.5C77 25 96 21 98.5 28.5 100 34 84 40 64 42.5z" fill="#6e081a" opacity=".5"/>
+          <path d="M16 20c6-6 18-4 26 4" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M104 20c-6-6-18-4-26 4" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="2.2" stroke-linecap="round"/>
+          <rect x="50.5" y="33.5" width="19" height="17" rx="5.5" style="fill:var(--camp-vermelho,#c8102e)"/>
+          <rect x="54" y="36" width="8" height="4" rx="2" fill="#fff" opacity=".35"/>
+        </symbol>
       </defs>
     </svg>
     <a class="zbk__link tarja-topo__btn" href="#plan" data-camp-ir>
       <span class="zbk__l1">
-        <span class="zbk__selo"><span class="zbk__pulse" aria-hidden="true"></span><span class="zbk__selo-txt" data-i18n="dobro.selo">Em Dobro</span><span class="zbk__selo-curto" aria-hidden="true" data-i18n="dobro.selo_curto">x2</span></span>
+        <span class="zbk__selo"><span class="zbk__pulse" aria-hidden="true"></span><span class="zbk__selo-txt" data-i18n="natal.aria">Natal Zero7</span><span class="zbk__selo-curto" aria-hidden="true" data-i18n="natal.aria">Natal Zero7</span></span>
         <span class="zbk__tlabel" data-i18n="camp.timer_label">A oferta termina em</span>
         <span class="zbk__timer" role="timer" aria-label="Tempo restante"><span class="zbk__d" aria-hidden="true"><i>0</i></span><span class="zbk__d" aria-hidden="true"><i>0</i></span><span class="zbk__c" aria-hidden="true">:</span><span class="zbk__d" aria-hidden="true"><i>0</i></span><span class="zbk__d" aria-hidden="true"><i>0</i></span><span class="zbk__c" aria-hidden="true">:</span><span class="zbk__d" aria-hidden="true"><i>0</i></span><span class="zbk__d" aria-hidden="true"><i>0</i></span></span>
       </span>
@@ -181,14 +214,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <span class="zbk__fibra" aria-hidden="true"></span>
         <span class="zbk__luz" aria-hidden="true"></span>
         <span class="zbk__trilho">
-          <span class="zbk__grupo"><span class="zbk__ouro"><b data-camp-num="ate">80</b>% OFF <span data-i18n="camp.todos">em todos os planos</span></span><i class="zbk__sep" aria-hidden="true"></i><span class="zbk__x2" aria-hidden="true"><svg class="zbk__x2-contas" viewBox="0 0 120 90" focusable="false"><use href="#z7-contas"/></svg><b>x2</b></span><i class="zbk__sep zbk__sep--x2" aria-hidden="true"></i><span class="zbk__pilar" data-i18n="dobro.chip">Compre 1, leve 2 no Activation e no Challenge</span><i class="zbk__sep zbk__sep--cupom" aria-hidden="true"></i><span class="zbk__cupom-l"><span data-i18n="camp.cupom_rot">Cupom</span> <b data-camp-code>ZERO7</b></span><i class="zbk__sep" aria-hidden="true"></i></span>
-          <span class="zbk__grupo" aria-hidden="true"><span class="zbk__ouro"><b data-camp-num="ate">80</b>% OFF <span data-i18n="camp.todos">em todos os planos</span></span><i class="zbk__sep" aria-hidden="true"></i><span class="zbk__x2" aria-hidden="true"><svg class="zbk__x2-contas" viewBox="0 0 120 90" focusable="false"><use href="#z7-contas"/></svg><b>x2</b></span><i class="zbk__sep zbk__sep--x2" aria-hidden="true"></i><span class="zbk__pilar" data-i18n="dobro.chip">Compre 1, leve 2 no Activation e no Challenge</span><i class="zbk__sep zbk__sep--cupom" aria-hidden="true"></i><span class="zbk__cupom-l"><span data-i18n="camp.cupom_rot">Cupom</span> <b data-camp-code>ZERO7</b></span><i class="zbk__sep" aria-hidden="true"></i></span>
-          <span class="zbk__grupo" aria-hidden="true"><span class="zbk__ouro"><b data-camp-num="ate">80</b>% OFF <span data-i18n="camp.todos">em todos os planos</span></span><i class="zbk__sep" aria-hidden="true"></i><span class="zbk__x2" aria-hidden="true"><svg class="zbk__x2-contas" viewBox="0 0 120 90" focusable="false"><use href="#z7-contas"/></svg><b>x2</b></span><i class="zbk__sep zbk__sep--x2" aria-hidden="true"></i><span class="zbk__pilar" data-i18n="dobro.chip">Compre 1, leve 2 no Activation e no Challenge</span><i class="zbk__sep zbk__sep--cupom" aria-hidden="true"></i><span class="zbk__cupom-l"><span data-i18n="camp.cupom_rot">Cupom</span> <b data-camp-code>ZERO7</b></span><i class="zbk__sep" aria-hidden="true"></i></span>
-          <span class="zbk__grupo" aria-hidden="true"><span class="zbk__ouro"><b data-camp-num="ate">80</b>% OFF <span data-i18n="camp.todos">em todos os planos</span></span><i class="zbk__sep" aria-hidden="true"></i><span class="zbk__x2" aria-hidden="true"><svg class="zbk__x2-contas" viewBox="0 0 120 90" focusable="false"><use href="#z7-contas"/></svg><b>x2</b></span><i class="zbk__sep zbk__sep--x2" aria-hidden="true"></i><span class="zbk__pilar" data-i18n="dobro.chip">Compre 1, leve 2 no Activation e no Challenge</span><i class="zbk__sep zbk__sep--cupom" aria-hidden="true"></i><span class="zbk__cupom-l"><span data-i18n="camp.cupom_rot">Cupom</span> <b data-camp-code>ZERO7</b></span><i class="zbk__sep" aria-hidden="true"></i></span>
-          <span class="zbk__grupo" aria-hidden="true"><span class="zbk__ouro"><b data-camp-num="ate">80</b>% OFF <span data-i18n="camp.todos">em todos os planos</span></span><i class="zbk__sep" aria-hidden="true"></i><span class="zbk__x2" aria-hidden="true"><svg class="zbk__x2-contas" viewBox="0 0 120 90" focusable="false"><use href="#z7-contas"/></svg><b>x2</b></span><i class="zbk__sep zbk__sep--x2" aria-hidden="true"></i><span class="zbk__pilar" data-i18n="dobro.chip">Compre 1, leve 2 no Activation e no Challenge</span><i class="zbk__sep zbk__sep--cupom" aria-hidden="true"></i><span class="zbk__cupom-l"><span data-i18n="camp.cupom_rot">Cupom</span> <b data-camp-code>ZERO7</b></span><i class="zbk__sep" aria-hidden="true"></i></span>
-          <span class="zbk__grupo" aria-hidden="true"><span class="zbk__ouro"><b data-camp-num="ate">80</b>% OFF <span data-i18n="camp.todos">em todos os planos</span></span><i class="zbk__sep" aria-hidden="true"></i><span class="zbk__x2" aria-hidden="true"><svg class="zbk__x2-contas" viewBox="0 0 120 90" focusable="false"><use href="#z7-contas"/></svg><b>x2</b></span><i class="zbk__sep zbk__sep--x2" aria-hidden="true"></i><span class="zbk__pilar" data-i18n="dobro.chip">Compre 1, leve 2 no Activation e no Challenge</span><i class="zbk__sep zbk__sep--cupom" aria-hidden="true"></i><span class="zbk__cupom-l"><span data-i18n="camp.cupom_rot">Cupom</span> <b data-camp-code>ZERO7</b></span><i class="zbk__sep" aria-hidden="true"></i></span>
-          <span class="zbk__grupo" aria-hidden="true"><span class="zbk__ouro"><b data-camp-num="ate">80</b>% OFF <span data-i18n="camp.todos">em todos os planos</span></span><i class="zbk__sep" aria-hidden="true"></i><span class="zbk__x2" aria-hidden="true"><svg class="zbk__x2-contas" viewBox="0 0 120 90" focusable="false"><use href="#z7-contas"/></svg><b>x2</b></span><i class="zbk__sep zbk__sep--x2" aria-hidden="true"></i><span class="zbk__pilar" data-i18n="dobro.chip">Compre 1, leve 2 no Activation e no Challenge</span><i class="zbk__sep zbk__sep--cupom" aria-hidden="true"></i><span class="zbk__cupom-l"><span data-i18n="camp.cupom_rot">Cupom</span> <b data-camp-code>ZERO7</b></span><i class="zbk__sep" aria-hidden="true"></i></span>
-          <span class="zbk__grupo" aria-hidden="true"><span class="zbk__ouro"><b data-camp-num="ate">80</b>% OFF <span data-i18n="camp.todos">em todos os planos</span></span><i class="zbk__sep" aria-hidden="true"></i><span class="zbk__x2" aria-hidden="true"><svg class="zbk__x2-contas" viewBox="0 0 120 90" focusable="false"><use href="#z7-contas"/></svg><b>x2</b></span><i class="zbk__sep zbk__sep--x2" aria-hidden="true"></i><span class="zbk__pilar" data-i18n="dobro.chip">Compre 1, leve 2 no Activation e no Challenge</span><i class="zbk__sep zbk__sep--cupom" aria-hidden="true"></i><span class="zbk__cupom-l"><span data-i18n="camp.cupom_rot">Cupom</span> <b data-camp-code>ZERO7</b></span><i class="zbk__sep" aria-hidden="true"></i></span>
+          <span class="zbk__grupo"><span class="zbk__ouro"><b data-camp-num="ate">80</b>% OFF <span data-i18n="camp.todos">em todos os planos</span></span><i class="zbk__sep" aria-hidden="true"></i><svg class="zbk__presente" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#z7-presente"/></svg><i class="zbk__sep zbk__sep--x2" aria-hidden="true"></i><span class="zbk__pilar" data-i18n="natal.chip">Compre 1, ganhe outro de presente no Activation e no Challenge</span><i class="zbk__sep zbk__sep--cupom" aria-hidden="true"></i><span class="zbk__cupom-l"><span data-i18n="camp.cupom_rot">Cupom</span> <b data-camp-code>ZERO7</b></span><i class="zbk__sep zbk__sep--frase" aria-hidden="true"></i><span class="zbk__frase" data-i18n="natal.presente">O presente é por nossa conta</span><i class="zbk__sep" aria-hidden="true"></i></span>
+          <span class="zbk__grupo" aria-hidden="true"><span class="zbk__ouro"><b data-camp-num="ate">80</b>% OFF <span data-i18n="camp.todos">em todos os planos</span></span><i class="zbk__sep" aria-hidden="true"></i><svg class="zbk__presente" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#z7-presente"/></svg><i class="zbk__sep zbk__sep--x2" aria-hidden="true"></i><span class="zbk__pilar" data-i18n="natal.chip">Compre 1, ganhe outro de presente no Activation e no Challenge</span><i class="zbk__sep zbk__sep--cupom" aria-hidden="true"></i><span class="zbk__cupom-l"><span data-i18n="camp.cupom_rot">Cupom</span> <b data-camp-code>ZERO7</b></span><i class="zbk__sep zbk__sep--frase" aria-hidden="true"></i><span class="zbk__frase" data-i18n="natal.presente">O presente é por nossa conta</span><i class="zbk__sep" aria-hidden="true"></i></span>
+          <span class="zbk__grupo" aria-hidden="true"><span class="zbk__ouro"><b data-camp-num="ate">80</b>% OFF <span data-i18n="camp.todos">em todos os planos</span></span><i class="zbk__sep" aria-hidden="true"></i><svg class="zbk__presente" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#z7-presente"/></svg><i class="zbk__sep zbk__sep--x2" aria-hidden="true"></i><span class="zbk__pilar" data-i18n="natal.chip">Compre 1, ganhe outro de presente no Activation e no Challenge</span><i class="zbk__sep zbk__sep--cupom" aria-hidden="true"></i><span class="zbk__cupom-l"><span data-i18n="camp.cupom_rot">Cupom</span> <b data-camp-code>ZERO7</b></span><i class="zbk__sep zbk__sep--frase" aria-hidden="true"></i><span class="zbk__frase" data-i18n="natal.presente">O presente é por nossa conta</span><i class="zbk__sep" aria-hidden="true"></i></span>
+          <span class="zbk__grupo" aria-hidden="true"><span class="zbk__ouro"><b data-camp-num="ate">80</b>% OFF <span data-i18n="camp.todos">em todos os planos</span></span><i class="zbk__sep" aria-hidden="true"></i><svg class="zbk__presente" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#z7-presente"/></svg><i class="zbk__sep zbk__sep--x2" aria-hidden="true"></i><span class="zbk__pilar" data-i18n="natal.chip">Compre 1, ganhe outro de presente no Activation e no Challenge</span><i class="zbk__sep zbk__sep--cupom" aria-hidden="true"></i><span class="zbk__cupom-l"><span data-i18n="camp.cupom_rot">Cupom</span> <b data-camp-code>ZERO7</b></span><i class="zbk__sep zbk__sep--frase" aria-hidden="true"></i><span class="zbk__frase" data-i18n="natal.presente">O presente é por nossa conta</span><i class="zbk__sep" aria-hidden="true"></i></span>
+          <span class="zbk__grupo" aria-hidden="true"><span class="zbk__ouro"><b data-camp-num="ate">80</b>% OFF <span data-i18n="camp.todos">em todos os planos</span></span><i class="zbk__sep" aria-hidden="true"></i><svg class="zbk__presente" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#z7-presente"/></svg><i class="zbk__sep zbk__sep--x2" aria-hidden="true"></i><span class="zbk__pilar" data-i18n="natal.chip">Compre 1, ganhe outro de presente no Activation e no Challenge</span><i class="zbk__sep zbk__sep--cupom" aria-hidden="true"></i><span class="zbk__cupom-l"><span data-i18n="camp.cupom_rot">Cupom</span> <b data-camp-code>ZERO7</b></span><i class="zbk__sep zbk__sep--frase" aria-hidden="true"></i><span class="zbk__frase" data-i18n="natal.presente">O presente é por nossa conta</span><i class="zbk__sep" aria-hidden="true"></i></span>
+          <span class="zbk__grupo" aria-hidden="true"><span class="zbk__ouro"><b data-camp-num="ate">80</b>% OFF <span data-i18n="camp.todos">em todos os planos</span></span><i class="zbk__sep" aria-hidden="true"></i><svg class="zbk__presente" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#z7-presente"/></svg><i class="zbk__sep zbk__sep--x2" aria-hidden="true"></i><span class="zbk__pilar" data-i18n="natal.chip">Compre 1, ganhe outro de presente no Activation e no Challenge</span><i class="zbk__sep zbk__sep--cupom" aria-hidden="true"></i><span class="zbk__cupom-l"><span data-i18n="camp.cupom_rot">Cupom</span> <b data-camp-code>ZERO7</b></span><i class="zbk__sep zbk__sep--frase" aria-hidden="true"></i><span class="zbk__frase" data-i18n="natal.presente">O presente é por nossa conta</span><i class="zbk__sep" aria-hidden="true"></i></span>
+          <span class="zbk__grupo" aria-hidden="true"><span class="zbk__ouro"><b data-camp-num="ate">80</b>% OFF <span data-i18n="camp.todos">em todos os planos</span></span><i class="zbk__sep" aria-hidden="true"></i><svg class="zbk__presente" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#z7-presente"/></svg><i class="zbk__sep zbk__sep--x2" aria-hidden="true"></i><span class="zbk__pilar" data-i18n="natal.chip">Compre 1, ganhe outro de presente no Activation e no Challenge</span><i class="zbk__sep zbk__sep--cupom" aria-hidden="true"></i><span class="zbk__cupom-l"><span data-i18n="camp.cupom_rot">Cupom</span> <b data-camp-code>ZERO7</b></span><i class="zbk__sep zbk__sep--frase" aria-hidden="true"></i><span class="zbk__frase" data-i18n="natal.presente">O presente é por nossa conta</span><i class="zbk__sep" aria-hidden="true"></i></span>
+          <span class="zbk__grupo" aria-hidden="true"><span class="zbk__ouro"><b data-camp-num="ate">80</b>% OFF <span data-i18n="camp.todos">em todos os planos</span></span><i class="zbk__sep" aria-hidden="true"></i><svg class="zbk__presente" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#z7-presente"/></svg><i class="zbk__sep zbk__sep--x2" aria-hidden="true"></i><span class="zbk__pilar" data-i18n="natal.chip">Compre 1, ganhe outro de presente no Activation e no Challenge</span><i class="zbk__sep zbk__sep--cupom" aria-hidden="true"></i><span class="zbk__cupom-l"><span data-i18n="camp.cupom_rot">Cupom</span> <b data-camp-code>ZERO7</b></span><i class="zbk__sep zbk__sep--frase" aria-hidden="true"></i><span class="zbk__frase" data-i18n="natal.presente">O presente é por nossa conta</span><i class="zbk__sep" aria-hidden="true"></i></span>
         </span>
       </span>
     </a>
@@ -308,7 +341,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
               <span class="z7-btnx__arrow">→</span>
             </span>
           </a>
-          <div class="hero-camp"><span><span data-i18n="camp.cupom_rot">Cupom</span> <b class="hero-camp__cupom" data-camp-code>ZERO7</b></span><i class="hero-camp__sep" aria-hidden="true">·</i><span data-i18n="dobro.hero_2x1">2 contas pelo preço de 1 no Activation e Challenge</span></div>
+          <div class="hero-camp"><span><span data-i18n="camp.cupom_rot">Cupom</span> <b class="hero-camp__cupom" data-camp-code>ZERO7</b></span><i class="hero-camp__sep" aria-hidden="true">·</i><span data-i18n="natal.hero_2x1">No Activation e no Challenge, a segunda conta é presente da Zero7</span></div>
         </div>
       </div>
     </div>
@@ -744,8 +777,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           <!-- Cabeçalho da campanha na seção de planos: oferta · timer · cupom (o cupom fica só aqui).
                Sem fundo e sem caixa: direto sobre o fundo claro da seção, na largura do card do plano
                (--plan-card-w, medido em js/sectionPlanos.js). Só existe com html.camp-on. -->
-          <div class="zbk-faixa" role="note" aria-label="Em Dobro" data-i18n-attr="aria-label:dobro.aria">
-            <p class="zbk-faixa__oferta"><span class="zbk-faixa__gold"><b class="zbk__count" data-camp-num="ate">80</b>% OFF<span class="zbk-faixa__shine" aria-hidden="true"><span><b class="zbk__count" data-camp-num="ate">80</b>% OFF</span></span></span> <span class="zbk-faixa__todos" data-i18n="camp.todos">em todos os planos</span></p>
+          <div class="zbk-faixa" role="note" aria-label="Natal Zero7" data-i18n-attr="aria-label:natal.aria">
+            <p class="zbk-faixa__oferta"><svg class="zbk-faixa__azevinho" viewBox="0 0 32 24" aria-hidden="true" focusable="false"><use href="#z7-azevinho"/></svg><span class="zbk-faixa__gold"><b class="zbk__count" data-camp-num="ate">80</b>% OFF<span class="zbk-faixa__shine" aria-hidden="true"><span><b class="zbk__count" data-camp-num="ate">80</b>% OFF</span></span></span> <span class="zbk-faixa__todos" data-i18n="camp.todos">em todos os planos</span></p>
             <div class="zbk-faixa__relogio">
               <span class="zbk-faixa__rot" data-i18n="camp.timer_label">A oferta termina em</span>
               <span class="zbk__timer zbk-faixa__timer" role="timer" aria-label="Tempo restante"><span class="zbk__d" aria-hidden="true"><i>0</i></span><span class="zbk__d" aria-hidden="true"><i>0</i></span><span class="zbk-faixa__sep" aria-hidden="true">:</span><span class="zbk__d" aria-hidden="true"><i>0</i></span><span class="zbk__d" aria-hidden="true"><i>0</i></span><span class="zbk-faixa__sep" aria-hidden="true">:</span><span class="zbk__d" aria-hidden="true"><i>0</i></span><span class="zbk__d" aria-hidden="true"><i>0</i></span></span>
@@ -1291,7 +1324,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <script src="../js/utmForward.js?v=20261126-1"></script>
   <script src="../js/menu.js?v=20261201-3" defer></script>
   <script src="../js/metaPixel.js?v=20261126-1"></script>
-  <script src="../js/sectionPlanos.js?v=20261201-2" defer></script>
-  <script src="../js/campanhaTarja.js?v=20261201-1" defer></script>
+  <script src="../js/sectionPlanos.js?v=20261207-1" defer></script>
+  <script src="../js/campanhaTarja.js?v=20261207-1" defer></script>
+  <script src="../js/campanhaNeve.js?v=20261207-1" defer></script>
 </body>
 </html>

@@ -42,6 +42,10 @@
                  porConta ("{v} por conta")
      lacre       { svg: símbolo do selo vazando (definido na TARJA), marca:
                  texto grande no selo (opcional) }
+     presente    (opcional) { modos, laco }: card embrulhado para presente
+                 nesses modos (fita na moldura + laço SVG vazando do canto)
+     neve        (opcional) { alvos: [{ sel, desktop, celular, tom, bokeh }] }:
+                 neve em <canvas> atrás do conteúdo (js/campanhaNeve.js)
      cores       viram --camp-* no :root antes do 1º paint. Os tons
                  "ouro-1..6" são os tokens ESTRUTURAIS do css/campanha.css
                  (1 = brilho ... 6 = sombra funda); cada tema os define.
@@ -49,9 +53,76 @@
 (function () {
   var CAMPANHAS = [
     {
+      id: 'natal-2026',
+      nome: 'Natal Zero7',
+      tema: 'natal',
+
+      // ATENÇÃO: data de fim ainda não definida (pedido: "[DD/MM, horário de
+      // Brasília]"). Provisório: 31/12/2026 23:59 — trocar aqui.
+      fim: '2026-12-31T23:59:00-03:00',
+      cupom: 'ZERO7',
+      pct: { ate: 80 },
+
+      destaque: {
+        capital: '50k',
+        modo: 'com_ativacao',
+        selecionarPorPadrao: true,
+        destacarVisualmente: false,
+      },
+
+      modos: ['com_ativacao', 'sem_ativacao', 'liberty', 'funding_pass'],
+
+      // A mesma oferta da Em Dobro (2x1 no Activation e no Challenge), com a
+      // segunda conta comunicada como PRESENTE da Zero7.
+      black: { modos: ['com_ativacao', 'sem_ativacao'], card: false },
+      contas: { modos: ['com_ativacao', 'sem_ativacao'], n: 2 },
+      seloExtra: { chave: 'natal.grupo', modos: ['com_ativacao', 'sem_ativacao'] },
+      // card embrulhado para presente (fita na moldura + laço vazando do canto)
+      presente: { modos: ['com_ativacao', 'sem_ativacao'], laco: '#z7-laco' },
+      // neve (canvas) — js/campanhaNeve.js. Máx. ~60 flocos no desktop e ~25
+      // no celular, somando as áreas. tom: "escuro" = flocos brancos;
+      // "claro" = flocos brancos com contorno (fundo claro da seção).
+      neve: {
+        alvos: [
+          { sel: '.zbk__l2', desktop: 20, celular: 8, tom: 'escuro' },
+          { sel: '#plan', desktop: 40, celular: 17, tom: 'claro', bokeh: true },
+        ],
+      },
+
+      textos: {
+        grupo: ['natal.grupo'],
+        lacre: 'natal.grupo',
+        sr: 'natal.grupo',
+        seloCard: 'dobro.selo_card',
+        copiadoSr: 'dobro.copiado_sr',
+        contas: 'natal.contas',
+        porConta: 'dobro.por_conta',
+      },
+
+      // VERMELHO natalino é a cor principal; verde-pinheiro escuro secundário
+      // (não confunde com o verde da marca nos botões); branco-neve nos detalhes.
+      cores: {
+        'vermelho':        '#c8102e',
+        'vermelho-claro':  '#e63946',
+        'pinheiro':        '#0f3d2e',
+        'pinheiro-claro':  '#1b5e3f',
+        'neve':            '#f5f7fa',
+        'ouro-1': '#ff8a8f',        /* brilho (vermelho claro) */
+        'ouro-2': '#e63946',        /* tom médio               */
+        'ouro-3': '#d62839',        /* meio-tom                */
+        'ouro-4': '#c8102e',        /* vermelho natalino       */
+        'ouro-5': '#9b0c24',        /* sombra                  */
+        'ouro-6': '#6e081a',        /* sombra funda (só superfície e borda) */
+        'menta':  '#3fe3a6',
+        'base':   '#000000',
+      },
+    },
+
+    {
       id: 'em-dobro-2026',
       nome: 'Em Dobro',
       tema: 'dobro',
+      desligada: true,                    // substituída pela Natal Zero7 (07/12/2026)
 
       fim: '2027-12-31T23:59:00-03:00',
       cupom: 'ZERO7',
@@ -168,5 +239,7 @@
     // card especial ligado: reserva o espaço do selo que vaza do canto
     if (C.black.card !== false) h.classList.add('camp-black-card');
   }
+  // card embrulhado: reserva o espaço do laço que vaza do canto
+  if (C.presente && C.presente.modos && C.presente.modos.length) h.classList.add('camp-presente');
   for (var k in C.cores) h.style.setProperty('--camp-' + k, C.cores[k]);
 })();

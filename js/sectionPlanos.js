@@ -594,6 +594,8 @@
   const CARD_ESPECIAL = BLACK.length > 0 && !(CAMP && CAMP.black && CAMP.black.card === false);
   // 2º selo ao lado do nome do plano (ex.: "COMPRE 1, LEVE 2")
   const SELO_EXTRA = (CAMP && CAMP.seloExtra && Array.isArray(CAMP.seloExtra.modos)) ? CAMP.seloExtra : null;
+  // card embrulhado para presente (CAMP.presente): fita na moldura + laço
+  const PRESENTE = (CAMP && CAMP.presente && Array.isArray(CAMP.presente.modos)) ? CAMP.presente : null;
   // textos do card especial (chaves de i18n no objeto; padrão = Planos Black)
   const TXT = Object.assign({
     grupo: ['camp.card_label', 'camp.sem_colchao'], lacre: 'camp.sem_colchao', sr: 'camp.sem_colchao',
@@ -705,6 +707,28 @@
     refs.bcContas.append(refs.bcContasN, el('span', 'bc-contas__sep', { 'aria-hidden': 'true' }), refs.bcContasPor);
     valor.appendChild(refs.bcContas);
   }
+  /* ---------- card embrulhado (CAMP.presente) ----------
+     Só camadas absolutas dentro do card, sem eventos: quatro pedaços de fita
+     cruzando a MOLDURA (cada um termina antes do padding acabar, nunca sobre
+     texto) e o laço vazando do canto superior. Liga/desliga por classe
+     (.is-presente); o visual é do tema (css/campanha-<tema>.css). */
+  function montarPresente() {
+    const pz = el('div', 'pz', { 'aria-hidden': 'true' });
+    ['t', 'b', 'l', 'r'].forEach((lado) => pz.appendChild(el('i', 'pz-fita pz-fita--' + lado)));
+    const laco = document.createElementNS(SVG_NS, 'svg');
+    laco.setAttribute('class', 'pz-laco');
+    laco.setAttribute('viewBox', '0 0 120 84');
+    laco.setAttribute('focusable', 'false');
+    const use = document.createElementNS(SVG_NS, 'use');
+    use.setAttribute('href', PRESENTE.laco || '#z7-laco');
+    laco.appendChild(use);
+    pz.appendChild(laco);
+    refs.card.appendChild(pz);
+  }
+  function aplicarPresente() {
+    if (PRESENTE && refs.card) refs.card.classList.toggle('is-presente', PRESENTE.modos.includes(state.modo));
+  }
+
   function pintarSeloExtra() {
     const s = refs.campSeloExtra;
     if (!s) return;
@@ -888,12 +912,14 @@
 
     if (BLACK.length) montarBlack();
     if (CONTAS) montarContas();
+    if (PRESENTE) montarPresente();
   }
 
   function renderCampanha({ animar = true } = {}) {
     if (!CAMP) return;
     if (BLACK.length) { textosBlack(); if (CARD_ESPECIAL) aplicarBlack({ animar }); }
     pintarSeloExtra();
+    aplicarPresente();
     renderContas();
     const visual = !!CAMP.destaque.destacarVisualmente;
     const naCamp = CAMP.modos.includes(state.modo);

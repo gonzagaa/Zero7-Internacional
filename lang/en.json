@@ -67,6 +67,14 @@
     "cupom_aria": "Copy the coupon code ZERO7",
     "copiado_sr": "Coupon ZERO7 copied"
   },
+  "natal": {
+    "aria": "Zero7 Christmas",
+    "chip": "Buy 1, get another as a gift on Activation and Challenge",
+    "grupo": "Get another as a gift",
+    "presente": "The gift is on us",
+    "contas": "{n} accounts · 1 is a gift",
+    "hero_2x1": "On Activation and Challenge, the second account is a gift from Zero7"
+  },
   "hero": {
     "titulo_inicio": "We fund traders with accounts up to",
     "titulo_destaque": "$250,000",

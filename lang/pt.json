@@ -67,6 +67,14 @@
     "cupom_aria": "Copiar o cupom ZERO7",
     "copiado_sr": "Cupom ZERO7 copiado"
   },
+  "natal": {
+    "aria": "Natal Zero7",
+    "chip": "Compre 1, ganhe outro de presente no Activation e no Challenge",
+    "grupo": "Ganhe outro de presente",
+    "presente": "O presente é por nossa conta",
+    "contas": "{n} contas · 1 é presente",
+    "hero_2x1": "No Activation e no Challenge, a segunda conta é presente da Zero7"
+  },
   "hero": {
     "titulo_inicio": "Financiamos Traders com contas de até",
     "titulo_destaque": "$ 250.000",
