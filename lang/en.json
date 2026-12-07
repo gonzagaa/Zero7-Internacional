@@ -73,7 +73,8 @@
     "grupo": "Get another as a gift",
     "presente": "The gift is on us",
     "contas": "{n} accounts · 1 is a gift",
-    "hero_2x1": "On Activation and Challenge, the second account is a gift from Zero7"
+    "hero_2x1": "On Activation and Challenge, the second account is a gift from Zero7",
+    "etiqueta": "For you · {n} accounts"
   },
   "hero": {
     "titulo_inicio": "We fund traders with accounts up to",

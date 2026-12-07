@@ -73,7 +73,8 @@
     "grupo": "Llévate otra de regalo",
     "presente": "El regalo corre por nuestra cuenta",
     "contas": "{n} cuentas · 1 es de regalo",
-    "hero_2x1": "En Activation y Challenge, la segunda cuenta es un regalo de Zero7"
+    "hero_2x1": "En Activation y Challenge, la segunda cuenta es un regalo de Zero7",
+    "etiqueta": "Para ti · {n} cuentas"
   },
   "hero": {
     "titulo_inicio": "Financiamos traders con cuentas de hasta",

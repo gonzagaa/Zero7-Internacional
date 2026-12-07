@@ -32,7 +32,7 @@
                  mecanismo, o tema decide o visual.
      seloExtra   (opcional) { chave, modos }: 2º selo ao lado do nome do
                  plano nesses modos (ex.: "COMPRE 1, LEVE 2")
-     contas      (opcional) { modos, n }: "n contas" ao lado do preço e o
+     contas      (opcional) { modos, n, icone }: "n contas" ao lado do preço e o
                  preço por conta (preço ÷ n) nesses modos
      textos      chaves de i18n do card especial: grupo (rótulo das abas,
                  lista), lacre (texto do selo vazando), sr (complemento do
@@ -42,9 +42,11 @@
                  porConta ("{v} por conta")
      lacre       { svg: símbolo do selo vazando (definido na TARJA), marca:
                  texto grande no selo (opcional) }
-     presente    (opcional) { modos, laco }: card embrulhado para presente
-                 nesses modos (fita na moldura + laço SVG vazando do canto)
-     neve        (opcional) { alvos: [{ sel, desktop, celular, tom, bokeh }] }:
+     presente    (opcional) { modos, laco, etiqueta }: card embrulhado para
+                 presente nesses modos (moldura de papel, fita, laço com a
+                 etiqueta, neve acumulada, confete ao abrir)
+     neve        (opcional) { alvos: [{ sel, desktop, celular, tom, bokeh,
+                 luzes, guirlanda }] }:
                  neve em <canvas> atrás do conteúdo (js/campanhaNeve.js)
      cores       viram --camp-* no :root antes do 1º paint. Os tons
                  "ouro-1..6" são os tokens ESTRUTURAIS do css/campanha.css
@@ -75,17 +77,17 @@
       // A mesma oferta da Em Dobro (2x1 no Activation e no Challenge), com a
       // segunda conta comunicada como PRESENTE da Zero7.
       black: { modos: ['com_ativacao', 'sem_ativacao'], card: false },
-      contas: { modos: ['com_ativacao', 'sem_ativacao'], n: 2 },
+      contas: { modos: ['com_ativacao', 'sem_ativacao'], n: 2, icone: '#z7-presente' },
       seloExtra: { chave: 'natal.grupo', modos: ['com_ativacao', 'sem_ativacao'] },
-      // card embrulhado para presente (fita na moldura + laço vazando do canto)
-      presente: { modos: ['com_ativacao', 'sem_ativacao'], laco: '#z7-laco' },
+      // card = presente (moldura de papel, fita, laço com etiqueta, neve no topo)
+      presente: { modos: ['com_ativacao', 'sem_ativacao'], laco: '#z7-laco', etiqueta: 'natal.etiqueta' },
       // neve (canvas) — js/campanhaNeve.js. Máx. ~60 flocos no desktop e ~25
       // no celular, somando as áreas. tom: "escuro" = flocos brancos;
       // "claro" = flocos brancos com contorno (fundo claro da seção).
       neve: {
         alvos: [
-          { sel: '.zbk__l2', desktop: 20, celular: 8, tom: 'escuro' },
-          { sel: '#plan', desktop: 40, celular: 17, tom: 'claro', bokeh: true },
+          { sel: '.zbk__l2', desktop: 20, celular: 8, tom: 'escuro', luzes: true },
+          { sel: '#plan', desktop: 40, celular: 17, tom: 'claro', bokeh: true, guirlanda: true },
         ],
       },
 

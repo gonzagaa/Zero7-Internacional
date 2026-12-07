@@ -705,28 +705,82 @@
     refs.bcContasN = el('span', 'bc-contas__n');
     refs.bcContasPor = el('span', 'bc-contas__por');
     refs.bcContas.append(refs.bcContasN, el('span', 'bc-contas__sep', { 'aria-hidden': 'true' }), refs.bcContasPor);
+    if (CONTAS.icone) refs.bcContas.prepend(svgUse('bc-contas__ic', '0 0 24 24', CONTAS.icone));
     valor.appendChild(refs.bcContas);
   }
   /* ---------- card embrulhado (CAMP.presente) ----------
-     Só camadas absolutas dentro do card, sem eventos: quatro pedaços de fita
-     cruzando a MOLDURA (cada um termina antes do padding acabar, nunca sobre
-     texto) e o laço vazando do canto superior. Liga/desliga por classe
+     Só camadas absolutas dentro do card, sem eventos (não ocupam layout):
+     moldura de papel de presente (dentro do padding), quatro pedaços de fita
+     cruzando a moldura, montinhos de neve na borda de cima, o laço vazando
+     para cima com a etiqueta pendurada e o confete de abertura. Nada disso
+     fica sobre texto (o lab confere os retângulos). Liga/desliga por classe
      (.is-presente); o visual é do tema (css/campanha-<tema>.css). */
+  function svgUse(cls, viewBox, href) {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('class', cls);
+    svg.setAttribute('viewBox', viewBox);
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    const use = document.createElementNS(SVG_NS, 'use');
+    use.setAttribute('href', href);
+    svg.appendChild(use);
+    return svg;
+  }
+  // montinho de neve irregular (branco, com sombra azulada embaixo)
+  function montinho(cls) {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('class', 'pz-neve ' + cls);
+    svg.setAttribute('viewBox', '0 0 220 20');
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML = '<path d="M0 20C8 13 16 11 26 12C34 6 48 4 58 9C68 3 86 2 98 8C110 4 126 4 136 10C148 5 166 6 176 12C188 9 204 12 220 20Z" fill="#b9c8dc" opacity=".55" transform="translate(0 1.5)"/>'
+      + '<path d="M0 20C8 13 16 11 26 12C34 6 48 4 58 9C68 3 86 2 98 8C110 4 126 4 136 10C148 5 166 6 176 12C188 9 204 12 220 20Z" fill="#ffffff"/>'
+      + '<path d="M30 11C40 8 50 7 57 10M100 9C110 6 122 6 132 10" fill="none" stroke="#e6eef8" stroke-width="1.4" stroke-linecap="round"/>';
+    return svg;
+  }
   function montarPresente() {
     const pz = el('div', 'pz', { 'aria-hidden': 'true' });
+    pz.appendChild(el('i', 'pz-moldura'));
     ['t', 'b', 'l', 'r'].forEach((lado) => pz.appendChild(el('i', 'pz-fita pz-fita--' + lado)));
-    const laco = document.createElementNS(SVG_NS, 'svg');
-    laco.setAttribute('class', 'pz-laco');
-    laco.setAttribute('viewBox', '0 0 120 84');
-    laco.setAttribute('focusable', 'false');
-    const use = document.createElementNS(SVG_NS, 'use');
-    use.setAttribute('href', PRESENTE.laco || '#z7-laco');
-    laco.appendChild(use);
-    pz.appendChild(laco);
+    pz.append(montinho('pz-neve--1'), montinho('pz-neve--2'));
+    pz.appendChild(svgUse('pz-laco', '0 0 120 84', PRESENTE.laco || '#z7-laco'));
+    refs.pzEtiqueta = el('span', 'pz-etiqueta');
+    pz.appendChild(refs.pzEtiqueta);
+    refs.pzConfete = el('span', 'pz-confete');
+    pz.appendChild(refs.pzConfete);
     refs.card.appendChild(pz);
   }
-  function aplicarPresente() {
-    if (PRESENTE && refs.card) refs.card.classList.toggle('is-presente', PRESENTE.modos.includes(state.modo));
+  // abre o presente: flocos e estrelinhas saindo do laço, uma vez (~800ms)
+  function confete() {
+    const box = refs.pzConfete;
+    if (!box || prefersReducedMotion || !box.animate) return;
+    box.replaceChildren();
+    for (let i = 0; i < 18; i++) {
+      const p = el('i', i % 3 === 0 ? 'estrela' : '');
+      box.appendChild(p);
+      const ang = (-170 + Math.random() * 160) * Math.PI / 180;     // para cima e para os lados
+      const dist = 40 + Math.random() * 70;
+      const dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist;
+      const esc = 0.5 + Math.random() * 0.8;
+      p.animate([
+        { transform: 'translate(0,0) scale(' + esc + ') rotate(0deg)', opacity: 0 },
+        { offset: 0.15, opacity: 1 },
+        { transform: 'translate(' + dx.toFixed(1) + 'px,' + (dy + 18).toFixed(1) + 'px) scale(' + (esc * 0.6).toFixed(2) + ') rotate(' + (Math.random() * 300 - 150).toFixed(0) + 'deg)', opacity: 0 },
+      ], { duration: 650 + Math.random() * 200, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)', fill: 'forwards' });
+    }
+    clearTimeout(confete._t);
+    confete._t = setTimeout(() => box.replaceChildren(), 950);
+  }
+  let presenteAtual = null;
+  function aplicarPresente({ animar = false } = {}) {
+    if (!PRESENTE || !refs.card) return;
+    const quer = PRESENTE.modos.includes(state.modo);
+    if (refs.pzEtiqueta) refs.pzEtiqueta.textContent = String(tr(PRESENTE.etiqueta || 'natal.etiqueta')).replace('{n}', (CONTAS && CONTAS.n) || 2);
+    if (quer === presenteAtual) return;
+    const abriu = presenteAtual === false && quer;
+    presenteAtual = quer;
+    refs.card.classList.toggle('is-presente', quer);
+    if (abriu && animar) confete();
   }
 
   function pintarSeloExtra() {
@@ -919,7 +973,7 @@
     if (!CAMP) return;
     if (BLACK.length) { textosBlack(); if (CARD_ESPECIAL) aplicarBlack({ animar }); }
     pintarSeloExtra();
-    aplicarPresente();
+    aplicarPresente({ animar });
     renderContas();
     const visual = !!CAMP.destaque.destacarVisualmente;
     const naCamp = CAMP.modos.includes(state.modo);

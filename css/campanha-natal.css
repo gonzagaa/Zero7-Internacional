@@ -1,57 +1,74 @@
 /* =====================================================================
    CAMPANHA — tema NATAL ZERO7 (html.camp-tema-natal, js/campanha.js)
-   A estrutura é a mesma da Em Dobro (letreiro + linha do timer, faixa,
-   grupo de abas, selos, "2 contas" no card); aqui só a roupa de Natal.
-
-   Paleta (cores no objeto): VERMELHO natalino é a principal (#c8102e,
-   brilho #e63946); verde-pinheiro ESCURO é secundário (#0f3d2e / #1b5e3f,
-   longe do verde da marca, que fica só nos botões); branco-neve (#f5f7fa)
-   nos detalhes. Sem ciano/violeta.
-     --camp-grad        vermelho -> vermelho escuro (superfícies, fios)
-     --camp-grad-txt    texto vermelho sobre preto: #ff6b6b -> #e63946
-                        (≥ 5:1 sobre #000 nas duas pontas)
-     --camp-grad-escuro texto vermelho sobre fundo CLARO: #c8102e -> #9b0c24
-                        (≥ 5:1 sobre o cinza da seção)
-   Texturas só em CSS, baixa opacidade: listras diagonais de papel de
-   presente (tarja) e malha de suéter (grupo de abas).
-   Neve: js/campanhaNeve.js (canvas atrás do conteúdo). Card do Activation
-   e do Challenge embrulhado: .pz (js/sectionPlanos.js) — fita só na
-   moldura, laço vazando do canto.
-   Regras da casa: nada sobre texto, sem CLS, animação só em transform/
-   opacity (a neve: canvas + rAF), reduced-motion parado.
+   A estrutura é a da Em Dobro (letreiro + linha do timer, faixa, grupo de
+   abas, selos, "2 contas" no card); aqui a roupa de Natal — clara, verde
+   e vermelha, sem o preto pesado:
+   - TARJA: linha do timer vermelha; letreiro mais alto, VERDE-NATAL com
+     malha de tricô (flocos e pinheirinhos em verde claro), texto branco,
+     neve caindo e um fio de luzinhas acendendo em sequência na base.
+   - SEÇÃO: fundo branco-neve quente (#fbf8f3), neve visível (flocos com
+     sombra azulada), guirlanda de pinheiro no topo com bolas e luzes.
+   - ABAS: grupo com borda de bengala doce; aba ativa vermelha, texto
+     branco; o rótulo vira etiqueta de presente pendurada no barbante.
+   - CARD (Activation/Challenge): presente de verdade — moldura de papel de
+     presente, fita dourada larga cruzando pela moldura, laço grande com a
+     etiqueta "Para você · 2 contas", neve acumulada no topo, interior
+     verde-pinheiro, valores da coluna Funding em dourado, confete ao abrir.
+   Cores no objeto (--camp-vermelho, --camp-pinheiro, --camp-neve...).
+   Contraste: branco sobre o verde do letreiro ≥ 4,8:1; vermelho #c8102e
+   sobre o claro 5,6:1; dourado/branco sobre #0f2e22 ≥ 7:1.
+   Regras da casa: nada sobre texto (camadas só onde não há texto; o lab
+   confere os retângulos), sem CLS (alturas reservadas só por CSS),
+   animação só em transform/opacity (neve: canvas + rAF), pausa fora da
+   tela e com a aba oculta, reduced-motion parado.
+   Elementos criados por JS: neve, luzinhas e guirlanda (js/campanhaNeve.js);
+   embrulho do card (.pz, js/sectionPlanos.js).
    ===================================================================== */
 
 html.camp-tema-natal {
+  --natal-verde: #1e7b45;
+  --natal-verde-esc: #145c33;
+  --natal-ouro: #f6d77a;
+  --natal-ouro-esc: #c9971f;
+  --natal-papel: #fbf8f3;
+  --natal-card: #0f2e22;
+
   --camp-grad: linear-gradient(90deg, var(--camp-vermelho-claro), var(--camp-vermelho) 55%, #9b0c24);
   --camp-grad-txt: linear-gradient(90deg, #ff6b6b, var(--camp-vermelho-claro));
   --camp-grad-escuro: linear-gradient(90deg, var(--camp-vermelho), #9b0c24);
-
   --camp-grad-ouro: linear-gradient(135deg, var(--camp-vermelho-claro) 0%, var(--camp-vermelho) 50%, #9b0c24 100%);
   --camp-grad-ouro-num: var(--camp-grad-txt);
   --camp-grad-ouro-claro: var(--camp-grad-txt);
   --camp-grad-ouro-escuro: var(--camp-grad-escuro);
-  --camp-grad-fio: linear-gradient(135deg, rgba(230, 57, 70, 0.6), rgba(27, 94, 63, 0.35) 50%, rgba(230, 57, 70, 0.6));
-
+  --camp-grad-fio: linear-gradient(135deg, rgba(246, 215, 122, 0.55), rgba(246, 215, 122, 0.15) 50%, rgba(246, 215, 122, 0.55));
   --camp-accent: var(--camp-vermelho);
   --camp-line: rgba(200, 16, 46, 0.45);
   --camp-tint: rgba(200, 16, 46, 0.08);
 
-  /* papel de presente: listras diagonais finas */
+  /* papel de presente (linha do timer): listras diagonais finas */
   --natal-listras: repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.12) 0 5px, transparent 5px 11px);
-  /* malha de suéter: chevrons miúdos */
+  /* malha de tricô: chevrons miúdos */
   --natal-malha:
-    linear-gradient(135deg, rgba(245, 247, 250, 0.05) 25%, transparent 25%) -6px 0 / 12px 12px,
-    linear-gradient(225deg, rgba(245, 247, 250, 0.05) 25%, transparent 25%) -6px 0 / 12px 12px,
-    linear-gradient(315deg, rgba(0, 0, 0, 0.18) 25%, transparent 25%) 0 0 / 12px 12px,
-    linear-gradient(45deg, rgba(0, 0, 0, 0.18) 25%, transparent 25%) 0 0 / 12px 12px;
+    linear-gradient(135deg, rgba(255, 255, 255, 0.045) 25%, transparent 25%) -6px 0 / 12px 12px,
+    linear-gradient(225deg, rgba(255, 255, 255, 0.045) 25%, transparent 25%) -6px 0 / 12px 12px,
+    linear-gradient(315deg, rgba(0, 0, 0, 0.1) 25%, transparent 25%) 0 0 / 12px 12px,
+    linear-gradient(45deg, rgba(0, 0, 0, 0.1) 25%, transparent 25%) 0 0 / 12px 12px;
+  /* motivos do suéter (floco e pinheirinho) em verde claro, bem sutis */
+  --natal-motivos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23c4f0d2' stroke-opacity='.16' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M14 6v16M6 14h16M8.3 8.3l11.4 11.4M19.7 8.3 8.3 19.7'/%3E%3C/g%3E%3Cpath d='M42 30l7 11h-4l5 8H34l5-8h-4z' fill='%23c4f0d2' fill-opacity='.14'/%3E%3C/svg%3E");
+
+  /* letreiro mais alto */
+  --tz-l2: 60px;
+}
+@media (max-width: 767.98px) {
+  html.camp-tema-natal { --tz-l2: 48px; }
 }
 
 /* =====================================================================
    TARJA
    ===================================================================== */
-/* linha 1: vermelho com listras escuras, texto branco (≥ 5,8:1) — só "A oferta termina em" */
+/* linha 1 (aprovada): vermelha com listras, texto branco — só "A oferta termina em" */
 html.camp-tema-natal .zbk__l1 { background: var(--natal-listras), var(--camp-vermelho); color: #fff; }
-html.camp-tema-natal .zbk__l1::before {          /* brilho bem fraco: o branco do texto não perde contraste */
+html.camp-tema-natal .zbk__l1::before {
   background: linear-gradient(105deg, transparent 15%, rgba(255, 255, 255, 0) 32%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0) 68%, transparent 85%);
 }
 html.camp-tema-natal .zbk__selo { display: none; }
@@ -62,45 +79,102 @@ html.camp-tema-natal .zbk__l1 .zbk__timer { color: #fff; }
 html.camp-tema-natal .zbk__l1 .zbk__timer.is-final { background: #fff; color: var(--camp-vermelho); }
 html.camp-tema-natal .zbk__link:focus-visible { outline-color: #fff; }
 
-/* linha 2: preto com papel de presente quase invisível + neve; fios vermelho/verde */
+/* linha 2: VERDE-NATAL com malha de suéter + motivos; texto branco */
+html.camp-tema-natal .zbk__l2 { background: var(--natal-verde); }
 html.camp-tema-natal .zbk__fibra {
   background:
-    repeating-linear-gradient(135deg, rgba(200, 16, 46, 0.07) 0 4px, transparent 4px 14px),
-    repeating-linear-gradient(45deg, rgba(245, 247, 250, 0.02) 0 1px, transparent 1px 14px),
-    #040404;
+    var(--natal-motivos) 0 0 / 56px 56px,
+    var(--natal-malha),
+    linear-gradient(180deg, var(--natal-verde), var(--natal-verde-esc));
 }
-html.camp-tema-natal .zbk__luz { background: linear-gradient(105deg, transparent 18%, rgba(255, 255, 255, 0.025) 38%, rgba(255, 220, 220, 0.05) 50%, rgba(255, 255, 255, 0.025) 62%, transparent 82%); }
-html.camp-tema-natal .zbk__l2::after {
-  background:
-    linear-gradient(90deg, transparent, var(--camp-vermelho) 18%, var(--camp-vermelho-claro) 50%, var(--camp-vermelho) 82%, transparent) top / 100% 1px no-repeat,
-    linear-gradient(90deg, transparent, var(--camp-pinheiro-claro) 18%, var(--camp-pinheiro-claro) 82%, transparent) bottom / 100% 1px no-repeat;
+html.camp-tema-natal .zbk__luz { display: none; }
+html.camp-tema-natal .zbk__l2::after {          /* fio vermelho em cima (encontra a linha do timer) */
+  background: linear-gradient(90deg, transparent, var(--camp-vermelho) 12%, var(--camp-vermelho) 88%, transparent) top / 100% 1px no-repeat;
 }
-html.camp-tema-natal .zbk__ouro { background-image: var(--camp-grad-txt); }
-html.camp-tema-natal .zbk__sep { background: var(--camp-neve); box-shadow: 0 0 8px rgba(230, 57, 70, 0.55); }
-.zbk__presente { flex: none; width: 26px; height: 26px; }
-html.camp-tema-natal .zbk__pilar { text-transform: uppercase; letter-spacing: 0.05em; font-weight: 800; }
+html.camp-tema-natal .zbk__ouro {
+  font-size: 26px;
+  background: none;
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
+}
+html.camp-tema-natal .zbk__sep { width: 8px; height: 8px; background: var(--camp-neve); box-shadow: 0 0 0 2px rgba(200, 16, 46, 0.55); }
+.zbk__presente { flex: none; width: 30px; height: 30px; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.18)); }
+html.camp-tema-natal .zbk__pilar { color: #fff; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 800; font-size: 15px; }
 .zbk__frase {
   flex: none;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   font-style: italic;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--camp-neve, #f5f7fa);
+  color: #fff;
 }
-html.camp-tema-natal .zbk__cupom-l { border-color: rgba(230, 57, 70, 0.65); }
-html.camp-tema-natal .zbk__cupom-l b { background-image: var(--camp-grad-txt); }
+/* cupom = etiqueta de presente: vermelha, borda branca tracejada, furinho */
+html.camp-tema-natal .zbk__cupom-l {
+  position: relative;
+  padding: 6px 13px 6px 22px;
+  border: 1.5px dashed rgba(255, 255, 255, 0.9);
+  border-radius: 5px;
+  background: var(--camp-vermelho);
+  color: #fff;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18);
+}
+html.camp-tema-natal .zbk__cupom-l::before {     /* furinho da etiqueta */
+  content: "";
+  position: absolute;
+  left: 7px; top: 50%;
+  width: 6px; height: 6px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: var(--natal-verde-esc);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85);
+}
+html.camp-tema-natal .zbk__cupom-l b { background: none; color: #fff; -webkit-text-fill-color: #fff; font-size: 16px; }
 @media (max-width: 767.98px) {
-  html.camp-tema-natal .zbk__ouro { background-image: var(--camp-grad-txt); }
-  .zbk__presente { width: 22px; height: 22px; }
-  .zbk__frase { font-size: 12.5px; }
+  html.camp-tema-natal .zbk__ouro { font-size: 20px; }
+  .zbk__presente { width: 24px; height: 24px; }
+  html.camp-tema-natal .zbk__pilar, .zbk__frase { font-size: 13px; }
+  html.camp-tema-natal .zbk__cupom-l { padding: 4px 10px 4px 18px; }
+  html.camp-tema-natal .zbk__cupom-l::before { left: 6px; }
+  html.camp-tema-natal .zbk__cupom-l b { font-size: 14px; }
 }
 
-/* neve dentro do letreiro: entre o fundo e o trilho */
+/* neve no letreiro: entre o fundo e o trilho do texto */
 .zbk__l2 > .camp-neve { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 
+/* fio de luzinhas na base do letreiro (js/campanhaNeve.js): três camadas de
+   bolinhas (vermelha, dourada, verde) acendendo em sequência lenta */
+.natal-luzes {
+  position: absolute;
+  left: 0; right: 0; bottom: 1px;
+  z-index: 1;
+  height: 9px;
+  pointer-events: none;
+  opacity: 0.3;                                   /* bem discretas */
+}
+.natal-luzes::before {                            /* o fio */
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 2px;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.35);
+}
+.natal-luzes i {
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat-x;
+  background-size: 42px 9px;
+  opacity: 0.35;
+  animation: natalPisca 4.5s ease-in-out infinite;
+}
+.natal-luzes i:nth-child(1) { background-image: radial-gradient(circle at 50% 62%, #ff4d5e 0 2.6px, rgba(255, 77, 94, 0.35) 3.2px, transparent 4.4px); background-position: 0 0; }
+.natal-luzes i:nth-child(2) { background-image: radial-gradient(circle at 50% 62%, #ffd34d 0 2.6px, rgba(255, 211, 77, 0.35) 3.2px, transparent 4.4px); background-position: 14px 0; animation-delay: 1.5s; }
+.natal-luzes i:nth-child(3) { background-image: radial-gradient(circle at 50% 62%, #8cf0a9 0 2.6px, rgba(140, 240, 169, 0.35) 3.2px, transparent 4.4px); background-position: 28px 0; animation-delay: 3s; }
+@keyframes natalPisca { 0%, 45%, 100% { opacity: 0.35; } 12%, 30% { opacity: 1; } }
+
 /* =====================================================================
-   FAIXA da seção (fundo claro): "80% OFF" em vermelho AA + ramo de azevinho
+   FAIXA da seção (aprovada): "80% OFF" em vermelho + azevinho
    ===================================================================== */
 html.camp-tema-natal .zbk-faixa::after {
   background: linear-gradient(90deg, transparent, var(--camp-vermelho) 12%, var(--camp-pinheiro-claro) 88%, transparent);
@@ -114,7 +188,7 @@ html.camp-tema-natal .zbk__cupom:hover { background: rgba(200, 16, 46, 0.12); }
 html.camp-tema-natal .zbk__cupom:focus-visible { outline-color: var(--camp-vermelho); }
 html.camp-tema-natal .zbk__stub { border-left-color: var(--camp-vermelho); }
 html.camp-tema-natal .zbk__stub-ok { color: #fff; background: var(--camp-vermelho); }
-/* azevinho AO LADO da oferta (não acima: a faixa não cresce) */
+/* azevinho AO LADO da oferta (a faixa não cresce) */
 .zbk-faixa__azevinho { display: none; }
 html.camp-tema-natal .zbk-faixa__oferta {
   display: grid;
@@ -123,11 +197,7 @@ html.camp-tema-natal .zbk-faixa__oferta {
   column-gap: 0.9rem;
   row-gap: 0.15em;
 }
-html.camp-tema-natal .zbk-faixa__azevinho {
-  display: block;
-  grid-row: 1 / span 2;
-  width: 4rem; height: 3rem;
-}
+html.camp-tema-natal .zbk-faixa__azevinho { display: block; grid-row: 1 / span 2; width: 4rem; height: 3rem; }
 html.camp-tema-natal .zbk-faixa__gold,
 html.camp-tema-natal .zbk-faixa__todos { grid-column: 2; justify-self: start; }
 @media (max-width: 1079.98px) {
@@ -136,42 +206,44 @@ html.camp-tema-natal .zbk-faixa__todos { grid-column: 2; justify-self: start; }
 }
 
 /* =====================================================================
-   ABAS: grupo "GANHE OUTRO DE PRESENTE" — malha de suéter verde-pinheiro,
-   fio vermelho, rótulo vermelho com texto branco
+   SEÇÃO DE PLANOS: vitrine de Natal — fundo branco-neve quente, neve
+   visível, guirlanda no topo (js/campanhaNeve.js), luzinhas desfocadas
    ===================================================================== */
-html.camp-tema-natal .mt-black__fibra { background: var(--natal-malha), var(--camp-pinheiro); }
-html.camp-tema-natal .mt-black__ring::before {
-  background: conic-gradient(from 0deg, transparent 0deg, transparent 290deg, rgba(255, 245, 245, 0.95) 335deg, transparent 360deg);
+html.camp-tema-natal #plan { background: var(--natal-papel); }
+html.camp-tema-natal #plan > img.bgsection { opacity: 0; }
+/* espaço da guirlanda no topo da seção, reservado desde o 1º frame */
+html.camp-tema-natal #plan { padding-top: calc(var(--natal-guirlanda-h, 7.6rem) + 1rem); }
+@media (max-width: 767.98px) {
+  html.camp-tema-natal #plan { --natal-guirlanda-h: 5.6rem; }
 }
-html.camp-tema-natal .mt-black__rot {
-  background: linear-gradient(var(--camp-vermelho), var(--camp-vermelho)) padding-box, linear-gradient(135deg, var(--camp-vermelho-claro), #9b0c24) border-box;
-  color: #fff;
-  letter-spacing: 0.12em;
-  box-shadow: 0 0 1.2rem rgba(200, 16, 46, 0.35);
-}
-html.camp-tema-natal .mt-black .z7-btnx.z7-btnx--toggle:not(.is-active) { background: rgba(0, 0, 0, 0.42); }
-html.camp-tema-natal .mt-black .z7-btnx.z7-btnx--toggle.is-active .z7-btnx__shine {
-  background: linear-gradient(115deg, transparent 44%, rgba(255, 235, 235, 0.12) 50%, transparent 56%);
-}
-
-/* =====================================================================
-   SEÇÃO DE PLANOS: neve + luzinhas desfocadas (bokeh) atrás de tudo
-   ===================================================================== */
 #plan > .camp-neve,
 #plan > .camp-bokeh { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+#plan > .natal-guirlanda {
+  position: absolute;
+  left: 0; top: 0;
+  z-index: 0;
+  width: 100%;
+  height: var(--natal-guirlanda-h, 7.6rem);
+  pointer-events: none;
+  overflow: visible;
+  filter: drop-shadow(0 0.5rem 0.6rem rgba(40, 30, 10, 0.18));
+}
 #plan.camp-neve-alvo > .wrapper,
 #plan:has(> .camp-bokeh) > .wrapper { position: relative; z-index: 1; }
+.natal-guirlanda .gl { animation: natalPisca 4.5s ease-in-out infinite; }
+.natal-guirlanda .gl-b { animation-delay: 1.5s; }
+.natal-guirlanda .gl-c { animation-delay: 3s; }
 .camp-bokeh { overflow: hidden; }
 .camp-bokeh i {
   position: absolute;
   width: 22rem; height: 22rem;
   margin: -11rem 0 0 -11rem;
   border-radius: 50%;
-  opacity: 0.55;
+  opacity: 0.5;
   animation: natalBokeh 16s ease-in-out infinite alternate;
 }
-.camp-bokeh i:nth-child(odd)  { background: radial-gradient(closest-side, rgba(200, 16, 46, 0.16), rgba(200, 16, 46, 0.05) 55%, transparent 75%); }
-.camp-bokeh i:nth-child(even) { background: radial-gradient(closest-side, rgba(27, 94, 63, 0.16), rgba(27, 94, 63, 0.05) 55%, transparent 75%); }
+.camp-bokeh i:nth-child(odd)  { background: radial-gradient(closest-side, rgba(200, 16, 46, 0.12), rgba(200, 16, 46, 0.04) 55%, transparent 75%); }
+.camp-bokeh i:nth-child(even) { background: radial-gradient(closest-side, rgba(30, 123, 69, 0.12), rgba(30, 123, 69, 0.04) 55%, transparent 75%); }
 .camp-bokeh i:nth-child(1) { left: 18%; top: 14%; }
 .camp-bokeh i:nth-child(2) { left: 82%; top: 10%; width: 16rem; height: 16rem; margin: -8rem 0 0 -8rem; animation-delay: -4s; }
 .camp-bokeh i:nth-child(3) { left: 10%; top: 48%; width: 28rem; height: 28rem; margin: -14rem 0 0 -14rem; animation-delay: -8s; }
@@ -179,72 +251,182 @@ html.camp-tema-natal .mt-black .z7-btnx.z7-btnx--toggle.is-active .z7-btnx__shin
 .camp-bokeh i:nth-child(5) { left: 28%; top: 82%; width: 18rem; height: 18rem; margin: -9rem 0 0 -9rem; animation-delay: -10s; }
 .camp-bokeh i:nth-child(6) { left: 74%; top: 76%; width: 26rem; height: 26rem; margin: -13rem 0 0 -13rem; animation-delay: -6s; }
 .camp-bokeh i:nth-child(7) { left: 52%; top: 28%; width: 14rem; height: 14rem; margin: -7rem 0 0 -7rem; animation-delay: -12s; }
-@keyframes natalBokeh { from { transform: translate3d(0, 0, 0); opacity: 0.4; } to { transform: translate3d(2rem, -1.6rem, 0); opacity: 0.7; } }
+@keyframes natalBokeh { from { transform: translate3d(0, 0, 0); opacity: 0.35; } to { transform: translate3d(2rem, -1.6rem, 0); opacity: 0.65; } }
 
 /* =====================================================================
-   CARD — Activation e Challenge embrulhados para presente (.is-presente)
-   Fita: quatro pedaços cruzando a MOLDURA, numa linha vertical perto da
-   direita (--pz-x) e numa horizontal perto do topo (--pz-y), como uma fita
-   que passa por baixo do card; cada pedaço entra só 1,2rem no card (o
-   padding é ≥ 1,4rem: nunca encosta em texto). Laço no topo da fita
-   vertical, vazando do canto (espaço reservado acima do card desde o 1º
-   frame: html.camp-presente, em qualquer aba).
+   ABAS: grupo Activation + Challenge com borda de BENGALA DOCE; aba ativa
+   vermelha com texto branco; rótulo = etiqueta pendurada no barbante.
+   Liberty e Funding Pass como estão.
    ===================================================================== */
-.camp-presente .plan-card { margin-top: 4.6rem; }
+html.camp-tema-natal .mt-black__fibra { background: var(--natal-malha), var(--camp-pinheiro); }
+html.camp-tema-natal .mt-black__ring {
+  inset: -0.6rem;
+  padding: 0.4rem;
+  background: repeating-linear-gradient(45deg, var(--camp-vermelho) 0 0.7rem, #ffffff 0.7rem 1.4rem);
+}
+html.camp-tema-natal .mt-black__ring::before { display: none; }
 @media (max-width: 768px) {
-  .camp-presente .plan-card { margin-top: 4.2rem; }
+  html.camp-tema-natal .mt-black__ring { inset: 0; }
+}
+html.camp-tema-natal .mt-black .z7-btnx.z7-btnx--toggle:not(.is-active) { background: rgba(0, 0, 0, 0.4); }
+html.camp-tema-natal .mt-black .z7-btnx.z7-btnx--toggle.is-active { box-shadow: 0 0 2rem rgba(200, 16, 46, 0.4); }
+html.camp-tema-natal .mt-black .z7-btnx.z7-btnx--toggle.is-active .z7-btnx__bg {
+  background: linear-gradient(180deg, #d61a38, #a50d26);
+}
+html.camp-tema-natal .mt-black .z7-btnx.z7-btnx--toggle.is-active::before {
+  background: radial-gradient(130% 160% at var(--mx) var(--my), rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 40%, transparent 74%);
+}
+html.camp-tema-natal .mt-black .z7-btnx.z7-btnx--toggle.is-active::after {
+  background: conic-gradient(from var(--spin), #ffffff 0deg, var(--camp-vermelho-claro) 90deg, #ffffff 180deg, var(--camp-vermelho-claro) 270deg, #ffffff 360deg);
+}
+html.camp-tema-natal .mt-black .z7-btnx.z7-btnx--toggle.is-active .z7-btnx__label {
+  background: none;
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+}
+html.camp-tema-natal .mt-black .z7-btnx.z7-btnx--toggle.is-active .z7-btnx__shine {
+  background: linear-gradient(115deg, transparent 44%, rgba(255, 255, 255, 0.16) 50%, transparent 56%);
+}
+/* etiqueta de presente pendurada: papel creme, texto vermelho escuro (≈ 8:1),
+   furinho e barbante descendo até a borda do grupo */
+html.camp-tema-natal .mt-black__rot {
+  translate: -50% -88%;
+  rotate: -3deg;
+  padding: 0.5rem 1.2rem 0.5rem 2.2rem;
+  border: 1px solid #e3cf9f;
+  border-radius: 0.5rem 0.9rem 0.9rem 0.5rem;
+  background: #fffaf0;
+  color: #9b0c24;
+  letter-spacing: 0.1em;
+  box-shadow: 0 0.4rem 1rem rgba(0, 0, 0, 0.22);
+}
+html.camp-tema-natal .mt-black__rot::before {   /* furinho */
+  content: "";
+  position: absolute;
+  left: 0.8rem; top: 50%;
+  width: 0.6rem; height: 0.6rem;
+  margin-top: -0.3rem;
+  border-radius: 50%;
+  background: var(--camp-pinheiro);
+  box-shadow: 0 0 0 1px #c9b58a;
+}
+html.camp-tema-natal .mt-black__rot::after {    /* barbante: do furinho até a borda do grupo */
+  content: "";
+  position: absolute;
+  left: 1.1rem; top: 50%;
+  width: 1px; height: 2.2rem;
+  background: #b9965a;
+  transform-origin: top center;
+  rotate: 14deg;
+  z-index: -1;
+}
+
+/* =====================================================================
+   CARD — Activation e Challenge: um PRESENTE (.is-presente)
+   Tudo absoluto dentro do card (.pz, js/sectionPlanos.js): não ocupa
+   layout, não muda altura nem largura. A moldura de papel de presente fica
+   DENTRO do padding do card (≤ 1,3rem; o padding é ≥ 1,8rem): nunca sob o
+   texto. A fita dourada cruza só pela moldura. Laço e etiqueta vazam para
+   cima, no espaço reservado acima do card desde o 1º frame
+   (html.camp-presente, em qualquer aba).
+   ===================================================================== */
+.camp-presente .plan-card { margin-top: 9.6rem; }
+@media (max-width: 768px) {
+  .camp-presente .plan-card { margin-top: 6.4rem; }
 }
 .pz {
-  --pz-x: 7rem;              /* da borda direita até o centro da fita vertical */
-  --pz-y: 7rem;              /* do topo até o centro da fita horizontal */
-  --pz-w: 1rem;              /* largura da fita */
-  --pz-fora: 0.6rem;         /* quanto a fita passa para fora da borda */
-  --pz-dentro: 1.2rem;       /* quanto entra no card (< padding) */
+  --pz-moldura: 1.3rem;
+  --pz-fita: 2.4rem;
+  --pz-fora: 0.4rem;
   position: absolute;
   inset: 0;
   z-index: 2;
   border-radius: inherit;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 360ms ease;
+  transition: opacity 320ms ease;
 }
 .plan-card.is-presente .pz { opacity: 1; }
-.camp-on .plan-card.is-presente { border-color: rgba(200, 16, 46, 0.55); }
+
+/* interior verde-pinheiro; os valores da coluna Funding em dourado */
+html.camp-tema-natal .plan-card.is-presente {
+  border-color: transparent;
+  background:
+    radial-gradient(120% 90% at 50% -10%, rgba(246, 215, 122, 0.07), transparent 60%),
+    var(--natal-card);
+}
+html.camp-tema-natal .plan-card.is-presente .plan-card__clabel { color: #a6b8ae; }
+html.camp-tema-natal .plan-card.is-presente .plan-card__chead--reward,
+html.camp-tema-natal .plan-card.is-presente .plan-card__panel--reward .plan-card__panel-title,
+html.camp-tema-natal .plan-card.is-presente .plan-card__cval--highlight,
+html.camp-tema-natal .plan-card.is-presente .plan-card__item--highlight .plan-card__item-label,
+html.camp-tema-natal .plan-card.is-presente .plan-card__item--highlight .plan-card__item-value { color: var(--natal-ouro); }
+html.camp-tema-natal .plan-card.is-presente .plan-card__chead--flow,
+html.camp-tema-natal .plan-card.is-presente .plan-card__flow { color: rgba(246, 215, 122, 0.75); }
+html.camp-tema-natal .plan-card.is-presente .plan-card__cval--reward {
+  background: linear-gradient(105deg, rgba(246, 215, 122, 0.07), rgba(246, 215, 122, 0.03));
+  border-color: rgba(246, 215, 122, 0.3);
+  color: #fff;
+}
+html.camp-tema-natal .plan-card.is-presente .plan-card__panel--reward {
+  background: radial-gradient(120% 80% at 50% 0%, rgba(246, 215, 122, 0.1), transparent 60%), rgba(0, 0, 0, 0.25);
+  border-color: rgba(246, 215, 122, 0.3);
+}
+html.camp-tema-natal .plan-card.is-presente .plan-card__panel--challenge,
+html.camp-tema-natal .plan-card.is-presente .plan-card__cval--challenge { background: rgba(0, 0, 0, 0.32); }
+
+/* moldura de papel de presente: anel vermelho com estampa (flocos/estrelas) */
+.pz-moldura {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: var(--pz-moldura);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M7 3v8M3 7h8M4.2 4.2l5.6 5.6M9.8 4.2 4.2 9.8' stroke='%23ff7b88' stroke-opacity='.55' stroke-width='1.1' stroke-linecap='round'/%3E%3Cpath d='M21 15l1.5 3.3 3.5.4-2.6 2.4.7 3.5-3.1-1.8-3.1 1.8.7-3.5-2.6-2.4 3.5-.4z' fill='%23ff7b88' fill-opacity='.5'/%3E%3C/svg%3E") 0 0 / 28px 28px,
+    linear-gradient(135deg, #d61a38, #a50d26);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+/* fita dourada larga: cruza a moldura no meio de cada lado (vertical em cima
+   e embaixo, horizontal à esquerda e à direita), passando para fora da borda */
 .pz-fita {
   position: absolute;
   overflow: hidden;
-  border-radius: 0.2rem;
-  box-shadow: 0 0.2rem 0.6rem rgba(0, 0, 0, 0.35);
+  background: linear-gradient(90deg, #a8770e, var(--natal-ouro, #f6d77a) 40%, #e0b13a 62%, #a8770e);
+  box-shadow: 0 0.2rem 0.5rem rgba(0, 0, 0, 0.3);
 }
 .pz-fita--t, .pz-fita--b {
-  right: calc(var(--pz-x) - var(--pz-w) / 2);
-  width: var(--pz-w);
-  height: calc(var(--pz-fora) + var(--pz-dentro));
-  background: linear-gradient(90deg, #9b0c24, var(--camp-vermelho-claro, #e63946) 45%, var(--camp-vermelho, #c8102e) 70%, #9b0c24);
+  left: 50%;
+  width: var(--pz-fita);
+  margin-left: calc(var(--pz-fita) / -2);
+  height: calc(var(--pz-fora) + var(--pz-moldura));
 }
 .pz-fita--t { top: calc(-1 * var(--pz-fora)); }
 .pz-fita--b { bottom: calc(-1 * var(--pz-fora)); }
 .pz-fita--l, .pz-fita--r {
-  top: calc(var(--pz-y) - var(--pz-w) / 2);
-  height: var(--pz-w);
-  width: calc(var(--pz-fora) + var(--pz-dentro));
-  background: linear-gradient(180deg, #9b0c24, var(--camp-vermelho-claro, #e63946) 45%, var(--camp-vermelho, #c8102e) 70%, #9b0c24);
+  top: 50%;
+  height: var(--pz-fita);
+  margin-top: calc(var(--pz-fita) / -2);
+  width: calc(var(--pz-fora) + var(--pz-moldura));
+  background: linear-gradient(180deg, #a8770e, var(--natal-ouro, #f6d77a) 40%, #e0b13a 62%, #a8770e);
 }
 .pz-fita--l { left: calc(-1 * var(--pz-fora)); }
 .pz-fita--r { right: calc(-1 * var(--pz-fora)); }
-/* brilho suave passando pela fita a cada ~6s (só transform) */
-.pz-fita::after {
+.pz-fita::after {                                 /* brilho a cada ~6s (só transform) */
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.75), transparent);
-  transform: translateY(-110%);
-  animation: pzBrilhoV 6s ease-in-out infinite;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8), transparent);
+  transform: translateX(-110%);
+  animation: pzBrilhoH 6s ease-in-out infinite;
 }
 .pz-fita--l::after, .pz-fita--r::after {
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
-  transform: translateX(-110%);
-  animation-name: pzBrilhoH;
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.8), transparent);
+  transform: translateY(-110%);
+  animation-name: pzBrilhoV;
 }
 .pz-fita--b::after { animation-delay: 0.35s; }
 .pz-fita--l::after { animation-delay: 0.7s; }
@@ -252,32 +434,110 @@ html.camp-tema-natal .mt-black .z7-btnx.z7-btnx--toggle.is-active .z7-btnx__shin
 @keyframes pzBrilhoV { 0%, 70% { transform: translateY(-110%); } 85%, 100% { transform: translateY(110%); } }
 @keyframes pzBrilhoH { 0%, 70% { transform: translateX(-110%); } 85%, 100% { transform: translateX(110%); } }
 
-/* laço: centrado na fita vertical, vazando para cima; balanço lento de vez em quando */
+/* neve acumulada na borda de cima (dois montinhos irregulares) */
+.pz-neve {
+  position: absolute;
+  top: -0.9rem;
+  height: 2rem;
+  overflow: visible;
+}
+.pz-neve--1 { left: 6%; width: 22rem; }
+.pz-neve--2 { right: 5%; width: 13rem; height: 1.7rem; top: -0.75rem; }
+
+/* laço GRANDE centralizado no topo, vazando bem; balanço suave */
 .pz-laco {
   position: absolute;
-  top: -4.6rem;
-  right: calc(var(--pz-x) - 4.5rem);
-  width: 9rem;
-  height: 6.3rem;
+  left: 50%;
+  top: -9rem;
+  width: 15rem;
+  height: 10.5rem;
+  margin-left: -7.5rem;
   overflow: visible;
   transform-origin: 50% 55%;
-  filter: drop-shadow(0 0.6rem 0.8rem rgba(0, 0, 0, 0.35));
-  animation: pzBalanco 8s ease-in-out infinite;
+  filter: drop-shadow(0 0.8rem 1rem rgba(0, 0, 0, 0.3));
+  animation: pzBalanco 7s ease-in-out infinite;
 }
 @keyframes pzBalanco {
-  0%, 78%, 100% { transform: rotate(0); }
-  83% { transform: rotate(-6deg); }
-  88% { transform: rotate(4.5deg); }
-  93% { transform: rotate(-2deg); }
-  97% { transform: rotate(0.8deg); }
+  0%, 72%, 100% { transform: rotate(0); }
+  78% { transform: rotate(-5deg); }
+  84% { transform: rotate(4deg); }
+  90% { transform: rotate(-2deg); }
+  95% { transform: rotate(0.8deg); }
 }
-@media (max-width: 768px) {
-  .pz { --pz-x: 5.2rem; --pz-y: 6rem; --pz-dentro: 1rem; }
-  .pz-laco { top: -4.1rem; right: calc(var(--pz-x) - 3.8rem); width: 7.6rem; height: 5.3rem; }
+/* etiqueta pendurada no laço: "Para você · 2 contas" */
+.pz-etiqueta {
+  position: absolute;
+  left: calc(50% + 4.6rem);
+  top: -4.6rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1.1rem 0.55rem 2rem;
+  border: 1px solid #e3cf9f;
+  border-radius: 0.5rem 0.9rem 0.9rem 0.5rem;
+  background: #fffaf0;
+  color: #9b0c24;
+  font-family: var(--tts), system-ui, sans-serif;
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 0.5rem 1.2rem rgba(0, 0, 0, 0.25);
+  transform-origin: 0 50%;
+  rotate: 9deg;
+  animation: pzEtiqueta 7s ease-in-out infinite;
+}
+.pz-etiqueta::before {                            /* furinho */
+  content: "";
+  position: absolute;
+  left: 0.75rem; top: 50%;
+  width: 0.55rem; height: 0.55rem;
+  margin-top: -0.275rem;
+  border-radius: 50%;
+  background: var(--natal-card);
+  box-shadow: 0 0 0 1px #c9b58a;
+}
+.pz-etiqueta::after {                             /* barbante até o nó do laço */
+  content: "";
+  position: absolute;
+  right: calc(100% - 1rem); top: 50%;
+  width: 3.4rem; height: 1px;
+  background: #b9965a;
+  transform-origin: right center;
+  rotate: 24deg;
+}
+@keyframes pzEtiqueta { 0%, 72%, 100% { transform: rotate(0); } 80% { transform: rotate(5deg); } 88% { transform: rotate(-3deg); } 95% { transform: rotate(1deg); } }
+
+/* confete de flocos e estrelinhas ao abrir (WAAPI em js/sectionPlanos.js) */
+.pz-confete { position: absolute; left: 50%; top: -4rem; width: 0; height: 0; }
+.pz-confete i {
+  position: absolute;
+  left: -0.4rem; top: -0.4rem;
+  width: 0.8rem; height: 0.8rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0.6rem rgba(255, 255, 255, 0.8);
+}
+.pz-confete i.estrela {
+  border-radius: 0;
+  background: var(--natal-ouro);
+  clip-path: polygon(50% 0, 61% 38%, 100% 50%, 61% 62%, 50% 100%, 39% 62%, 0 50%, 39% 38%);
+  box-shadow: none;
 }
 
-/* selo do card "80% OFF" (todos) e "GANHE OUTRO DE PRESENTE" (Activation e
-   Challenge): pílula de fio neutro, o vermelho só no texto */
+@media (max-width: 768px) {
+  .pz { --pz-moldura: 1.2rem; --pz-fita: 2rem; }
+  .pz-laco { top: -5.8rem; width: 10rem; height: 7rem; margin-left: -5rem; }
+  .pz-etiqueta { left: calc(50% + 3rem); top: -3.4rem; font-size: 1.05rem; padding: 0.45rem 0.9rem 0.45rem 1.7rem; }
+  .pz-etiqueta::after { width: 2.4rem; }
+  .pz-neve--1 { width: 12rem; height: 1.6rem; top: -0.75rem; }
+  .pz-neve--2 { width: 8rem; height: 1.4rem; top: -0.65rem; right: 4%; }
+  .pz-confete { top: -2.8rem; }
+}
+
+/* selos do card: "80% OFF" (todos) e "GANHE OUTRO DE PRESENTE" (A/C) —
+   no card escuro, fio neutro e texto vermelho claro; no presente (verde),
+   pílula vermelha com texto branco (5,9:1) */
 html.camp-tema-natal .camp-card-selo.is-on,
 html.camp-tema-natal .camp-card-selo.is-dest {
   padding: 0.6rem 1.3rem;
@@ -292,11 +552,29 @@ html.camp-tema-natal .camp-card-selo.is-dest {
   letter-spacing: 0.1em;
   line-height: 1;
 }
+html.camp-tema-natal .plan-card.is-presente .camp-card-selo.is-on {
+  border-color: rgba(255, 255, 255, 0.3);
+  background: var(--camp-vermelho);
+  -webkit-background-clip: border-box;
+          background-clip: border-box;
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+}
 
-/* "2 contas · 1 é presente" / "$X por conta": duas linhas curtas ao lado do
-   preço (a largura do card não cresce; mais baixo que o preço) */
-html.camp-tema-natal .bc-contas { flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+/* "2 contas · 1 é presente" / "$X por conta": ícone de presente + duas linhas */
+html.camp-tema-natal .bc-contas {
+  display: inline-grid;
+  grid-template-columns: auto auto;
+  column-gap: 0.6rem;
+  row-gap: 0.25rem;
+  align-items: center;
+}
+html.camp-tema-natal .bc-contas:not(.is-on) { display: none; }
 html.camp-tema-natal .bc-contas__sep { display: none; }
+.bc-contas__ic { display: none; }
+html.camp-tema-natal .bc-contas__ic { display: block; grid-row: 1 / span 2; width: 2.2rem; height: 2.2rem; }
+html.camp-tema-natal .bc-contas__n,
+html.camp-tema-natal .bc-contas__por { grid-column: 2; }
 
 /* =====================================================================
    HERO: a pílula de sempre, sem brilho; só a linha do cupom abaixo do botão
@@ -314,13 +592,17 @@ html.camp-tema-natal.camp-on #home .text > .z7-btnx:hover {
 }
 
 /* ---------- pausas e movimento reduzido ---------- */
-.camp-pausa .pz-fita::after, .camp-pausa .pz-laco, .camp-pausa .camp-bokeh i,
-.plan-card.is-fora .pz-fita::after, .plan-card.is-fora .pz-laco,
-.plan-card:not(.is-presente) .pz-fita::after, .plan-card:not(.is-presente) .pz-laco {
+.camp-pausa .pz-fita::after, .camp-pausa .pz-laco, .camp-pausa .pz-etiqueta,
+.camp-pausa .camp-bokeh i, .camp-pausa .natal-guirlanda .gl,
+.plan-card.is-fora .pz-fita::after, .plan-card.is-fora .pz-laco, .plan-card.is-fora .pz-etiqueta,
+.plan-card:not(.is-presente) .pz-fita::after, .plan-card:not(.is-presente) .pz-laco,
+.plan-card:not(.is-presente) .pz-etiqueta,
+#plan.is-fora .natal-guirlanda .gl, #plan.is-fora .camp-bokeh i {
   animation-play-state: paused;
 }
 @media (prefers-reduced-motion: reduce) {
-  .pz-fita::after, .pz-laco, .camp-bokeh i { animation: none !important; }
+  .pz-fita::after, .pz-laco, .pz-etiqueta, .camp-bokeh i, .natal-luzes i, .natal-guirlanda .gl { animation: none !important; }
   .pz-fita::after { display: none; }
+  .natal-luzes i, .natal-guirlanda .gl { opacity: 1; }
   .zbk__grupo .zbk__presente, .zbk__grupo .zbk__sep--frase, .zbk__grupo .zbk__frase { display: none; }
 }

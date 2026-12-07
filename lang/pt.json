@@ -73,7 +73,8 @@
     "grupo": "Ganhe outro de presente",
     "presente": "O presente é por nossa conta",
     "contas": "{n} contas · 1 é presente",
-    "hero_2x1": "No Activation e no Challenge, a segunda conta é presente da Zero7"
+    "hero_2x1": "No Activation e no Challenge, a segunda conta é presente da Zero7",
+    "etiqueta": "Para você · {n} contas"
   },
   "hero": {
     "titulo_inicio": "Financiamos Traders com contas de até",
