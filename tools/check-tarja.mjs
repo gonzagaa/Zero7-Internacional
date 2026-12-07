@@ -87,6 +87,7 @@ if (comAte) {
   console.log(`✓ "${C.pct.ate}% OFF em todos os planos" confere: todos os planos do planos.json estão em ${C.pct.ate}%.`);
 }
 
-const fim = Date.parse(C.fim);
-console.log(`  campanha "${C.nome}" até ${new Date(fim).toISOString()} (${C.ativa ? 'no ar' : 'EXPIRADA'})`);
+const fim = C.fim ? Date.parse(C.fim) : NaN;
+const ate = isFinite(fim) ? `até ${new Date(fim).toISOString()}` : 'sem data de fim';
+console.log(`  campanha "${C.nome}" ${ate} (${C.ativa ? 'no ar' : 'EXPIRADA'})`);
 process.exit(falhou ? 1 : 0);

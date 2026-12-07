@@ -15,7 +15,8 @@
    (pré-seleção, selos do card, card especial). Conferir: node tools/check-tarja.mjs
 
    Chaves:
-     fim         fim da campanha, horário de Brasília (-03:00)
+     fim         fim da campanha, horário de Brasília (-03:00); null = sem fim
+                 (a campanha só sai do ar com desligada: true)
      timerFim    (opcional) fim fixo do cronômetro; sem ela (ou depois dela)
                  o cronômetro conta até a meia-noite local de cada dia
      cupom       um código só (tarja, faixa, hero e card)
@@ -59,9 +60,10 @@
       nome: 'Natal Zero7',
       tema: 'natal',
 
-      // ATENÇÃO: data de fim ainda não definida (pedido: "[DD/MM, horário de
-      // Brasília]"). Provisório: 31/12/2026 23:59 — trocar aqui.
-      fim: '2026-12-31T23:59:00-03:00',
+      // SEM data de fim: fica no ar até ser desligada à mão (desligada: true)
+      // quando entrar a próxima oferta. O timer conta até a meia-noite e
+      // reinicia todo dia (sem timerFim).
+      fim: null,
       cupom: 'ZERO7',
       pct: { ate: 80 },
 
@@ -228,8 +230,9 @@
   if (!C) { window.Z7_CAMPANHA = { ativa: false }; return; }
   window.Z7_CAMPANHA = C;
 
-  var fim = Date.parse(C.fim);
-  C.ativa = !(fim && Date.now() >= fim);
+  // fim null/ausente = nunca expira sozinha
+  var fim = C.fim ? Date.parse(C.fim) : NaN;
+  C.ativa = !(isFinite(fim) && Date.now() >= fim);
   if (!C.ativa) return;
 
   var h = document.documentElement;
