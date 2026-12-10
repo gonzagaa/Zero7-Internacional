@@ -3,50 +3,608 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Zero7 Trading</title>
-  <meta http-equiv="refresh" content="0;url=./pt/">
-  <script>
-    (function () {
-      var SUPPORTED = ['pt', 'en', 'es'];
-      var DEFAULT_LANG = 'pt';
-      var STORAGE_KEY = 'zero7-lang';
+  <meta name="theme-color" content="#ffffff">
+  <!-- Regulamento Internacional, no desenho do regulamento do site nacional
+       (css/regulamento.css + js/regulamento.js). Gerado por
+       _lab/tools/regulamento-pagina.mjs; o texto é o do PDF
+       "Regulamento Internacional geral_12_11_2026.pdf", palavra por palavra
+       (conferido por _lab/tools/regulamento-fidelidade.mjs). -->
+  <title>Regulamento - Zero7 Trading</title>
+  <meta name="description" content="O presente regulamento estabelece as condições gerais e as regras aplicáveis aos planos de avaliação oferecidos pela Zero7 Trading.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://zero7trading.com/home/regulamento/">
+  <link rel="shortcut icon" href="../assets/favicon zero7.png" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:ital,wght@0,200..900;1,200..900&display=swap" rel="stylesheet">
 
-      function normalize(raw) {
-        if (!raw) return null;
-        var base = String(raw).toLowerCase().split('-')[0];
-        return SUPPORTED.indexOf(base) !== -1 ? base : null;
-      }
-
-      var lang = null;
-
-      try {
-        var params = new URLSearchParams(window.location.search);
-        lang = normalize(params.get('lang'));
-      } catch (e) {}
-
-      if (!lang) {
-        try {
-          lang = normalize(localStorage.getItem(STORAGE_KEY));
-        } catch (e) {}
-      }
-
-      if (!lang) {
-        try {
-          var navLangs = navigator.languages || [navigator.language];
-          for (var i = 0; i < navLangs.length; i++) {
-            var n = normalize(navLangs[i]);
-            if (n) { lang = n; break; }
-          }
-        } catch (e) {}
-      }
-
-      if (!lang) lang = DEFAULT_LANG;
-
-      window.location.replace('./' + lang + '/');
-    })();
-  </script>
+  <link href="https://fonts.cdnfonts.com/css/ncs-radhiumz" rel="stylesheet">
+  <link href="https://fonts.cdnfonts.com/css/tt-fors-trial" rel="stylesheet">
+  <link rel="stylesheet" href="../css/index.css?v=20261210-1">
+  <link rel="stylesheet" href="../css/regulamento.css?v=20261210-1">
 </head>
-<body>
-  <p>Redirecting... <a href="./pt/">Click here if not redirected</a></p>
+
+<body id="body" class="pag-regulamento">
+
+  <a class="reg-pular" href="#conteudo">Pular para o regulamento</a>
+
+  <nav id="navigation" class="z7m scroll" aria-label="Navegação principal" data-i18n-attr="aria-label:header.aria_nav">
+    <div class="z7m__bar">
+      <a class="z7m__logo" href="../" aria-label="Zero7, início" data-i18n-attr="aria-label:header.logo_aria">
+        <img src="../assets/logo zero7.avif" alt="">
+      </a>
+
+      <ul class="z7m__itens">
+          <li><a class="z7m__item" href="../" data-i18n="header.menu.home">Home</a></li>
+          <li><a class="z7m__item" href="../#plan" data-i18n="header.menu.planos">Planos</a></li>
+          <li><a class="z7m__item" href="https://blog.zero7trading.com/" data-i18n="header.menu.blog">Blog</a></li>
+          <li><a class="z7m__item is-ativo" href="./" aria-current="page" data-i18n="header.menu.regulamento">Regulamento</a></li>
+          <li><a class="z7m__item" href="https://partner.zero7trading.com/login" target="_blank" rel="noopener noreferrer" data-i18n="header.menu.afiliado">Seja um afiliado</a></li>
+      </ul>
+      <span class="z7m__divisor" aria-hidden="true"></span>
+
+      <div class="z7m__acoes">
+        <a class="z7m__comunidade" href="https://discord.com/invite/DAhGESTQcX" target="_blank" rel="noopener noreferrer" aria-label="Entrar na comunidade do Discord" data-i18n-attr="aria-label:header.comunidade_aria"><svg class="z7m__ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 12a1 1 0 1 0 2 0a1 1 0 0 0 -2 0"/><path d="M14 12a1 1 0 1 0 2 0a1 1 0 0 0 -2 0"/><path d="M15.5 17c0 1 1.5 3 2 3c1.5 0 2.833 -1.667 3.5 -3c.667 -1.667 .5 -5.833 -1.5 -11.5c-1.457 -1.015 -3 -1.34 -4.5 -1.5l-.972 1.923a11.913 11.913 0 0 0 -4.053 0l-.975 -1.923c-1.5 .16 -3.043 .485 -4.5 1.5c-2 5.667 -2.167 9.833 -1.5 11.5c.667 1.333 2 3 3.5 3c.5 0 2 -2 2 -3"/><path d="M7 16.5c3.5 1 6.5 1 10 0"/></svg><span data-i18n="header.menu.comunidade">Comunidade</span></a>
+        <div class="lang-switch" data-current="pt">
+          <button type="button" class="lang-current" aria-haspopup="menu" aria-expanded="false" aria-controls="z7m-idiomas">
+            <img class="flag" src="../assets/br.avif" alt="Português">
+            <span class="label">PT-BR</span>
+            <svg class="chev" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+          <nav class="lang-menu" id="z7m-idiomas" role="menu" aria-label="Idioma" data-i18n-attr="aria-label:header.idioma_aria">
+            <a class="lang-item" href="#" role="menuitem" data-lang="en"><img class="flag" src="../assets/en.avif" alt=""><span>English</span></a>
+            <a class="lang-item" href="#" role="menuitem" data-lang="es"><img class="flag" src="../assets/es.avif" alt=""><span>Español</span></a>
+            <a class="lang-item" href="#" role="menuitem" data-lang="pt"><img class="flag" src="../assets/br.avif" alt=""><span>Português</span></a>
+          </nav>
+        </div>
+        <a class="z7m__trader" href="https://app.zero7trading.com/login" target="_blank" rel="noopener" data-i18n="header.botao_trader">Área do Trader</a>
+        <button type="button" class="z7m__gatilho" aria-expanded="false" aria-controls="z7m-painel" aria-label="Abrir menu" data-i18n-attr="aria-label:header.abrir_menu">
+          <svg class="z7m__ic z7m__ic-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6l16 0"/><path d="M4 12l16 0"/><path d="M4 18l16 0"/></svg>
+          <svg class="z7m__ic z7m__ic-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- celular: a lista que aparece dentro da barra quando ela abre -->
+      <div class="z7m__painel" id="z7m-painel" hidden>
+        <ul class="z7m__p-itens">
+          <li><a class="z7m__p-item" href="../" data-i18n="header.menu.home">Home</a></li>
+          <li><a class="z7m__p-item" href="../#plan" data-i18n="header.menu.planos">Planos</a></li>
+          <li><a class="z7m__p-item" href="https://blog.zero7trading.com/" data-i18n="header.menu.blog">Blog</a></li>
+          <li><a class="z7m__p-item is-ativo" href="./" aria-current="page" data-i18n="header.menu.regulamento">Regulamento</a></li>
+          <li><a class="z7m__p-item" href="https://partner.zero7trading.com/login" target="_blank" rel="noopener noreferrer" data-i18n="header.menu.afiliado">Seja um afiliado</a></li>
+        </ul>
+        <div class="z7m__p-acoes">
+          <a class="z7m__comunidade z7m__bloco" href="https://discord.com/invite/DAhGESTQcX" target="_blank" rel="noopener noreferrer" aria-label="Entrar na comunidade do Discord" data-i18n-attr="aria-label:header.comunidade_aria"><svg class="z7m__ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 12a1 1 0 1 0 2 0a1 1 0 0 0 -2 0"/><path d="M14 12a1 1 0 1 0 2 0a1 1 0 0 0 -2 0"/><path d="M15.5 17c0 1 1.5 3 2 3c1.5 0 2.833 -1.667 3.5 -3c.667 -1.667 .5 -5.833 -1.5 -11.5c-1.457 -1.015 -3 -1.34 -4.5 -1.5l-.972 1.923a11.913 11.913 0 0 0 -4.053 0l-.975 -1.923c-1.5 .16 -3.043 .485 -4.5 1.5c-2 5.667 -2.167 9.833 -1.5 11.5c.667 1.333 2 3 3.5 3c.5 0 2 -2 2 -3"/><path d="M7 16.5c3.5 1 6.5 1 10 0"/></svg><span data-i18n="header.menu.comunidade">Comunidade</span></a>
+          <a class="z7m__trader z7m__bloco" href="https://app.zero7trading.com/login" target="_blank" rel="noopener" data-i18n="header.botao_trader">Área do Trader</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+  <div class="z7m-fundo" hidden></div>
+
+  <main id="conteudo" tabindex="-1">
+    <div class="wrapper reg-layout">
+
+      <aside class="reg-sumario" aria-labelledby="reg-sumario-titulo">
+        <nav aria-labelledby="reg-sumario-titulo">
+          <p class="reg-sumario-titulo" id="reg-sumario-titulo">Neste regulamento</p>
+          <ol class="reg-sumario-lista">
+            <li><a href="#regulamento-01-objetivo"><span class="reg-sumario-num">1.</span> <span>Objetivo</span></a></li>
+            <li><a href="#regulamento-02-requisitos-para-inscricao"><span class="reg-sumario-num">2.</span> <span>Requisitos para inscrição</span></a></li>
+            <li><a href="#regulamento-03-inscricao-e-pagamento"><span class="reg-sumario-num">3.</span> <span>Inscrição e Pagamento</span></a></li>
+            <li><a href="#regulamento-04-plataforma"><span class="reg-sumario-num">4.</span> <span>Plataforma</span></a></li>
+            <li><a href="#regulamento-05-processo-de-avaliacao"><span class="reg-sumario-num">5.</span> <span>Processo de avaliação</span></a></li>
+            <li><a href="#regulamento-06-conta-funding"><span class="reg-sumario-num">6.</span> <span>Conta Funding</span></a></li>
+            <li><a href="#regulamento-07-elegibilidade-para-saque"><span class="reg-sumario-num">7.</span> <span>Elegibilidade para saque</span></a></li>
+            <li><a href="#regulamento-08-condicoes-especiais"><span class="reg-sumario-num">8.</span> <span>Condições especiais</span></a></li>
+            <li><a href="#regulamento-09-da-protecao-de-dados-lgpd"><span class="reg-sumario-num">9.</span> <span>Da proteção de dados – LGPD</span></a></li>
+            <li><a href="#regulamento-10-direito-de-imagem-e-exploracao-publicitaria"><span class="reg-sumario-num">10.</span> <span>Direito de imagem e exploração publicitária</span></a></li>
+            <li><a href="#regulamento-11-do-regulamento"><span class="reg-sumario-num">11.</span> <span>Do regulamento</span></a></li>
+            <li><a href="#regulamento-12-validade-do-regulamento"><span class="reg-sumario-num">12.</span> <span>Validade do regulamento</span></a></li>
+            <li><a href="#regulamento-13-do-aceite-eletronico"><span class="reg-sumario-num">13.</span> <span>Do aceite eletrônico</span></a></li>
+            <li><a href="#regulamento-14-do-foro"><span class="reg-sumario-num">14.</span> <span>Do foro</span></a></li>
+          </ol>
+        </nav>
+      </aside>
+
+      <div class="reg-coluna">
+<article class="regulamento" lang="pt-BR" aria-labelledby="topo">
+  <header class="reg-cabeca">
+    <h1 id="topo">Regulamento</h1>
+  </header>
+
+  <details class="reg-sumario-movel" data-chrome>
+    <summary>Neste regulamento</summary>
+    <nav aria-label="Neste regulamento">
+      <ol class="reg-sumario-lista">
+        <li><a href="#regulamento-01-objetivo"><span class="reg-sumario-num">1.</span> <span>Objetivo</span></a></li>
+        <li><a href="#regulamento-02-requisitos-para-inscricao"><span class="reg-sumario-num">2.</span> <span>Requisitos para inscrição</span></a></li>
+        <li><a href="#regulamento-03-inscricao-e-pagamento"><span class="reg-sumario-num">3.</span> <span>Inscrição e Pagamento</span></a></li>
+        <li><a href="#regulamento-04-plataforma"><span class="reg-sumario-num">4.</span> <span>Plataforma</span></a></li>
+        <li><a href="#regulamento-05-processo-de-avaliacao"><span class="reg-sumario-num">5.</span> <span>Processo de avaliação</span></a></li>
+        <li><a href="#regulamento-06-conta-funding"><span class="reg-sumario-num">6.</span> <span>Conta Funding</span></a></li>
+        <li><a href="#regulamento-07-elegibilidade-para-saque"><span class="reg-sumario-num">7.</span> <span>Elegibilidade para saque</span></a></li>
+        <li><a href="#regulamento-08-condicoes-especiais"><span class="reg-sumario-num">8.</span> <span>Condições especiais</span></a></li>
+        <li><a href="#regulamento-09-da-protecao-de-dados-lgpd"><span class="reg-sumario-num">9.</span> <span>Da proteção de dados – LGPD</span></a></li>
+        <li><a href="#regulamento-10-direito-de-imagem-e-exploracao-publicitaria"><span class="reg-sumario-num">10.</span> <span>Direito de imagem e exploração publicitária</span></a></li>
+        <li><a href="#regulamento-11-do-regulamento"><span class="reg-sumario-num">11.</span> <span>Do regulamento</span></a></li>
+        <li><a href="#regulamento-12-validade-do-regulamento"><span class="reg-sumario-num">12.</span> <span>Validade do regulamento</span></a></li>
+        <li><a href="#regulamento-13-do-aceite-eletronico"><span class="reg-sumario-num">13.</span> <span>Do aceite eletrônico</span></a></li>
+        <li><a href="#regulamento-14-do-foro"><span class="reg-sumario-num">14.</span> <span>Do foro</span></a></li>
+      </ol>
+    </nav>
+  </details>
+
+  <section class="reg-secao" aria-labelledby="regulamento-01-objetivo">
+    <div class="reg-titulo">
+      <h2 id="regulamento-01-objetivo"><span class="reg-num">1.</span> Objetivo</h2>
+      <a class="reg-ancora" href="#regulamento-01-objetivo" data-chrome aria-label="Copiar o link da seção 1. Objetivo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></a>
+    </div>
+    <p>O presente regulamento estabelece as condições gerais e as regras aplicáveis aos planos de avaliação oferecidos pela <strong>Zero7 Trading</strong>, devendo ser aceito em sua integralidade para que a participação do candidato avaliado seja considerada válida.</p>
+  </section>
+
+  <section class="reg-secao" aria-labelledby="regulamento-02-requisitos-para-inscricao">
+    <div class="reg-titulo">
+      <h2 id="regulamento-02-requisitos-para-inscricao"><span class="reg-num">2.</span> Requisitos para inscrição</h2>
+      <a class="reg-ancora" href="#regulamento-02-requisitos-para-inscricao" data-chrome aria-label="Copiar o link da seção 2. Requisitos para inscrição"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></a>
+    </div>
+    <p>Qualquer pessoa pode adquirir um dos planos oferecidos pela ZERO7 desde que atenda os seguintes pré-requisitos:</p>
+    <p>Pessoa física;</p>
+    <ul>
+      <li>Maior de 18 (dezoito) anos;</li>
+      <li>Adquirir um dos planos de avaliação oferecidos no site <a href="http://www.zero7trading.com">www.zero7trading.com</a> pela ZERO7;</li>
+      <li>Preencher as demais condições de participação deste regulamento.</li>
+    </ul>
+    <p>É <strong>proibido operar em nome de terceiros</strong>. Caso tal conduta seja identificada, a conta será <strong>cancelada</strong>.</p>
+  </section>
+
+  <section class="reg-secao" aria-labelledby="regulamento-03-inscricao-e-pagamento">
+    <div class="reg-titulo">
+      <h2 id="regulamento-03-inscricao-e-pagamento"><span class="reg-num">3.</span> Inscrição e Pagamento</h2>
+      <a class="reg-ancora" href="#regulamento-03-inscricao-e-pagamento" data-chrome aria-label="Copiar o link da seção 3. Inscrição e Pagamento"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></a>
+    </div>
+    <p>A inscrição e pagamento deverá ser feita obrigatoriamente pelo site <a href="http://www.zero7trading.com">http://www.zero7trading.com</a>.</p>
+    <p>Após a confirmação do pagamento, que pode levar até 2 (dois) dias úteis, o candidato receberá um e-mail com as instruções necessárias para acessar sua “Área do Trader” (<a href="https://app.zero7trading.com">https://app.zero7trading.com</a>) e ativar sua conta.</p>
+    <p>Após a data da compra, tem-se 30 dias para dar início a sua avaliação, e caso não o faça, perderá o direito de ser avaliado. Cada usuário poderá ter até 10 contas ativas ao mesmo tempo.</p>
+  </section>
+
+  <section class="reg-secao" aria-labelledby="regulamento-04-plataforma">
+    <div class="reg-titulo">
+      <h2 id="regulamento-04-plataforma"><span class="reg-num">4.</span> Plataforma</h2>
+      <a class="reg-ancora" href="#regulamento-04-plataforma" data-chrome aria-label="Copiar o link da seção 4. Plataforma"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></a>
+    </div>
+    <p>Os dados de compra, usuário e <strong>e-mail</strong> deverão ser os mesmos utilizados no cadastro da <strong>Nelogica</strong>, empresa responsável pela plataforma de operações. Caso o candidato ainda não possua cadastro, este deverá ser realizado por meio do link: <a href="https://www.blackarrowtrading.com/pt/register">https://www.blackarrowtrading.com/pt/register</a>.</p>
+    <p>A plataforma de avaliação, em ambiente de <strong>conta simulação</strong>, será a <strong>Black Arrow - Nelogica</strong>, que simulará as condições de mercado em tempo real. O acesso será enviado para o e-mail cadastrado no ato da compra, no momento que ativar seu plano na “Área do Trader”.</p>
+    <p>Para ativar o plano na “Área do Trader", vá em:</p>
+    <p class="reg-caminho">Meus planos &gt;&gt; Selecione seu plano &gt;&gt; Visualizar &gt;&gt; Ativar plano</p>
+    <p>Atenção: O número da conta operada no BlackArrow deverá ser o mesmo apresentado na conta do seu plano na “Área do Trader". As operações feitas em números de conta diferente não serão aceitos.</p>
+  </section>
+
+  <section class="reg-secao" aria-labelledby="regulamento-05-processo-de-avaliacao">
+    <div class="reg-titulo">
+      <h2 id="regulamento-05-processo-de-avaliacao"><span class="reg-num">5.</span> Processo de avaliação</h2>
+      <a class="reg-ancora" href="#regulamento-05-processo-de-avaliacao" data-chrome aria-label="Copiar o link da seção 5. Processo de avaliação"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></a>
+    </div>
+    <h3>5.1. Parâmetros dos planos Challenge</h3>
+    <h4>Challenge 25k</h4>
+    <ul>
+      <li><strong>Limite por operação:</strong> 4 minis / 40 micros contratos;</li>
+      <li><strong>Mínimo de dias:</strong> 0 dias;</li>
+      <li><strong>Máximo de dias:</strong> 30 dias;</li>
+      <li><strong>Meta de lucro:</strong> <span class="reg-valor">$ 1.497,00</span>;</li>
+      <li><strong>Drawdown:</strong> EOD na challenge / Trailing na Funding</li>
+      <li><strong>Perda total:</strong> <span class="reg-valor">$ 1.497,00</span>;</li>
+    </ul>
+    <h4>Challenge 50k</h4>
+    <ul>
+      <li><strong>Limite por operação:</strong> 10 minis / 100 micros contratos;</li>
+      <li><strong>Mínimo de dias:</strong> 0 dias;</li>
+      <li><strong>Máximo de dias:</strong> 30 dias;</li>
+      <li><strong>Meta de lucro:</strong> <span class="reg-valor">$ 2.997,00</span>;</li>
+      <li><strong>Drawdown:</strong> EOD na challenge / Trailing na Funding</li>
+      <li><strong>Perda total:</strong> <span class="reg-valor">$ 2.497,00</span>;</li>
+    </ul>
+    <h4>Challenge 100k</h4>
+    <ul>
+      <li><strong>Limite por operação:</strong> 14 minis / 140 micros contratos;</li>
+      <li><strong>Mínimo de dias:</strong> 0 dias;</li>
+      <li><strong>Máximo de dias:</strong> 30 dias;</li>
+      <li><strong>Meta de lucro:</strong> <span class="reg-valor">$ 5.997,00</span>;</li>
+      <li><strong>Drawdown:</strong> EOD na challenge / Trailing na Funding</li>
+      <li><strong>Perda total:</strong> <span class="reg-valor">$ 2.997,00</span>;</li>
+    </ul>
+    <h4>Challenge 150k</h4>
+    <ul>
+      <li><strong>Limite por operação:</strong> 17 minis / 170 micros contratos;</li>
+      <li><strong>Mínimo de dias:</strong> 0 dias;</li>
+      <li><strong>Máximo de dias:</strong> 30 dias;</li>
+      <li><strong>Meta de lucro:</strong> <span class="reg-valor">$ 8.997,00</span>;</li>
+      <li><strong>Drawdown:</strong> EOD na challenge / Trailing na Funding</li>
+      <li><strong>Perda total:</strong> <span class="reg-valor">$ 4.997,00</span>;</li>
+    </ul>
+    <h4>Challenge 250k</h4>
+    <ul>
+      <li><strong>Limite por operação:</strong> 27 minis / 270 micros contratos;</li>
+      <li><strong>Mínimo de dias:</strong> 0 dias;</li>
+      <li><strong>Máximo de dias:</strong> 30 dias;</li>
+      <li><strong>Meta de lucro:</strong> <span class="reg-valor">$ 14.997,00</span>;</li>
+      <li><strong>Drawdown:</strong> EOD na challenge / Trailing na Funding</li>
+      <li><strong>Perda total:</strong> <span class="reg-valor">$ 6.497,00</span>;</li>
+    </ul>
+    <h3>5.2. Dias mínimos de operação na fase challenge</h3>
+    <p>Na fase <strong>challenge</strong>, <strong>não existe quantidade mínima de dias operados</strong>.</p>
+    <p>A meta financeira estabelecida no plano contratado poderá ser atingida em <strong>um único dia</strong>.</p>
+    <h3>5.3. Dias máximos de operação na fase challenge</h3>
+    <p>Na fase <strong>challenge</strong>, a meta financeira estabelecida deverá ser atingida no prazo máximo de <strong>30 (trinta) dias corridos</strong>.</p>
+    <p>Caso, ao final desse período, a meta ainda não tenha sido atingida, a conta será <strong>automaticamente cancelada</strong>, e será necessário adquirir um novo plano.</p>
+    <h3>5.4. Drawdown na fase challenge</h3>
+    <p>Na fase <strong>challenge</strong>, o drawdown adotado será o <strong>EOD (End of Day)</strong>, o que significa que sua atualização ocorrerá somente ao final do dia, com base no <strong>saldo fechado (Balance)</strong> e em eventual novo topo de saldo total da conta.</p>
+    <p>Exemplo do plano <strong>25k</strong>:</p>
+    <ul>
+      <li><strong>Saldo total:</strong> <span class="reg-valor">25.000,00</span></li>
+      <li><strong>Drawdown máximo:</strong> <span class="reg-valor">$ 1.497,00</span></li>
+    </ul>
+    <p>Nessa hipótese, a conta não poderá atingir o valor mínimo total de <span class="reg-valor">$ 23.503,00</span>. Caso isso ocorra, a conta será <strong>automaticamente encerrada</strong>.</p>
+    <p>Se, no primeiro dia, houver lucro fechado (<strong>Balance</strong>) de <span class="reg-valor">$ 100,00</span>, o saldo total passará a ser de <span class="reg-valor">$ 25.100,00</span>. Nesse caso, o novo drawdown a ser aplicado no dia seguinte fará com que o <strong>stop out</strong> passe a ser de <span class="reg-valor">$ 23.603,00</span>.</p>
+    <h3>5.5. Aprovação na fase challenge</h3>
+    <p>Para ser aprovado na fase <strong>challenge</strong>, o candidato deverá:</p>
+    <ul>
+      <li>observar todas as regras do plano contratado; e</li>
+      <li>atingir a meta financeira estipulada.</li>
+    </ul>
+    <p>Após alcançar tais parâmetros, deverá solicitar a sua aprovação em:</p>
+    <p class="reg-caminho">Meus planos &gt;&gt; Selecione seu plano &gt;&gt; Visualizar &gt;&gt; Solicitar aprovação</p>
+    <h3>5.6. Quantidade de contas</h3>
+    <p>É permitida a manutenção de até <strong>10 (dez) contas simultâneas e ativas</strong> por <strong>cadastro único</strong>. Sendo no máximo 5 contas do tipo Funding.</p>
+    <h3>5.7. Operações em notícias na fase challenge</h3>
+    <p>Na fase <strong>challenge</strong>, são permitidas operações realizadas no momento de notícias que impactem o mercado de trading, sendo tais operações consideradas aptas a compor o saldo de performance.</p>
+    <h3>5.8. Horário de operação</h3>
+    <p>O horário operacional seguirá a janela da <strong>Chicago Mercantile Exchange (CME) Globex</strong>, observados os seguintes parâmetros:</p>
+    <ul>
+      <li><strong>Abertura:</strong> 17:00, horário de Chicago, no domingo;</li>
+      <li><strong>Fechamento:</strong> 16:00, horário de Chicago, na sexta-feira;</li>
+      <li><strong>Pausa diária:</strong> todos os dias, entre <strong>16:00 e 17:00</strong>, horário de Chicago, período em que não haverá negociação.</li>
+    </ul>
+    <p>Para que sejam consideradas <strong>operações diárias</strong>, será <strong>estritamente obrigatório</strong> o encerramento de todas as posições <strong>30 (trinta) minutos antes da pausa diária</strong>.</p>
+    <p>O não encerramento das posições dentro desse prazo caracterizará <strong>operação overnight</strong> e <strong>swing trade</strong>. Como tais operações não são aceitas, a conta será <strong>automaticamente bloqueada e cancelada</strong>.</p>
+    <p>É de responsabilidade do candidato observar o <strong>fuso horário de Chicago</strong> e adaptá-lo à sua respectiva localidade.</p>
+    <h3>5.9. Inatividade</h3>
+    <p>Se a conta ficar inativa (sem operações) na fase challenge durante um período de 10 dias, a mesma será cancelada, sem possibilidade de reativação, independente do resultado alcançado até o momento.</p>
+  </section>
+
+  <section class="reg-secao" aria-labelledby="regulamento-06-conta-funding">
+    <div class="reg-titulo">
+      <h2 id="regulamento-06-conta-funding"><span class="reg-num">6.</span> Conta Funding</h2>
+      <a class="reg-ancora" href="#regulamento-06-conta-funding" data-chrome aria-label="Copiar o link da seção 6. Conta Funding"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></a>
+    </div>
+    <h3>6.1. Ativos permitidos no mercado americano (CME)</h3>
+    <p>Ativos que podem ser operados no mercado americano (<strong>CME</strong>) e sua variação mínima aceitável por operação:</p>
+    <div class="reg-tabela" role="region" aria-label="Ativos permitidos no mercado americano (CME)" tabindex="0">
+      <table>
+        <thead><tr><th scope="col">Ativo</th><th scope="col">Códigos</th><th scope="col">% mínima</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Bitcoin</th><td>MBT / BTC</td><td>0,60%</td></tr>
+          <tr><th scope="row">Nasdaq 100</th><td>MNQ / NQ</td><td>0,05%</td></tr>
+          <tr><th scope="row">S&amp;P 500</th><td>MES / ES</td><td>0,06%</td></tr>
+          <tr><th scope="row">Dow Jones</th><td>MYM / YM</td><td>0,08%</td></tr>
+          <tr><th scope="row">Gold</th><td>MGC / GC</td><td>0,05%</td></tr>
+          <tr><th scope="row">S&amp;P MidCap 400</th><td>EMD</td><td>0,01%</td></tr>
+          <tr><th scope="row">Russell 2000</th><td>M2K / RTY</td><td>0,15%</td></tr>
+          <tr><th scope="row">Ether</th><td>MET</td><td>8,10%</td></tr>
+          <tr><th scope="row">Feeder Cattle</th><td>GF</td><td>0,02%</td></tr>
+          <tr><th scope="row">Lean Hogs</th><td>HE</td><td>0,13%</td></tr>
+          <tr><th scope="row">Live Cattle</th><td>LE</td><td>0,04%</td></tr>
+          <tr><th scope="row">Australian Dollar</th><td>6A</td><td>0,04%</td></tr>
+          <tr><th scope="row">Micro AUD/USD</th><td>M6A</td><td>0,31%</td></tr>
+          <tr><th scope="row">British Pound</th><td>6B</td><td>0,03%</td></tr>
+          <tr><th scope="row">Micro GBP/USD</th><td>M6B</td><td>0,24%</td></tr>
+          <tr><th scope="row">Canadian Dollar</th><td>6C</td><td>0,03%</td></tr>
+          <tr><th scope="row">E-mini EUR/USD</th><td>E7</td><td>0,03%</td></tr>
+          <tr><th scope="row">Japanese Yen</th><td>6J / J7</td><td>0,05%</td></tr>
+          <tr><th scope="row">Mexican Peso</th><td>6M</td><td>0,08%</td></tr>
+          <tr><th scope="row">New Zealand Dollar</th><td>6N</td><td>0,04%</td></tr>
+          <tr><th scope="row">Swiss Franc</th><td>6S</td><td>0,02%</td></tr>
+          <tr><th scope="row">Corn</th><td>ZC</td><td>0,12%</td></tr>
+          <tr><th scope="row">Mini-Sized Corn</th><td>XC</td><td>0,50%</td></tr>
+          <tr><th scope="row">Soybean Oil</th><td>ZL</td><td>0,07%</td></tr>
+          <tr><th scope="row">Soybean Meal</th><td>ZM</td><td>0,10%</td></tr>
+          <tr><th scope="row">Oats</th><td>ZO</td><td>0,15%</td></tr>
+          <tr><th scope="row">Rough Rice</th><td>ZR</td><td>0,15%</td></tr>
+          <tr><th scope="row">Soybean</th><td>ZS</td><td>0,05%</td></tr>
+          <tr><th scope="row">Wheat</th><td>ZW</td><td>0,10%</td></tr>
+          <tr><th scope="row">COMEX Gold</th><td>GC</td><td>0,05%</td></tr>
+          <tr><th scope="row">10 Troy Oz Gold</th><td>MGC</td><td>0,05%</td></tr>
+          <tr><th scope="row">COMEX Copper</th><td>HG</td><td>0,13%</td></tr>
+          <tr><th scope="row">Micro Copper</th><td>MHG</td><td>0,13%</td></tr>
+          <tr><th scope="row">RBOB Gasoline</th><td>RB</td><td>0,03%</td></tr>
+          <tr><th scope="row">COMEX Mini Silver</th><td>QE</td><td>0,02%</td></tr>
+          <tr><th scope="row">COMEX Silver</th><td>SI</td><td>0,02%</td></tr>
+          <tr><th scope="row">Crude Oil</th><td>MCL / QM / CL</td><td>0,30%</td></tr>
+          <tr><th scope="row">NY Harbor ULSD</th><td>HO</td><td>0,02%</td></tr>
+          <tr><th scope="row">Natural Gas Henry Hub</th><td>NG</td><td>0,30%</td></tr>
+          <tr><th scope="row">E-mini Natural Gas</th><td>QG</td><td>0,30%</td></tr>
+          <tr><th scope="row">Micro EUR/USD</th><td>M6E</td><td>0,15%</td></tr>
+          <tr><th scope="row">Euro FX</th><td>6E</td><td>0,02%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>6.2. Dias mínimos de operação na conta funding</h3>
+    <p>Na conta <strong>funding</strong>, é necessário operar por pelo menos <strong>10 (dez) dias</strong> para estar elegível ao resgate do prêmio (saque).</p>
+    <p>Dentro desse período mínimo, pelo menos <strong>50% dos dias</strong> deverão ser <strong>dias positivos</strong>.</p>
+    <p>Para que um dia positivo seja elegível como <strong>dia operado</strong>, deverá apresentar resultado mínimo de <span class="reg-valor">$ 50,00</span>.</p>
+    <h3>6.3. Máximo de ganhos na conta funding</h3>
+    <p>Na conta <strong>funding</strong>, não existe limite máximo de ganhos.</p>
+    <p>O trader será livre para buscar o resultado financeiro que desejar, desde que observe todas as regras operacionais aplicáveis à fase funding.</p>
+    <h3>6.4. Drawdown na conta funding</h3>
+    <p>Na conta <strong>funding</strong>, o drawdown adotado será o <strong>Trailling</strong>, o que significa que sua atualização ocorrerá <strong>em tempo real</strong>, a cada novo topo financeiro, ainda que a operação não tenha sido encerrada.</p>
+    <p>Exemplo do plano <strong>25k</strong>:</p>
+    <ul>
+      <li><strong>Drawdown máximo:</strong> <span class="reg-valor">$ 1.497,00</span></li>
+      <li>A conta não poderá atingir: <span class="reg-valor">$ 23.503,00</span></li>
+    </ul>
+    <p>Se houver lucro de <span class="reg-valor">$ 500,00</span>, o saldo passará a ser de <span class="reg-valor">$ 25.500,00</span>, e o novo limite da conta passará a ser de <span class="reg-valor">$ 24.003,00</span>.</p>
+    <p>Após o atingimento de um topo financeiro equivalente ao <strong>drawdown + <span class="reg-valor">$ 97,00</span></strong>, o drawdown deixará de ser ajustado e ficará <strong>fixado</strong>. O cálculo para o drawdown fixo acontecerá somente ao final do dia, ou seja, a conta precisa iniciar o dia seguinte com saldo construído para o drawdown fixo.</p>
+    <p>Exemplo do plano <strong>25k</strong>:</p>
+    <ul>
+      <li>Conta inicial de <span class="reg-valor">$ 25.000,00</span></li>
+    </ul>
+    <p class="reg-recuo">Na conta <strong>funding</strong>, será observada a seguinte regra de consistência:</p>
+    <ul>
+      <li>Lucro de <span class="reg-valor">$ 1.497,00</span></li>
+      <li>Acréscimo de <span class="reg-valor">$ 97,00</span></li>
+    </ul>
+    <p>Nessa hipótese, o novo drawdown ficará fixado em <span class="reg-valor">$ 25.097,00</span>.</p>
+    <h3>6.5. Regra de consistência na conta funding</h3>
+    <h4>a) Consistência de contratos</h4>
+    <p>Será analisada a consistência dos contratos utilizados nas operações, considerando-se a mediana de todas as operações realizadas. Para que a conta seja qualificada para saque do prêmio, <strong>mais de 50% das operações não poderão ficar abaixo da mediana de contratos</strong>.</p>
+    <h4>b) Consistência de resultados</h4>
+    <p>Ao solicitar o saque do prêmio da conta funding, será analisada a existência de resultado, em um único dia, superior a <strong>40% do saldo de lucro da conta</strong>. Exceto para os planos Funding Pass cujo resultado de um dia não pode representar mais de 30% do resultado.</p>
+    <h4>c) Risco x Retorno</h4>
+    <p>O prejuízo de uma única operação não poderá ultrapassar <strong>5 vezes a mediana das operações positivas</strong> feitas durante o período de apuração da solicitação de saque.</p>
+    <h4>d) Microscalping</h4>
+    <p>Mais de 20% das operações não poderão ficar abaixo de 20 segundos e/ou abaixo da variação mínima.</p>
+    <p>Após o pedido de saque, o trader deverá suspender as operações. Caso aprovado, fica livre para voltar a operar na mesma conta, dando início a uma nova análise de consistência, onde todas as regras deverão ser cumpridas novamente.</p>
+    <h3>6.6. Operações proibidas na conta funding</h3>
+    <p>Na conta <strong>funding</strong>, são proibidas as seguintes práticas:</p>
+    <ul>
+      <li>operações em posições contrárias, conhecidas como <strong>hedging</strong>, entre contas de mesma titularidade ou de terceiros, em ativos semelhantes ou correlatos;</li>
+      <li>operações <strong>all in (gambling)</strong>, identificadas pelo uso do número máximo de contratos fora do padrão das operações realizadas;</li>
+      <li>operações abertas e fechadas com o objetivo de cumprir regras de dias mínimos, conhecidas como <strong>flipping</strong>;</li>
+      <li>operações com número de contratos excessivamente maior, com a finalidade de recuperar prejuízos da operação anterior, prática conhecida como <strong>martingale</strong>.</li>
+      <li>Operações que não refletem os padrões de conta real, usando de mecanismos para se beneficiar no ambiente simulado.</li>
+    </ul>
+    <h4>6.6.1 Operações em notícias na conta funding</h4>
+    <p>Na conta <strong>funding</strong>, não é permitido permanecer posicionado nem abrir operações no momento de notícias relevantes do mercado financeiro global que impactem o mercado de trading.</p>
+    <p>Para que sejam consideradas válidas, as operações deverão ser encerradas <strong>5 (cinco) minutos antes</strong> e abertas somente <strong>5 (cinco) minutos após</strong> a divulgação do dado econômico.</p>
+    <h3>6.8. Inatividade</h3>
+    <p>Se a conta ficar inativa (sem operações) na fase funding durante um período de 7 dias, a mesma será cancelada, sem possibilidade de reativação, independente do resultado alcançado até o momento.</p>
+  </section>
+
+  <section class="reg-secao" aria-labelledby="regulamento-07-elegibilidade-para-saque">
+    <div class="reg-titulo">
+      <h2 id="regulamento-07-elegibilidade-para-saque"><span class="reg-num">7.</span> Elegibilidade para saque</h2>
+      <a class="reg-ancora" href="#regulamento-07-elegibilidade-para-saque" data-chrome aria-label="Copiar o link da seção 7. Elegibilidade para saque"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></a>
+    </div>
+    <p>Para estar elegível ao saque na <strong>Zero7 Trading</strong>, o trader deverá construir sua performance em conta funding, observando, cumulativamente, os seguintes requisitos:</p>
+    <ul>
+      <li>cumprir todas as regras operacionais previstas neste regulamento;</li>
+      <li>realizar apenas operações exequíveis em ambiente real de negociação;</li>
+      <li>não realizar operações destinadas a burlar a estrutura do ambiente simulado, sob pena de tornar a conta inelegível ao saque;</li>
+      <li>construir um saldo mínimo positivo (<strong>colchão</strong>) de <span class="reg-valor">$ 97,00</span> acrescido do drawdown do respectivo plano.</li>
+      <li>Durante o período de saque a conta deverá permanecer ativa. Caso a conta em que o saque foi pedido, seja perdida, o saque não poderá mais ser efetuado</li>
+    </ul>
+    <p>Os saldos mínimos (<strong>colchão</strong>) são os seguintes:</p>
+    <ul>
+      <li><strong>Conta 25k:</strong> <span class="reg-valor">$ 26.594,00</span></li>
+      <li><strong>Conta 50k:</strong> <span class="reg-valor">$ 52.594,00</span></li>
+      <li><strong>Conta 100k:</strong> <span class="reg-valor">$ 103.094,00</span></li>
+      <li><strong>Conta 150k:</strong> <span class="reg-valor">$ 155.094,00</span></li>
+      <li><strong>Conta 250k:</strong> <span class="reg-valor">$ 256.594,00</span></li>
+    </ul>
+    <h3>7.1. Solicitação de saques</h3>
+    <p>Caso o desempenho seja positivo e o trader tenha cumprido todas as regras anteriores na fase <strong>funding</strong>, o pagamento do prêmio deverá ser solicitado na área trader:</p>
+    <p class="reg-caminho">Meus planos &gt;&gt; Ver plano &gt;&gt; Solicitar análise de performance.</p>
+    <p>Após o pedido de saque é obrigatório pausar as operações. Caso tenha operações após o dia e horário do pedido de saque, o pedido será automaticamente recusado e a conta automaticamente cancelada.</p>
+    <p>A análise da solicitação de saque é feita em até 5 dias úteis e caso a análise seja positiva o valor será liberado para saque e se iniciará um novo ciclo, onde o trader deverá novamente cumprir todos os itens deste regulamento.</p>
+    <p>Para realizar o saque é obrigatório concluir e obter aprovação no processo de KYC (Know Your Customer) da corretora responsável pelo pagamento.</p>
+    <p>O processo de KYC poderá exigir:</p>
+    <ul>
+      <li>Dados pessoais completos;</li>
+      <li>Documento oficial com foto;</li>
+      <li>Comprovantes adicionais, quando solicitados pela corretora;</li>
+      <li>Validação facial (biometria).</li>
+    </ul>
+    <p>O KYC é vinculado à corretora onde o pagamento será realizado. Caso futuramente seja necessário efetuar pagamentos por meio de outra corretora, um novo processo de KYC poderá ser exigido pela respectiva instituição.</p>
+    <p>Após a aprovação do KYC em determinada corretora, não será necessário repetir o procedimento para pagamentos futuros realizados pela mesma corretora, salvo exigência específica da própria instituição.</p>
+    <p><strong>Em nenhuma hipótese a Zero7 realizará pagamentos para operadores sem KYC aprovado.</strong></p>
+    <p>Também não serão permitidos pagamentos para contas, carteiras digitais ou contas bancárias de terceiros. Todos os meios de recebimento deverão estar vinculados ao próprio operador.</p>
+    <h3>7.2. Limites de saque</h3>
+    <p>Na <strong>Zero7 Trading</strong>, somente poderá ser solicitado saque se estiver acima do saldo mínimo (<strong>colchão</strong>), observadas as seguintes regras:</p>
+    <ul>
+      <li>o valor mínimo de saque, para qualquer conta, será de <span class="reg-valor">$ 300,00</span>;</li>
+      <li>o valor máximo por saque, para cada tipo de conta, será o seguinte:
+        <ul>
+          <li><strong>Conta 25K:</strong> máximo de <span class="reg-valor">$ 1.500,00</span> por saque;</li>
+          <li><strong>Conta 50K:</strong> máximo de <span class="reg-valor">$ 2.000,00</span> por saque;</li>
+          <li><strong>Conta 100K:</strong> máximo de <span class="reg-valor">$ 2.500,00</span> por saque;</li>
+          <li><strong>Conta 150K:</strong> máximo de <span class="reg-valor">$ 2.750,00</span> por saque;</li>
+          <li><strong>Conta 250K:</strong> máximo de <span class="reg-valor">$ 3.000,00</span> por saque.</li>
+        </ul>
+      </li>
+    </ul>
+    <p>Caso o trader conquiste <strong>4 (quatro) saques no limite máximo</strong> dentro do período de <strong>60 (sessenta) dias</strong> na mesma conta, será liberado saque <strong>sem limite máximo</strong>.</p>
+    <h3>7.3. Situação da conta após o saque</h3>
+    <p>Após a realização de saque, a conta iniciará <strong>nova fase funding</strong>, ocasião em que deverão ser novamente observadas todas as regras para elegibilidade a novo saque.</p>
+    <h3>7.4. Saque do saldo mínimo (colchão)</h3>
+    <p>É permitido sacar até <strong>50% do saldo mínimo (colchão)</strong>.</p>
+    <p>Ainda que permitido, o saque parcial do saldo mínimo (<strong>colchão</strong>) afetará diretamente o drawdown, que passará a iniciar em patamar inferior no ciclo seguinte.</p>
+  </section>
+
+  <section class="reg-secao" aria-labelledby="regulamento-08-condicoes-especiais">
+    <div class="reg-titulo">
+      <h2 id="regulamento-08-condicoes-especiais"><span class="reg-num">8.</span> Condições especiais</h2>
+      <a class="reg-ancora" href="#regulamento-08-condicoes-especiais" data-chrome aria-label="Copiar o link da seção 8. Condições especiais"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></a>
+    </div>
+    <p><strong>Restart</strong>: O Restart é um benefício aplicável exclusivamente às contas challenge adquiridas com essa condição especial.</p>
+    <p>O benefício poderá ser utilizado uma única vez por conta adquirida, somente após o atingimento do limite de drawdown previsto no plano contratado.</p>
+    <p>Após a solicitação do Restart pelo candidato, a conta original será cancelada e será disponibilizada uma nova conta challenge com os mesmos parâmetros da primeira e com os resultados operacionais zerados.</p>
+    <p>A disponibilização da nova conta não renova o direito ao benefício, não sendo permitido um segundo Restart referente à mesma contratação.</p>
+    <p><strong>Reset:</strong> O Reset é um benefício aplicável exclusivamente às contas funding e poderá ser utilizado até 3 (três) vezes por plano contratado, dentro do período de 90 (noventa) dias, contados a partir da data de contratação do plano. Cada utilização desse benefício dependerá de um pagamento do valor correspondente ao Reset daquele plano.</p>
+    <p>Para usar o Reset não é necessário que a conta tenha atingido o limite de drawdown. Qualquer conta funding vinculada ao plano poderá ser “resetada”, desde que observados o prazo e o limite previstos nesta cláusula.</p>
+    <p>Com a realização do Reset, a conta original será cancelada e substituída por uma nova conta funding, com os resultados operacionais zerados. Todo o resultado acumulado na conta anterior, seja positivo ou negativo, será integralmente desconsiderado, sem transferência ou aproveitamento na nova conta. A disponibilização da nova conta não renova o limite de 3 (três) resets por plano contratado.</p>
+  </section>
+
+  <section class="reg-secao" aria-labelledby="regulamento-09-da-protecao-de-dados-lgpd">
+    <div class="reg-titulo">
+      <h2 id="regulamento-09-da-protecao-de-dados-lgpd"><span class="reg-num">9.</span> Da proteção de dados – LGPD</h2>
+      <a class="reg-ancora" href="#regulamento-09-da-protecao-de-dados-lgpd" data-chrome aria-label="Copiar o link da seção 9. Da proteção de dados – LGPD"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></a>
+    </div>
+    <p>A <strong>Lei Geral de Proteção de Dados (LGPD)</strong> dispõe que quaisquer dados de terceiros e/ou informações pessoais que possam ser obtidos ou utilizados por qualquer das partes em decorrência do presente instrumento serão recolhidos, utilizados, armazenados e mantidos de acordo com os padrões geralmente aceitos para coleta de dados e com a legislação aplicável, especialmente a <strong>Lei nº 13.709/2018</strong>.</p>
+  </section>
+
+  <section class="reg-secao" aria-labelledby="regulamento-10-direito-de-imagem-e-exploracao-publicitaria">
+    <div class="reg-titulo">
+      <h2 id="regulamento-10-direito-de-imagem-e-exploracao-publicitaria"><span class="reg-num">10.</span> Direito de imagem e exploração publicitária</h2>
+      <a class="reg-ancora" href="#regulamento-10-direito-de-imagem-e-exploracao-publicitaria" data-chrome aria-label="Copiar o link da seção 10. Direito de imagem e exploração publicitária"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></a>
+    </div>
+    <p>O candidato, neste ato, autoriza a utilização de sua imagem, de forma gratuita, pela <strong>Zero7 Trading</strong>, para fins publicitários, com ou sem fins lucrativos.</p>
+    <p>Esta autorização abrange a reprodução, distribuição, exibição pública e qualquer outro meio de divulgação que a contratante julgue conveniente para promover seus produtos ou serviços.</p>
+  </section>
+
+  <section class="reg-secao" aria-labelledby="regulamento-11-do-regulamento">
+    <div class="reg-titulo">
+      <h2 id="regulamento-11-do-regulamento"><span class="reg-num">11.</span> Do regulamento</h2>
+      <a class="reg-ancora" href="#regulamento-11-do-regulamento" data-chrome aria-label="Copiar o link da seção 11. Do regulamento"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></a>
+    </div>
+    <p>O presente regulamento tem o propósito exclusivo de informar e esclarecer dúvidas acerca do funcionamento do projeto proposto pela <strong>Zero7 Trading</strong>.</p>
+    <p>Ambas as partes reconhecem que este documento constitui os termos que concordam em seguir para o bom funcionamento do projeto.</p>
+    <p>Qualquer assunto não contemplado neste regulamento será discutido entre as partes, visando sempre a eficácia e a eficiência do projeto.</p>
+    <p>As partes concordam em cooperar e agir de boa-fé para alcançar os objetivos estabelecidos, priorizando sempre o interesse mútuo e o sucesso do projeto.</p>
+  </section>
+
+  <section class="reg-secao" aria-labelledby="regulamento-12-validade-do-regulamento">
+    <div class="reg-titulo">
+      <h2 id="regulamento-12-validade-do-regulamento"><span class="reg-num">12.</span> Validade do regulamento</h2>
+      <a class="reg-ancora" href="#regulamento-12-validade-do-regulamento" data-chrome aria-label="Copiar o link da seção 12. Validade do regulamento"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></a>
+    </div>
+    <p>O presente regulamento terá validade a partir do momento do <strong>aceite eletrônico</strong> pelo candidato, conforme os termos aqui estabelecidos.</p>
+    <p>O aceite eletrônico será considerado manifestação de concordância e adesão integral às disposições contidas neste regulamento.</p>
+    <p>O aceite eletrônico poderá ser formalizado mediante clique em botão específico de confirmação ou por qualquer outro meio eletrônico que permita a expressão inequívoca da vontade do interessado.</p>
+  </section>
+
+  <section class="reg-secao" aria-labelledby="regulamento-13-do-aceite-eletronico">
+    <div class="reg-titulo">
+      <h2 id="regulamento-13-do-aceite-eletronico"><span class="reg-num">13.</span> Do aceite eletrônico</h2>
+      <a class="reg-ancora" href="#regulamento-13-do-aceite-eletronico" data-chrome aria-label="Copiar o link da seção 13. Do aceite eletrônico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></a>
+    </div>
+    <p>Ao aceitar eletronicamente o presente regulamento, o usuário reconhece e concorda expressamente que tal aceite possui o mesmo valor e efeito legal de sua assinatura manuscrita.</p>
+    <p>O aceite eletrônico será considerado válido e vinculativo para todas as partes envolvidas, estabelecendo acordo formal e legal entre o usuário e a empresa responsável pelo regulamento.</p>
+    <p>Qualquer discordância ou contestação quanto aos termos do regulamento, após o aceite eletrônico, não afetará a validade deste acordo, salvo disposição expressa em contrário pactuada entre as partes.</p>
+    <p><strong>Observação:</strong> as assinaturas eletrônicas são legalmente reconhecidas no Brasil desde 2001, com a edição da <strong>Medida Provisória nº 2.200-2/2001</strong>, que, além de criar a Infraestrutura de Chaves Públicas Brasileira – <strong>ICP-Brasil</strong>, estabeleceu os critérios de validade das assinaturas eletrônicas no país.</p>
+  </section>
+
+  <section class="reg-secao" aria-labelledby="regulamento-14-do-foro">
+    <div class="reg-titulo">
+      <h2 id="regulamento-14-do-foro"><span class="reg-num">14.</span> Do foro</h2>
+      <a class="reg-ancora" href="#regulamento-14-do-foro" data-chrome aria-label="Copiar o link da seção 14. Do foro"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></a>
+    </div>
+    <p>Fica eleito o foro da <strong>Comarca de Goiânia/GO</strong> para dirimir quaisquer dúvidas oriundas do presente regulamento.</p>
+  </section>
+
+  <p class="reg-aceite"><strong>DECLARO QUE LI, ENTENDI, CONCORDO E ESTOU CIENTE DOS TERMOS AQUI CONVENCIONADOS NO PRESENTE REGULAMENTO, E, POR SER EXPRESSÃO DA VERDADE, ACEITO.</strong></p>
+</article>
+      </div>
+    </div>
+  </main>
+
+  <a class="reg-topo" href="#topo" data-chrome>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+    Voltar ao topo
+  </a>
+  <p class="reg-aviso" role="status" aria-live="polite"></p>
+
+  <footer id="footer">
+    <div class="wrapper">
+      <div class="content">
+        <div class="logo">
+          <img class="logo" src="../assets/logo zero7.avif" alt="">
+          <p data-i18n="footer.endereco">Av. Dep. Jamel Cecílio, nº 2929 - Jardim Goiás, Goiânia - GO, 74810-240</p>
+          <p data-i18n="footer.horario">Segunda a sexta-feira, 8h às 18h</p>
+          <div id="ra-verified-seal">
+            <script type="text/javascript" id="ra-embed-verified-seal"
+              src="https://s3.amazonaws.com/raichu-beta/ra-verified/bundle.js"
+              data-id="WDRYanlCUWlyT0xFUTFZeDp6ZXJvNy10ZXNvdXJhcmlh" data-target="ra-verified-seal"
+              data-model="2"></script>
+          </div>
+        </div>
+
+        <div class="navigation">
+          <h3 data-i18n="footer.navegacao_titulo">Navegação</h3>
+
+          <p><a href="../" data-i18n="footer.nav_home">Home</a></p>
+          <p><a href="../#plan" data-i18n="footer.nav_planos">Planos</a></p>
+          <p><a target="_blank" href="https://app.zero7trading.com" data-i18n="footer.nav_trader">Área do Trader</a></p>
+          <p><a href="./" aria-current="page" data-i18n="footer.nav_regulamento">Regulamento</a></p>
+        </div>
+
+        <div class="contato">
+          <h3 data-i18n="footer.suporte_titulo">Suporte</h3>
+          <p><a target="_blank" href="https://app.zero7trading.com" data-i18n="footer.suporte_trader">Área do Trader</a></p>
+          <p>support@zero7trading.com</p>
+        </div>
+
+        <div class="redes-sociais">
+          <h3 data-i18n="footer.social_titulo">Social</h3>
+          <div class="icons">
+            <a target="_blank" href="https://www.instagram.com/zero7tesouraria/"><ion-icon
+                name="logo-instagram"></ion-icon></a>
+            <a target="_blank" href="https://www.tiktok.com/@zero7_mesa"><ion-icon name="logo-tiktok"></ion-icon></a>
+            <a target="_blank" href="https://www.facebook.com/zero7tesouraria"><ion-icon
+                name="logo-facebook"></ion-icon></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <section id="pagamento">
+    <div class="wrapper">
+      <div class="content">
+        <p data-i18n="pagamento.titulo">Formas de Pagamento</p>
+        <img src="../assets/pagamento/1.webp" alt="">
+        <img src="../assets/pagamento/2.webp" alt="">
+        <img src="../assets/pagamento/3.webp" alt="">
+        <img src="../assets/pagamento/4.webp" alt="">
+        <img src="../assets/pagamento/5.webp" alt="">
+        <img src="../assets/pagamento/6.webp" alt="">
+      </div>
+    </div>
+  </section>
+
+  <section id="author">
+    <div class="wrapper">
+      <div class="content">
+        <p data-i18n="author.copyright">© 2025 | Todos os direitos reservados.</p>
+        <p><a href="https://zero7.com.br/politica-de-privacidade/" data-i18n="author.link_privacidade">Política de Privacidade</a></p>
+        <p><a href="https://zero7.com.br/home/politica-de-privacidade/#politica-03-como-usamos-cookies" data-i18n="author.link_cookie">Cookie</a></p>
+        <p><a href="./" data-i18n="author.link_uso">Políticas de Uso</a></p>
+        <p data-i18n="author.razao_social">Zero7 Tesouraria LTDA | CNPJ: 49.452.697/0001-20</p>
+      </div>
+
+      <p class="disclaimer" data-i18n="author.disclaimer">Todas as informações aqui apresentadas são destinadas exclusivamente a fins educacionais
+        sobre trading nos mercados financeiros. Elas não constituem recomendação de investimento, análise de
+        oportunidade ou orientação para negócios relacionados à negociação de instrumentos financeiros. A Zero7 oferece
+        apenas serviços de trading simulado e ferramentas educacionais para traders. As informações contidas neste site
+        não se destinam a residentes de países ou jurisdições onde tal distribuição ou uso contrarie as leis ou
+        regulamentos locais. A Zero7 não atua como corretora e não aceita depósitos. A solução técnica para plataformas
+        e a fonte de dados são fornecidas por terceiros.</p>
+    </div>
+  </section>
+
+  <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+  <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+  <script src="../js/i18n.js?v=20261210-1" defer></script>
+  <script src="../js/menu.js?v=20261210-1" defer></script>
+  <script src="../js/regulamento.js?v=20261210-1" defer></script>
 </body>
 </html>

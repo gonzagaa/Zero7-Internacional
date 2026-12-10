@@ -25,6 +25,7 @@
       "planos": "Planes",
       "afiliado": "Sé un afiliado",
       "blog": "Blog",
+      "regulamento": "Reglamento",
       "comunidade": "Comunidad"
     },
     "botao_trader": "Área del Trader",
@@ -240,7 +241,7 @@
     "navegacao_titulo": "Navegación",
     "nav_home": "Inicio",
     "nav_planos": "Planes",
-    "nav_regulamento": "Términos y Condiciones",
+    "nav_regulamento": "Reglamento",
     "nav_trader": "Área del Trader",
     "suporte_titulo": "Soporte",
     "suporte_trader": "Área del Trader",
