@@ -1285,6 +1285,7 @@
       state.dados = await carregarDados();
     } catch (err) {
       console.error('[sectionPlanos]', err);
+      avisarApi(false);
       return;
     }
 
@@ -1295,6 +1296,7 @@
     // Garante que os botões de capital refletem as restrições do modo
     // inicial antes do primeiro render (evita flicker no Liberty).
     aplicarRestricaoCapitais();
+    avisarApi(true);                   // dados e estado inicial prontos (API abaixo)
 
     renderTudo({ animar: false });
     travarAltura();
@@ -1320,6 +1322,72 @@
       travarAltura();
     });
   }
+
+  /* ============================================================
+     API SOMENTE LEITURA — window.Z7Planos
+     Para js/sectionPlanosV2.js (teste das versões B e C, ativado só com
+     ?planos=b|c na URL). Reaproveita as MESMAS regras desta seção.
+     Só chama funções SÍNCRONAS DE LEITURA (nada de render*, nada
+     assíncrono, nada que escreva no DOM). Onde a função já recebe modo e
+     capital (descontoReal, capitaisPermitidos, capitalCompativelComModo),
+     os argumentos vão direto. As que leem o estado (preço, linha,
+     checkout) recebem o modo/capital pedido por um instante e o estado é
+     restaurado em try/finally. Nada aqui roda sem alguém chamar.
+     ============================================================ */
+  let resolverApi = null;
+  let inicial = null;
+  const apiPronta = new Promise((ok) => { resolverApi = ok; });
+  function avisarApi(ok) {
+    inicial = { modo: state.modo, capital: state.capital };
+    if (resolverApi) resolverApi(!!ok);
+  }
+  function comEstado(modo, capital, fn) {
+    const salvo = { modo: state.modo, capital: state.capital };
+    state.modo = modo;
+    state.capital = capital;
+    try { return fn(); } finally { state.modo = salvo.modo; state.capital = salvo.capital; }
+  }
+  window.Z7Planos = Object.freeze({
+    pronto: apiPronta,                                  // resolve true (dados ok) ou false (falhou)
+    dados: () => state.dados,
+    tr,
+    pick,
+    campanha: () => CAMP,
+    inicial: () => (inicial ? Object.assign({}, inicial) : null),
+    modos: () => (refs.botoesModo || []).map((b) => b.dataset.mode),      // ordem das abas do site
+    capitais: () => Object.keys((state.dados && state.dados.capitais) || {}),
+    capitaisPermitidos: (modo) => capitaisPermitidos(modo),
+    capitalCompativelComModo: (modo, capital) => capitalCompativelComModo(modo, capital),
+    modoNome: (modo) => comEstado(modo, state.capital, modoNome),
+    modoLabel: (modo) => tr(MODO_LABEL[modo] || 'plan.modo_label_com'),
+    preco: (modo, capital) => comEstado(modo, capital, precoTexto),
+    precoDe: (modo, capital) => comEstado(modo, capital, precoOriginalTexto),
+    descontoReal: (modo, capital) => descontoReal(capital, modo),
+    // valor de uma linha, pela regra do card: { valor, highlight, strike, antes, currency }
+    celula: (key, coluna, modo, capital) => comEstado(modo, capital, () => {
+      const linha = LINHAS.find((l) => l.key === key);
+      return linha ? valorCelula(key, obterCelula(key, linha.fonte), coluna) : null;
+    }),
+    checkout: (modo, capital) => comEstado(modo, capital, checkoutHref),
+    cupom: (modo) => (CAMP && CAMP.cupom) || PLAN_CUPOM[modo] || 'BLACK07',
+    // selo de desconto do card (só nos modos da campanha, como renderCampanha)
+    selo: (modo, capital) => {
+      if (!CAMP || !CAMP.modos.includes(modo)) return null;
+      const p = descontoReal(capital, modo);
+      if (!p) return null;
+      return TXT.seloCard ? String(tr(TXT.seloCard)).replace('{p}', p) : `${tr('camp.card_label')} • ${p}%`;
+    },
+    // "2 contas" + preço por conta (como renderContas)
+    contas: (modo, capital) => {
+      if (!CONTAS || !CONTAS.modos.includes(modo)) return null;
+      const n = Number(CONTAS.n) || 2;
+      const preco = parseBRL(comEstado(modo, capital, precoTexto));
+      return {
+        n: String(tr(TXT.contas || 'dobro.contas')).replace('{n}', n),
+        porConta: isFinite(preco) ? String(tr(TXT.porConta || 'dobro.por_conta')).replace('{v}', formatarUSD(preco / n)) : '',
+      };
+    },
+  });
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
