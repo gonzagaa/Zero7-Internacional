@@ -25,6 +25,10 @@
      destaque    selecionarPorPadrao: abre a seção no capital/modo alvo (e o
                  clique na tarja garante esse capital/modo em #plan);
                  destacarVisualmente: anel + selo "-XX%" no seletor de capital
+                 (seção antiga);
+                 destacarCard (padrão: ligado): na seção de planos B, o card
+                 do capital alvo fica em destaque (brilho, borda e o único
+                 botão verde). false = os cinco cards iguais, botões verdes
      modos       modos que exibem o selo de desconto no card
      black.modos planos da oferta especial: grupo de abas destacado e, com
                  black.card (padrão: ligado), o CARD ESPECIAL (fibra, fio,
@@ -72,6 +76,7 @@
         modo: 'com_ativacao',
         selecionarPorPadrao: true,
         destacarVisualmente: false,
+        destacarCard: false,              // a promoção vale para todos os capitais: nenhum card em destaque
       },
 
       modos: ['com_ativacao', 'sem_ativacao', 'liberty', 'funding_pass'],

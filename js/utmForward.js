@@ -9,7 +9,8 @@
      checkout, tanto os fixos do HTML quanto os montados por JS.
 
    O que NÃO faz (de propósito):
-   - Não repassa `lang` (interno do i18n) nem os parâmetros de cupom
+   - Não repassa `lang` (interno do i18n), `planos` (chave interna
+     ?planos=antigo, que mostra a seção de planos antiga) nem os parâmetros de cupom
      (coupon_code/coupon/cupom/cupon). O cupom de afiliado continua sendo
      tratado — e traduzido por idioma — em js/sectionPlanos.js.
    - Nunca sobrescreve um parâmetro que já exista no link de destino.
@@ -20,7 +21,7 @@
   'use strict';
 
   const STORAGE_KEY = 'z7_tracking_params';
-  const IGNORED = new Set(['lang', 'coupon_code', 'coupon', 'cupom', 'cupon']);
+  const IGNORED = new Set(['lang', 'planos', 'coupon_code', 'coupon', 'cupom', 'cupon']);
   const TARGET_HOSTS = new Set([
     'app.zero7trading.com',
     'membros.zero7trading.com',

@@ -30,45 +30,35 @@
 
   <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
-  <script src="../js/campanha.js?v=20261207-4"></script>
-  <!-- Planos v2 (teste das versões B e C da seção #plan; SPEC em _lab/planos-v2).
-       Só com ?planos=b ou ?planos=c: põe html.planos-v2 + planos-b|c, esconde a seção
-       atual e carrega css/sectionPlanosV2.css e js/sectionPlanosV2.js. Sem o parâmetro,
-       só lê a URL e sai. Se o JS novo não carregar ou não montar em 10s, desfaz tudo
-       e a seção atual volta (#plan nunca fica vazia). -->
+  <script src="../js/campanha.js?v=20261211-1"></script>
+  <!-- Planos: a versão B é a seção #plan padrão (SPEC em _lab/planos-v2/SPEC-B-final.md).
+       Este trecho síncrono põe html.planos-v2 antes do primeiro paint, a menos que a URL
+       tenha ?planos=antigo. O visual (css/sectionPlanosV2.css) entra pelo css/index.css e
+       só vale com a classe; o JS (js/sectionPlanosV2.js) vem com defer no fim da página.
+       Sem JavaScript a classe não existe e a seção antiga aparece. Se o JS da B não
+       carregar, der erro ou não montar em 10 s, Z7PlanosV2Desfazer tira a classe e a B,
+       e a seção antiga volta (#plan nunca fica vazia). -->
   <script>
     (function () {
       var v = '';
-      try { v = (new URLSearchParams(location.search).get('planos') || '').toLowerCase(); } catch (e) { return; }
-      if (v !== 'b' && v !== 'c') return;
-      var h = document.documentElement, d = document;
-      h.classList.add('planos-v2', 'planos-' + v);
-      var st = d.createElement('style');
-      st.textContent = 'html.planos-v2 #plan .mode-toggle,html.planos-v2 #plan .seg--capital,html.planos-v2 #plan .plan-card{display:none!important}';
-      d.head.appendChild(st);
-      var css = d.createElement('link');
-      css.rel = 'stylesheet';
-      css.href = '../css/sectionPlanosV2.css?v=20261210-1';
-      d.head.appendChild(css);
-      var feito = false;
+      try { v = (new URLSearchParams(location.search).get('planos') || '').toLowerCase(); } catch (e) {}
+      if (v === 'antigo') return;
+      var h = document.documentElement, feito = false;
+      h.classList.add('planos-v2');
       window.Z7PlanosV2Desfazer = function () {
         if (feito) return;
         feito = true;
         window.Z7PlanosV2Falhou = true;
-        h.classList.remove('planos-v2', 'planos-b', 'planos-c');
-        st.remove();
-        css.remove();
-        d.querySelectorAll('#plan .pv2, #plan .pv2-sr').forEach(function (n) { n.remove(); });
-        window.dispatchEvent(new Event('resize'));   /* a seção atual mede de novo card e seletores */
+        try { if (window.Z7PlanosV2Restaurar) window.Z7PlanosV2Restaurar(); } catch (e) {}
+      h.classList.remove('planos-v2', 'pv2-pronto');
+        var n = document.querySelectorAll('#plan .pv2, #plan .pv2-sr');
+        for (var i = 0; i < n.length; i++) n[i].parentNode.removeChild(n[i]);
+        window.dispatchEvent(new Event('resize'));   /* a seção antiga mede de novo card e seletores */
       };
-      var js = d.createElement('script');
-      js.src = '../js/sectionPlanosV2.js?v=20261210-1';
-      js.onerror = window.Z7PlanosV2Desfazer;
-      d.head.appendChild(js);
       setTimeout(function () { if (!window.Z7PlanosV2Montado) window.Z7PlanosV2Desfazer(); }, 10000);
     })();
   </script>
-  <link rel="stylesheet" href="../css/index.css?v=20261207-3">
+  <link rel="stylesheet" href="../css/index.css?v=20261211-1">
 
   <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -885,6 +875,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
         <!-- card + aviso do reset: mesma largura (ver .plan-stack em sectionPlanos.css) -->
         <div class="plan-stack">
+        <!-- esqueleto da versão B: reserva o espaço até ela montar (css/sectionPlanosV2.css) -->
+        <div class="pv2-esq" aria-hidden="true"><span class="pv2-esq__trilho"></span><span class="pv2-esq__linha"></span><span class="pv2-esq__cards"><span class="pv2-esq__card"></span><span class="pv2-esq__card"></span><span class="pv2-esq__card"></span><span class="pv2-esq__card"></span><span class="pv2-esq__card"></span></span></div>
         <div class="plan-card" data-capital="25k" data-mode="com_ativacao" data-aos="fade-up">
 
           <!-- Topo: faixa de duas colunas (lede à esquerda, CTA à direita) -->
@@ -1357,10 +1349,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <script src="../script/depoimentosModal.js?v=20261126-1"></script>
   <script src="../script/sectionBa.js?v=20261126-1"></script>
   <script src="../script/sectionFaq.js?v=20261126-1" defer></script>
-  <script src="../js/utmForward.js?v=20261126-1"></script>
+  <script src="../js/utmForward.js?v=20261210-1"></script>
   <script src="../js/menu.js?v=20261201-3" defer></script>
   <script src="../js/metaPixel.js?v=20261126-1"></script>
-  <script src="../js/sectionPlanos.js?v=20261210-1" defer></script>
+  <script src="../js/sectionPlanos.js?v=20261210-2" defer></script>
+  <script src="../js/sectionPlanosV2.js?v=20261211-1" defer onerror="window.Z7PlanosV2Desfazer &amp;&amp; window.Z7PlanosV2Desfazer()"></script>
   <script src="../js/campanhaTarja.js?v=20261207-1" defer></script>
   <script src="../js/campanhaNeve.js?v=20261207-2" defer></script>
 </body>

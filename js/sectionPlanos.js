@@ -1325,8 +1325,8 @@
 
   /* ============================================================
      API SOMENTE LEITURA — window.Z7Planos
-     Para js/sectionPlanosV2.js (teste das versões B e C, ativado só com
-     ?planos=b|c na URL). Reaproveita as MESMAS regras desta seção.
+     Para js/sectionPlanosV2.js (versão B, a seção de planos padrão;
+     ?planos=antigo mostra esta seção). Reaproveita as MESMAS regras desta seção.
      Só chama funções SÍNCRONAS DE LEITURA (nada de render*, nada
      assíncrono, nada que escreva no DOM). Onde a função já recebe modo e
      capital (descontoReal, capitaisPermitidos, capitalCompativelComModo),

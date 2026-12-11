@@ -190,7 +190,8 @@
     "card_desafio_titulo": "Challenge",
     "card_incubadora_titulo": "Funding",
     "card_desconto": "-{pct}%",
-    "valor_sem_limite": "Sem limite de dias"
+    "valor_sem_limite": "Sem limite de dias",
+    "indisponivel": "Indisponível"
   },
   "faq": {
     "titulo": "Central de Ajuda",
