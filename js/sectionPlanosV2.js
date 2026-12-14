@@ -82,7 +82,9 @@
   }
 
   /* ---------- pedaços ---------- */
+  // SPEC 5.2.4: as pílulas do caminho só quando há mais de um passo (no Funding Pass, só "Funding": somem)
   function caminhoHtml(o) {
+    if (o.fp && !o.temTaxa) return '';
     var s = '<div class="pv2-caminho">';
     if (!o.fp) s += '<span class="pv2-pilula">' + esc(t('plan.card_desafio_titulo')) + '</span><span class="pv2-seta" aria-hidden="true">›</span>';
     if (o.temTaxa) s += '<span class="pv2-pilula is-taxa">' + esc(t('plan.linha_taxa_ativacao')) + '</span><span class="pv2-seta" aria-hidden="true">›</span>';
@@ -459,6 +461,27 @@
     topo.txt = txt;
     cab.appendChild(faixa);
     textosTopo();
+    larguraCupom();
+  }
+  /* O código do cupom troca com o plano (RESTART07 ↔ ZERO7): reserva a largura
+     do mais longo para a caixa não mudar de tamanho ao trocar de plano. */
+  function larguraCupom() {
+    var code = topo && topo.faixa && topo.faixa.querySelector('.zbk__cupom .zbk__code');
+    if (!code) return;
+    var lista = [CAMP.cupom];
+    if (CAMP.cupons) Object.keys(CAMP.cupons).forEach(function (k) { lista.push(CAMP.cupons[k]); });
+    lista = lista.filter(function (c, i) { return c && lista.indexOf(c) === i; });
+    code.style.minWidth = '';
+    if (lista.length < 2) return;
+    var m = document.createElement('span');
+    m.className = code.className;
+    m.setAttribute('aria-hidden', 'true');
+    m.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;min-width:0;';
+    code.parentNode.appendChild(m);
+    var w = 0;
+    lista.forEach(function (c) { m.textContent = c; w = Math.max(w, m.getBoundingClientRect().width); });
+    code.parentNode.removeChild(m);
+    code.style.minWidth = Math.ceil(w) + 'px';
   }
   window.Z7PlanosV2Restaurar = function () {
     if (ioCena) { ioCena.disconnect(); ioCena = null; }
@@ -467,6 +490,8 @@
     if (!topo) return;
     topo.cab.classList.remove('pv2-topo');
     if (topo.faixa) {
+      var code = topo.faixa.querySelector('.zbk__cupom .zbk__code');
+      if (code) code.style.minWidth = '';
       topo.faixa.insertBefore(topo.oferta, topo.txt);
       topo.faixa.removeChild(topo.txt);
       if (topo.casa) topo.casa.insertBefore(topo.faixa, topo.depois && topo.depois.parentNode === topo.casa ? topo.depois : null);
@@ -511,12 +536,12 @@
       montarCena();
       root.addEventListener('click', aoClicar);
       root.addEventListener('keydown', aoTeclar);
-      var trocar = function () { try { montar(); } catch (e) { console.error('[planos B]', e); } };
+      var trocar = function () { try { montar(); larguraCupom(); } catch (e) { console.error('[planos B]', e); } };
       if (mq.addEventListener) mq.addEventListener('change', trocar); else mq.addListener(trocar);
       document.addEventListener('i18n:change', function () { trocar(); textosTopo(); });
       window.addEventListener('resize', function () { moverPilula(false); medirFestao(); igualarAltura(capDestaque()); });
       // as fontes mudam a altura das linhas: mede de novo quando chegam
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { alturaChave = ''; igualarAltura(capDestaque()); });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { alturaChave = ''; igualarAltura(capDestaque()); larguraCupom(); });
       document.querySelectorAll('[data-camp-ir]').forEach(function (a) { a.addEventListener('click', aoIrDaTarja); });
       html.classList.add('pv2-pronto');               // some o esqueleto
       window.Z7PlanosV2Montado = true;

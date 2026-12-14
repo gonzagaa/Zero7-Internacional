@@ -622,7 +622,7 @@ html.camp-tema-natal.camp-on #home .text > .z7-btnx:hover {
    SPEC: _lab/planos-v2/SPEC-B-natal.md · refs: ref-B-natal-*.dc.html
    É só uma camada: tudo sob html.camp-on.camp-tema-natal.planos-v2. A B
    cria os ganchos a partir do objeto da campanha (js/campanha.js):
-     .pv2-selo-extra  seloExtra { chave, modos } (--i0 primeiro modo, --n quantos)
+     .pv2-selo-extra  seloExtra { chave, modos } (desde 14/12 o Natal não desenha)
      .pv2-cena        neve.alvos com sel "#plan" (partículas, brilhos,
                       festão em trechos de 160 px, chão)
    e o "sem destaque" vem de destaque.destacarCard: false. Aqui só o desenho.
@@ -745,7 +745,7 @@ html.camp-on.camp-tema-natal.planos-v2 .pv2-cena {
 }
 
 /* ---------- topo: faixa com borda de bengala, azevinho antes do nome,
-   rótulo dourado, cupom tracejado em dourado (timer e copiar iguais) ---------- */
+   rótulo dourado, código do cupom em dourado (timer e copiar iguais) ---------- */
 html.camp-on.camp-tema-natal.planos-v2 section#plan .pv2-topo .zbk-faixa {
   border: 2px solid transparent;
   background:
@@ -764,31 +764,11 @@ html.camp-on.camp-tema-natal.planos-v2 section#plan .pv2-topo .zbk-faixa__azevin
   transform: translateY(-50%);
 }
 html.camp-on.camp-tema-natal.planos-v2 section#plan .pv2-topo .zbk-faixa__rot { white-space: nowrap; }
-html.camp-on.camp-tema-natal.planos-v2 section#plan .pv2-topo .zbk__cupom { border-color: #e9b949; background: #0f0f0f; }
-html.camp-on.camp-tema-natal.planos-v2 section#plan .pv2-topo .zbk__stub { border-left-color: #e9b949; }
+/* 5.2: o cupom é o chip sólido da B; no Natal, o dourado fica só no texto do código */
+html.camp-on.camp-tema-natal.planos-v2 section#plan .pv2-topo .zbk__code { color: #ffd27a; }
 
-/* ---------- etiqueta "Ganhe outro de presente" sobre os modos de seloExtra.modos ---------- */
-html.camp-on.camp-tema-natal.planos-v2 .pv2-selo-extra {
-  position: absolute;
-  z-index: 2;
-  top: -1.3rem;
-  left: calc(0.8rem + (var(--i0) + var(--n) / 2) * ((100% - 3.4rem) / 4) + (var(--i0) + var(--n) / 2 - 0.5) * 0.6rem);
-  transform: translateX(-50%);
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.6rem 1.1rem;
-  border-radius: 99rem;
-  background: #c8232c;
-  box-shadow: 0 0.8rem 2rem -0.8rem rgba(229, 72, 77, 0.9);
-  color: #fff;
-  font: 800 1rem/1 var(--tts), system-ui, sans-serif;
-  letter-spacing: 0.08rem;
-  text-transform: uppercase;
-  white-space: nowrap;
-  pointer-events: none;
-}
-.pv2-selo-extra__ic { width: 1.2rem; height: 1.2rem; flex: none; }
+/* 5.2 (14/12): no seletor da B o Natal não desenha mais a etiqueta (.pv2-selo-extra)
+   nem a moldura vermelha dos planos da oferta. O gancho seloExtra segue no JS. */
 
 /* ---------- cards: os cinco iguais (destacarCard: false no objeto) ---------- */
 /* selo de desconto e caixa "2 contas · 1 é presente" */
@@ -803,9 +783,7 @@ html.camp-on.camp-tema-natal.planos-v2 .pv2-contas {
 /* ícone de presente em traço (o tema troca o desenho; o símbolo #z7-presente fica para a seção antiga) */
 html.camp-on.camp-tema-natal.planos-v2 .pv2-contas__ic,
 html.camp-on.camp-tema-natal.planos-v2 .pv2-oferta__ic { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffd27a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='8' width='18' height='4' rx='1'/%3E%3Cpath d='M12 8v13'/%3E%3Cpath d='M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7'/%3E%3Cpath d='M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5'/%3E%3C/svg%3E") center / contain no-repeat; }
-html.camp-on.camp-tema-natal.planos-v2 .pv2-contas__ic use, html.camp-on.camp-tema-natal.planos-v2 .pv2-oferta__ic use,
-html.camp-on.camp-tema-natal.planos-v2 .pv2-selo-extra__ic use { display: none; }
-html.camp-on.camp-tema-natal.planos-v2 .pv2-selo-extra__ic { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='8' width='18' height='4' rx='1'/%3E%3Cpath d='M12 8v13'/%3E%3Cpath d='M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7'/%3E%3Cpath d='M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5'/%3E%3C/svg%3E") center / contain no-repeat; }
+html.camp-on.camp-tema-natal.planos-v2 .pv2-contas__ic use, html.camp-on.camp-tema-natal.planos-v2 .pv2-oferta__ic use { display: none; }
 html.camp-on.camp-tema-natal.planos-v2 .pv2-contas__por { color: #f0d9b0; }
 /* cupom do card como o da caixa da campanha (borda dourada tracejada) */
 html.camp-on.camp-tema-natal.planos-v2 .pv2-oferta__cupom { border-color: #e9b949; }
@@ -814,42 +792,11 @@ html.camp-on.camp-tema-natal.planos-v2 .pv2-oferta__cupom b { color: #ffd27a; }
 /* ---------- celular ---------- */
 @media (max-width: 767.98px) {
   html.camp-on.camp-tema-natal.planos-v2 section#plan { padding: 10.4rem 0 12.8rem; }
-  html.camp-on.camp-tema-natal.planos-v2 .pv2-grupo { gap: 1.6rem; }
-  html.camp-on.camp-tema-natal.planos-v2 .pv2-selo-extra { left: 50%; }
-  html.camp-on.camp-tema-natal.planos-v2:not(.pv2-pronto) section#plan .pv2-esq__cards { padding-top: 6.8rem; }
   .pv2-cena__chao {
     background:
       var(--pv2-pinheiro) left 14px bottom 26px / 40px 56px no-repeat,
       var(--pv2-pinheiro) right 18px bottom 22px / 32px 44px no-repeat,
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 120' preserveAspectRatio='none'%3E%3Cpath d='M0 70C180 20 360 90 560 60 760 30 900 80 1100 50c160-22 260 10 340-10v80H0Z' fill='rgba(245,245,245,.10)'/%3E%3Cpath d='M0 96c220-36 420 14 700-12 240-22 460 20 740-6v42H0Z' fill='rgba(245,245,245,.2)'/%3E%3C/svg%3E") 0 100% / 100% 100% no-repeat;
-  }
-}
-
-/* ---------- grupo da oferta "Ganhe outro de presente": moldura vermelha
-   juntando os modos de seloExtra.modos; a etiqueta fica pendurada na borda
-   de cima dela (sem texto novo: o desenho diz que vale para os dois) ---------- */
-html.camp-on.camp-tema-natal.planos-v2 .pv2-trilho.tem-selo-extra::before {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  top: 0.3rem;
-  bottom: 0.3rem;
-  left: calc(0.3rem + var(--i0) * ((100% - 3.4rem) / 4 + 0.6rem));
-  width: calc(var(--n) * ((100% - 3.4rem) / 4) + (var(--n) - 1) * 0.6rem + 1rem);
-  border: 1.5px solid rgba(229, 72, 77, 0.85);
-  border-radius: 2.5rem;
-  background: rgba(200, 35, 44, 0.08);
-  box-shadow: 0 0 1.8rem rgba(200, 35, 44, 0.28), inset 0 0 1.4rem rgba(200, 35, 44, 0.18);
-  pointer-events: none;
-}
-html.camp-on.camp-tema-natal.planos-v2 .pv2-trilho.tem-selo-extra .pv2-selo-extra { top: -1.1rem; }
-@media (max-width: 767.98px) {
-  /* 2×2: o grupo (Activation, Challenge, Liberty) não cabe numa moldura só;
-     cada modo da oferta ganha o mesmo contorno vermelho */
-  html.camp-on.camp-tema-natal.planos-v2 .pv2-trilho.tem-selo-extra::before { display: none; }
-  html.camp-on.camp-tema-natal.planos-v2 .pv2-trilho__item.is-oferta {
-    border-radius: 2rem;
-    box-shadow: inset 0 0 0 1.5px rgba(229, 72, 77, 0.85), 0 0 1.4rem rgba(200, 35, 44, 0.22);
   }
 }
 
@@ -863,6 +810,8 @@ html.camp-on.camp-tema-natal.planos-v2 section#plan .pv2-camp-frase { text-wrap:
 @media (max-width: 767.98px) {
   html.camp-on.camp-tema-natal.planos-v2 section#plan .pv2-topo .zbk-faixa { padding: 1.2rem 1.2rem 1.2rem 1.4rem; }
   html.camp-on.camp-tema-natal.planos-v2 section#plan .pv2-camp-l1 { flex-wrap: wrap; row-gap: 0.4rem; }
+  /* a oferta longa quebra no celular estreito em vez de passar da borda da caixa */
+  html.camp-on.camp-tema-natal.planos-v2 section#plan .pv2-camp-l1 .zbk-faixa__oferta { white-space: normal; text-wrap: balance; }
 }
 /* ---------- pausas: aba oculta (camp-pausa) e seção fora da tela (#plan.pv2-fora) ---------- */
 html.camp-pausa .pv2-cena *, html.camp-pausa .pv2-cena *::before, html.camp-pausa .pv2-cena *::after,
