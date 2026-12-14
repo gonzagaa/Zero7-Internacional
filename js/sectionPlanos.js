@@ -566,13 +566,27 @@
     funding_pass: 'BLACK07',
     liberty:      'BLACK07',
   };
+  // com campanha no ar, o código vem do objeto da campanha (js/campanha.js):
+  // CAMP.cupons[modo] (cupom por plano) ou CAMP.cupom (um para todos)
+  function cupomDo(modo) {
+    return (CAMP && ((CAMP.cupons && CAMP.cupons[modo]) || CAMP.cupom)) || PLAN_CUPOM[modo] || 'BLACK07';
+  }
   function renderCupom() {
     if (!refs.cardCupom) return;
-    // com campanha no ar, o código vem do objeto da campanha (js/campanha.js)
-    const code = (CAMP && CAMP.cupom) || PLAN_CUPOM[state.modo] || 'BLACK07';
     const t = tr('plan.cupom_prefixo');
     const prefixo = t && t !== 'plan.cupom_prefixo' ? t : 'Use o cupom:';
-    refs.cardCupom.innerHTML = `${prefixo} <b>${code}</b>`;
+    refs.cardCupom.innerHTML = `${prefixo} <b>${cupomDo(state.modo)}</b>`;
+    renderRestart();
+  }
+  // linha discreta "Restart incluso" (CAMP.restart { chave, modos }), logo
+  // abaixo do cupom. Fora dos modos ela fica vazia mas ocupa o lugar (a
+  // altura do card é travada na maior combinação: travarAltura).
+  function renderRestart() {
+    if (!refs.cardRestart) return;
+    const on = RESTART.modos.includes(state.modo);
+    refs.cardRestart.classList.toggle('is-on', on);
+    refs.cardRestart.setAttribute('aria-hidden', on ? 'false' : 'true');
+    refs.cardRestart.textContent = tr(RESTART.chave);
   }
 
   /* ============================================================
@@ -603,6 +617,8 @@
   const LACRE = Object.assign({ svg: '#z7-lacre', marca: '' }, (CAMP && CAMP.lacre) || {});
   // "Compre 1, leve 2": n contas ao lado do preço + preço por conta
   const CONTAS = (CAMP && CAMP.contas && Array.isArray(CAMP.contas.modos)) ? CAMP.contas : null;
+  // "Restart incluso": linha discreta no card nesses modos
+  const RESTART = (CAMP && CAMP.restart && Array.isArray(CAMP.restart.modos) && CAMP.restart.chave) ? CAMP.restart : null;
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
   // <svg viewBox="0 0 120 120"><use href="#z7-lacre"/></svg> (símbolo definido na tarja)
@@ -966,6 +982,10 @@
 
     if (BLACK.length) montarBlack();
     if (CONTAS) montarContas();
+    if (RESTART && refs.cardCupom) {
+      refs.cardRestart = el('span', 'plan-card__restart', { 'aria-hidden': 'true' });
+      refs.cardCupom.after(refs.cardRestart);
+    }
     if (PRESENTE) montarPresente();
   }
 
@@ -1369,7 +1389,9 @@
       return linha ? valorCelula(key, obterCelula(key, linha.fonte), coluna) : null;
     }),
     checkout: (modo, capital) => comEstado(modo, capital, checkoutHref),
-    cupom: (modo) => (CAMP && CAMP.cupom) || PLAN_CUPOM[modo] || 'BLACK07',
+    cupom: (modo) => cupomDo(modo),
+    // linha "Restart incluso" do card (CAMP.restart), ou null fora dos modos
+    restart: (modo) => (RESTART && RESTART.modos.includes(modo)) ? tr(RESTART.chave) : null,
     // selo de desconto do card (só nos modos da campanha, como renderCampanha)
     selo: (modo, capital) => {
       if (!CAMP || !CAMP.modos.includes(modo)) return null;

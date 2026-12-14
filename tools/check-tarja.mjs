@@ -9,7 +9,9 @@
    2. O número escrito no HTML (data-camp-num="ate") é o mesmo de
       js/campanha.js (pct.ate) — o 1º paint não pode mostrar outro número.
    3. A copy é verdade: "ATÉ X% OFF" -> X é o MAIOR desconto real do
-      data/planos.json; "X% OFF em todos os planos" -> TODOS estão em X.
+      data/planos.json; "X% OFF em todos os planos" -> TODOS estão em X;
+      com pct.modos ("X% OFF no Activation, Challenge e Liberty") -> todos
+      os planos desses modos estão em X.
 
    Uso:   node tools/check-tarja.mjs
    Saída: 0 = tudo certo · 1 = algo diverge (diferença só de CRLF/LF é ignorada)
@@ -67,11 +69,17 @@ else console.log(`✓ HTML e js/campanha.js dizem o mesmo número: ${C.pct.ate}%
 // 3. A copy é verdade frente ao data/planos.json:
 //    - com "Até" (data-i18n="camp.ate" nos blocos): X = MAIOR desconto real
 //    - sem "Até" ("X% OFF em todos os planos"): TODOS os planos estão em X
+//    - com pct.modos ("X% OFF no Activation, Challenge e Liberty"): TODOS os
+//      planos desses modos estão em X, e a copy "em todos os planos" não aparece
 const P = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/planos.json'), 'utf8'));
 const num = (x) => parseFloat(String(x).replace(/[^0-9,]/g, '').replace(',', '.'));
+const CHAVE = { com_ativacao: 'comAtivacao', sem_ativacao: 'semAtivacao', funding_pass: 'fundingPass', liberty: 'liberty' };
+const MODOS_PCT = Array.isArray(C.pct.modos) && C.pct.modos.length ? C.pct.modos.map((m) => CHAVE[m]) : Object.values(CHAVE);
+const blocosTxt = Object.values(html).join('\n');
+if (C.pct.modos && blocosTxt.includes('data-i18n="camp.todos"')) erro('pct.modos definido, mas os blocos ainda dizem "em todos os planos" (camp.todos).');
 let max = 0, min = 100, onde = '', ondeMin = '';
 for (const [cap, c] of Object.entries(P.capitais))
-  for (const k of ['comAtivacao', 'semAtivacao', 'fundingPass', 'liberty']) {
+  for (const k of MODOS_PCT) {
     if (!c.precos[k]) continue;
     const p = Math.round((1 - num(c.precos[k]) / num(c.precos[k + 'De'])) * 100);
     if (p > max) { max = p; onde = `${k} ${cap}`; }
@@ -82,7 +90,9 @@ if (comAte) {
   if (max !== C.pct.ate) erro(`"ATÉ ${C.pct.ate}% OFF" não bate com o planos.json: o maior desconto real é ${max}% (${onde}).`);
   else console.log(`✓ "ATÉ ${C.pct.ate}% OFF" confere: maior desconto real do planos.json = ${max}% (${onde}).`);
 } else if (min !== C.pct.ate || max !== C.pct.ate) {
-  erro(`"${C.pct.ate}% OFF em todos os planos" não é verdade: o desconto real vai de ${min}% (${ondeMin}) a ${max}% (${onde}).`);
+  erro(`"${C.pct.ate}% OFF ${C.pct.modos ? 'em ' + MODOS_PCT.join(', ') : 'em todos os planos'}" não é verdade: o desconto real vai de ${min}% (${ondeMin}) a ${max}% (${onde}).`);
+} else if (C.pct.modos) {
+  console.log(`✓ "${C.pct.ate}% OFF" em ${MODOS_PCT.join(', ')} confere: todos esses planos do planos.json estão em ${C.pct.ate}%.`);
 } else {
   console.log(`✓ "${C.pct.ate}% OFF em todos os planos" confere: todos os planos do planos.json estão em ${C.pct.ate}%.`);
 }

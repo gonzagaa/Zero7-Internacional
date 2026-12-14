@@ -442,6 +442,7 @@ html.camp-on {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #4a4a4a;
+  white-space: nowrap;
 }
 .zbk-faixa__timer { font-size: 2.2rem; line-height: 1; color: #0b0b0b; }
 .zbk-faixa__timer .zbk__d { height: 1.1em; line-height: 1.1em; width: 0.72em; }
@@ -510,6 +511,12 @@ html.camp-on {
 }
 .zbk__cupom.is-copied .zbk__stub-ic { opacity: 0; }
 .zbk__cupom.is-copied .zbk__stub-ok { opacity: 1; transform: none; }
+/* cupom do plano na tela e, embaixo, pequeno, o cupom do Funding Pass */
+.zbk-faixa__cupons { justify-self: end; display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; }
+.zbk-faixa__fp { font-size: 1.05rem; font-weight: 600; letter-spacing: 0.02em; line-height: 1.2; color: #4a4a4a; white-space: nowrap; }
+.zbk-faixa__fp b { font-weight: 800; letter-spacing: 0.06em; color: #0b0b0b; }
+/* o letreiro: "Funding Pass com o cupom ZERO7" (mesma tipografia da frase) */
+.zbk__fp { flex: none; white-space: nowrap; }
 
 /* < 1080 a seção de planos vira uma coluna estreita (layout de celular):
    oferta centralizada em cima; timer e cupom lado a lado embaixo */
@@ -524,13 +531,19 @@ html.camp-on {
     padding-bottom: 1.2rem;
   }
   .zbk-faixa__oferta { grid-area: o; justify-self: center; flex-direction: row; gap: 0.3em; font-size: 1.6rem; }
+  html:not(.planos-v2) .zbk-faixa__oferta { flex-wrap: wrap; justify-content: center;
+    row-gap: 0.15em; white-space: normal; text-align: center; text-wrap: balance; }
   .zbk-faixa__gold { align-self: auto; }
   .zbk-faixa__relogio { grid-area: t; align-items: flex-start; gap: 0.3rem; }
   .zbk-faixa__rot { font-size: 0.85rem; }
   .zbk-faixa__timer { font-size: 1.8rem; }
+  .zbk-faixa__cupons { grid-area: c; }
   .zbk__cupom { grid-area: c; height: 4rem; padding-left: 1.1rem; gap: 0.7rem; }
   .zbk__code { font-size: 1.5rem; }
   .zbk__stub { width: 3.6rem; }
+}
+@media (max-width: 419.98px) {
+  html:not(.planos-v2) .zbk-faixa .zbk__cupom-rot { display: none; }   /* timer + cupom + nota do Funding Pass cabem lado a lado */
 }
 @media (max-width: 359.98px) {
   .zbk-faixa__oferta { font-size: 1.35rem; }
@@ -953,6 +966,20 @@ html.camp-on {
 .camp-on .plan-card.is-black .plan-card__badge {
   border: 1px solid transparent;
   background: linear-gradient(180deg, #141414, #070707) padding-box, var(--camp-grad-ouro) border-box;
+}
+/* "Restart incluso" (CAMP.restart): linha discreta abaixo do cupom, só nos
+   modos da oferta (a altura do card já é travada na maior combinação) */
+.plan-card__restart { display: none; }
+.camp-on .plan-card__restart.is-on {
+  display: block;
+  align-self: center;
+  max-width: 28rem;
+  margin-top: 0.6rem;
+  font-size: 1.1rem;
+  line-height: 1.45;
+  color: #a3a3a3;
+  text-align: center;
+  text-wrap: balance;
 }
 .camp-on .plan-card.is-black .plan-card__cupom {
   border: 1px solid transparent;

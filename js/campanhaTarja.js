@@ -11,7 +11,8 @@
      não conta (texto em movimento).
    - Letreiro: CSS puro (trilho com 8 grupos iguais anda meio trilho e
      recomeça). Aqui só liberamos o trilho quando as fontes chegam.
-   - Cupom (só na faixa): copia o código e mostra "Copiado!".
+   - Cupom (só na faixa): mostra e copia o cupom do plano que está na tela
+     em #plan (C.cupons[modo], ou C.cupom) e mostra "Copiado!".
    - Animações pausam com a aba oculta e quando a tarja/faixa sai da tela.
    - A tarja inteira é um link para #plan: com CAMP.destaque.selecionarPorPadrao
      ligado, o clique também seleciona o modo e o capital destacados.
@@ -31,15 +32,33 @@
     catch (_) { return fb; }
   }
 
-  /* ---------- números e código vindos do objeto da campanha ---------- */
+  /* ---------- números e código vindos do objeto da campanha ----------
+     data-camp-code           cupom principal (C.cupom)
+     data-camp-code="<modo>"  cupom desse plano (C.cupons[modo])
+     data-camp-code="plano"   cupom do plano que está na tela em #plan */
+  function cupomDo(modo) { return (modo && C.cupons && C.cupons[modo]) || C.cupom; }
+  // plano selecionado em #plan: seção B (aba pressionada) ou seção antiga (aba ativa)
+  function modoNaTela() {
+    var b = document.documentElement.classList.contains('pv2-pronto') && $('#plan .pv2-trilho__item[aria-pressed="true"]');
+    if (b) return b.getAttribute('data-modo');
+    var a = $('#plan .mode-toggle [data-mode].is-active');
+    return a ? a.getAttribute('data-mode') : null;
+  }
+  function cupomNaTela() { return cupomDo(modoNaTela()); }
   function sincronizar() {
     $$('[data-camp-num]').forEach(function (el) {
       if (el._contando) return;
       var v = C.pct[el.getAttribute('data-camp-num')];
       if (v != null && el.textContent !== String(v)) el.textContent = v;
     });
+    var naTela = cupomNaTela();
     $$('[data-camp-code]').forEach(function (el) {
-      if (el.textContent !== C.cupom) el.innerHTML = String(C.cupom).replace(/0/g, '<span class="z0">0</span>');
+      var q = el.getAttribute('data-camp-code');
+      var code = q === 'plano' ? naTela : (q ? cupomDo(q) : C.cupom);
+      if (el.textContent !== code) el.innerHTML = String(code).replace(/0/g, '<span class="z0">0</span>');
+    });
+    $$('[data-camp-cupom]').forEach(function (btn) {
+      btn.setAttribute('aria-label', String(tr((C.textos && C.textos.cupomAria) || 'natal.cupom_aria', 'Copiar o cupom {c}')).replace('{c}', naTela));
     });
   }
 
@@ -112,12 +131,14 @@
   }
   function ligarCupom() {
     $$('[data-camp-cupom]').forEach(function (btn) {
-      var sr = btn.parentNode.querySelector('.zbk__sr'), t = null;
+      var caixa = btn.closest('.zbk-faixa, .zbk') || btn.parentNode;
+      var sr = caixa.querySelector('.zbk__sr'), t = null;
       btn.addEventListener('click', function () {
-        copiar(C.cupom).then(function (ok) {
+        var code = cupomNaTela();                          // o cupom do plano que está na tela
+        copiar(code).then(function (ok) {
           if (!ok) return;
           btn.classList.add('is-copied');
-          if (sr) sr.textContent = tr((C.textos && C.textos.copiadoSr) || 'camp.copiado_sr', 'Cupom ' + C.cupom + ' copiado');
+          if (sr) sr.textContent = String(tr((C.textos && C.textos.copiadoSr) || 'camp.copiado_sr', 'Cupom {c} copiado')).replace('{c}', code);
           clearTimeout(t);
           t = setTimeout(function () { btn.classList.remove('is-copied'); if (sr) sr.textContent = ''; }, 1800);
         });
@@ -185,6 +206,13 @@
     ligarCupom();
     ligarPausas();
     ligarCta();
+    // trocar de plano em #plan (clique ou setas) troca o cupom da faixa
+    var plan = $('#plan');
+    if (plan && C.cupons) {
+      var depois = function () { setTimeout(sincronizar, 0); };
+      plan.addEventListener('click', depois);
+      plan.addEventListener('keydown', depois);
+    }
     document.addEventListener('i18n:change', function () {
       sincronizar();
       timers.forEach(function (el) { el._min = null; });

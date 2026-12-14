@@ -131,10 +131,13 @@ html.camp-tema-natal .zbk__cupom-l::before {     /* furinho da etiqueta */
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85);
 }
 html.camp-tema-natal .zbk__cupom-l b { background: none; color: #fff; -webkit-text-fill-color: #fff; font-size: 16px; }
+/* "Funding Pass com o cupom ZERO7": como a frase, sem itálico, com o código em destaque */
+html.camp-tema-natal .zbk__fp { font-size: 15px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #fff; }
+html.camp-tema-natal .zbk__fp b { font-weight: 800; letter-spacing: 0.08em; }
 @media (max-width: 767.98px) {
   html.camp-tema-natal .zbk__ouro { font-size: 20px; }
   .zbk__presente { width: 24px; height: 24px; }
-  html.camp-tema-natal .zbk__pilar, .zbk__frase { font-size: 13px; }
+  html.camp-tema-natal .zbk__pilar, .zbk__frase, html.camp-tema-natal .zbk__fp { font-size: 13px; }
   html.camp-tema-natal .zbk__cupom-l { padding: 4px 10px 4px 18px; }
   html.camp-tema-natal .zbk__cupom-l::before { left: 6px; }
   html.camp-tema-natal .zbk__cupom-l b { font-size: 14px; }
@@ -530,6 +533,11 @@ html.camp-tema-natal .plan-card.is-presente .plan-card__cval--challenge { backgr
   .pz-laco { top: -5.8rem; width: 10rem; height: 7rem; margin-left: -5rem; }
   .pz-etiqueta { left: calc(50% + 3rem); top: -3.4rem; font-size: 1.05rem; padding: 0.45rem 0.9rem 0.45rem 1.7rem; }
   .pz-etiqueta::after { width: 2.4rem; }
+}
+@media (max-width: 560px) {                        /* "Seu presente: 1 Restart grátis" quebra em 2 linhas dentro da metade do card */
+  .pz-etiqueta { white-space: normal; max-width: calc(50% - 4.4rem); line-height: 1.15; text-wrap: balance; }
+}
+@media (max-width: 768px) {
   .pz-neve--1 { width: 12rem; height: 1.6rem; top: -0.75rem; }
   .pz-neve--2 { width: 8rem; height: 1.4rem; top: -0.65rem; right: 4%; }
   .pz-confete { top: -2.8rem; }
@@ -604,7 +612,8 @@ html.camp-tema-natal.camp-on #home .text > .z7-btnx:hover {
   .pz-fita::after, .pz-laco, .pz-etiqueta, .camp-bokeh i, .natal-luzes i, .natal-guirlanda .gl { animation: none !important; }
   .pz-fita::after { display: none; }
   .natal-luzes i, .natal-guirlanda .gl { opacity: 1; }
-  .zbk__grupo .zbk__presente, .zbk__grupo .zbk__sep--frase, .zbk__grupo .zbk__frase { display: none; }
+  .zbk__grupo .zbk__presente, .zbk__grupo .zbk__sep--frase, .zbk__grupo .zbk__frase,
+  .zbk__grupo .zbk__sep--fp, .zbk__grupo .zbk__fp { display: none; }
 }
 
 
@@ -792,11 +801,15 @@ html.camp-on.camp-tema-natal.planos-v2 .pv2-contas {
   animation: pv2NatalBrilho 3.8s ease-in-out infinite;
 }
 /* ícone de presente em traço (o tema troca o desenho; o símbolo #z7-presente fica para a seção antiga) */
-html.camp-on.camp-tema-natal.planos-v2 .pv2-contas__ic { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffd27a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='8' width='18' height='4' rx='1'/%3E%3Cpath d='M12 8v13'/%3E%3Cpath d='M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7'/%3E%3Cpath d='M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5'/%3E%3C/svg%3E") center / contain no-repeat; }
-html.camp-on.camp-tema-natal.planos-v2 .pv2-contas__ic use,
+html.camp-on.camp-tema-natal.planos-v2 .pv2-contas__ic,
+html.camp-on.camp-tema-natal.planos-v2 .pv2-oferta__ic { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffd27a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='8' width='18' height='4' rx='1'/%3E%3Cpath d='M12 8v13'/%3E%3Cpath d='M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7'/%3E%3Cpath d='M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5'/%3E%3C/svg%3E") center / contain no-repeat; }
+html.camp-on.camp-tema-natal.planos-v2 .pv2-contas__ic use, html.camp-on.camp-tema-natal.planos-v2 .pv2-oferta__ic use,
 html.camp-on.camp-tema-natal.planos-v2 .pv2-selo-extra__ic use { display: none; }
 html.camp-on.camp-tema-natal.planos-v2 .pv2-selo-extra__ic { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='8' width='18' height='4' rx='1'/%3E%3Cpath d='M12 8v13'/%3E%3Cpath d='M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7'/%3E%3Cpath d='M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5'/%3E%3C/svg%3E") center / contain no-repeat; }
 html.camp-on.camp-tema-natal.planos-v2 .pv2-contas__por { color: #f0d9b0; }
+/* cupom do card como o da caixa da campanha (borda dourada tracejada) */
+html.camp-on.camp-tema-natal.planos-v2 .pv2-oferta__cupom { border-color: #e9b949; }
+html.camp-on.camp-tema-natal.planos-v2 .pv2-oferta__cupom b { color: #ffd27a; }
 
 /* ---------- celular ---------- */
 @media (max-width: 767.98px) {
@@ -831,13 +844,12 @@ html.camp-on.camp-tema-natal.planos-v2 .pv2-trilho.tem-selo-extra::before {
 }
 html.camp-on.camp-tema-natal.planos-v2 .pv2-trilho.tem-selo-extra .pv2-selo-extra { top: -1.1rem; }
 @media (max-width: 767.98px) {
-  /* 2×2: os dois primeiros modos são a primeira linha */
-  html.camp-on.camp-tema-natal.planos-v2 .pv2-trilho.tem-selo-extra::before {
-    left: 0.3rem;
-    width: calc(100% - 0.6rem);
-    bottom: auto;
-    height: calc((100% - 2.2rem) / 2 + 1rem);
-    border-radius: 2.3rem;
+  /* 2×2: o grupo (Activation, Challenge, Liberty) não cabe numa moldura só;
+     cada modo da oferta ganha o mesmo contorno vermelho */
+  html.camp-on.camp-tema-natal.planos-v2 .pv2-trilho.tem-selo-extra::before { display: none; }
+  html.camp-on.camp-tema-natal.planos-v2 .pv2-trilho__item.is-oferta {
+    border-radius: 2rem;
+    box-shadow: inset 0 0 0 1.5px rgba(229, 72, 77, 0.85), 0 0 1.4rem rgba(200, 35, 44, 0.22);
   }
 }
 

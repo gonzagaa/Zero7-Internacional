@@ -19,9 +19,16 @@
                  (a campanha só sai do ar com desligada: true)
      timerFim    (opcional) fim fixo do cronômetro; sem ela (ou depois dela)
                  o cronômetro conta até a meia-noite local de cada dia
-     cupom       um código só (tarja, faixa, hero e card)
-     pct.ate     número da copy "X% OFF em todos os planos" (conferido contra
-                 o data/planos.json por tools/check-tarja.mjs)
+     cupom       código principal (tarja, hero, faixa)
+     cupons      (opcional) { modo: código }: cupom por plano. O card mostra o
+                 do plano e o copiar da faixa copia o do plano na tela.
+                 Sem ela, vale cupom para todos.
+     pct.ate     número da copy "X% OFF ..." (conferido contra o
+                 data/planos.json por tools/check-tarja.mjs)
+     pct.modos   (opcional) os planos em que vale pct.ate ("X% OFF no
+                 Activation, Challenge e Liberty"); sem ela, todos os planos
+     icone       (opcional) símbolo do ícone de presente (selo das abas, card)
+     restart     (opcional) { chave, modos }: linha discreta no card desses planos
      destaque    selecionarPorPadrao: abre a seção no capital/modo alvo (e o
                  clique na tarja garante esse capital/modo em #plan);
                  destacarVisualmente: anel + selo "-XX%" no seletor de capital
@@ -68,8 +75,13 @@
       // quando entrar a próxima oferta. O timer conta até a meia-noite e
       // reinicia todo dia (sem timerFim).
       fim: null,
-      cupom: 'ZERO7',
-      pct: { ate: 80 },
+      // Oferta Restart (14/12/2026): 80% OFF + 1 Restart grátis no Activation,
+      // Challenge e Liberty com RESTART07; o Funding Pass tem desconto próprio
+      // (o selo é sempre calculado do planos.json) com ZERO7, sem Restart.
+      cupom: 'RESTART07',                 // cupom principal (letreiro, hero, faixa)
+      cupons: { com_ativacao: 'RESTART07', sem_ativacao: 'RESTART07', liberty: 'RESTART07', funding_pass: 'ZERO7' },
+      pct: { ate: 80, modos: ['com_ativacao', 'sem_ativacao', 'liberty'] },
+      icone: '#z7-presente',
 
       destaque: {
         capital: '50k',
@@ -81,13 +93,15 @@
 
       modos: ['com_ativacao', 'sem_ativacao', 'liberty', 'funding_pass'],
 
-      // A mesma oferta da Em Dobro (2x1 no Activation e no Challenge), com a
-      // segunda conta comunicada como PRESENTE da Zero7.
-      black: { modos: ['com_ativacao', 'sem_ativacao'], card: false },
-      contas: { modos: ['com_ativacao', 'sem_ativacao'], n: 2, icone: '#z7-presente' },
-      seloExtra: { chave: 'natal.grupo', modos: ['com_ativacao', 'sem_ativacao'] },
+      // O Restart é o presente de Natal da Zero7: uma segunda chance.
+      black: { modos: ['com_ativacao', 'sem_ativacao', 'liberty'], card: false },
+      seloExtra: { chave: 'natal.restart', modos: ['com_ativacao', 'sem_ativacao', 'liberty'] },
+      // linha discreta no card desses planos
+      restart: { chave: 'natal.restart_linha', modos: ['com_ativacao', 'sem_ativacao', 'liberty'] },
+      // 2x1 desligado (oferta anterior). Para reaproveitar, volte com:
+      // contas: { modos: ['com_ativacao', 'sem_ativacao'], n: 2, icone: '#z7-presente' },
       // card = presente (moldura de papel, fita, laço com etiqueta, neve no topo)
-      presente: { modos: ['com_ativacao', 'sem_ativacao'], laco: '#z7-laco', etiqueta: 'natal.etiqueta' },
+      presente: { modos: ['com_ativacao', 'sem_ativacao', 'liberty'], laco: '#z7-laco', etiqueta: 'natal.etiqueta_restart' },
       // neve (canvas) — js/campanhaNeve.js. Máx. ~60 flocos no desktop e ~25
       // no celular, somando as áreas. tom: "escuro" = flocos brancos;
       // "claro" = flocos brancos com contorno (fundo claro da seção).
@@ -99,13 +113,13 @@
       },
 
       textos: {
-        grupo: ['natal.grupo'],
-        lacre: 'natal.grupo',
-        sr: 'natal.grupo',
+        grupo: ['natal.restart'],
+        lacre: 'natal.restart',
+        sr: 'natal.restart',
         seloCard: 'dobro.selo_card',
-        copiadoSr: 'dobro.copiado_sr',
-        contas: 'natal.contas',
-        porConta: 'dobro.por_conta',
+        copiadoSr: 'natal.copiado_sr',    // "{c}" = cupom copiado
+        cupomAria: 'natal.cupom_aria',    // "{c}" = cupom do plano na tela
+        frase: 'natal.hero_restart',      // 2ª linha da caixa da campanha na seção B
       },
 
       // VERMELHO natalino é a cor principal; verde-pinheiro escuro secundário

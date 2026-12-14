@@ -66,6 +66,9 @@
       contr: cel('contratos', fp ? 'incubadora' : 'desafio'),
       preco: ok ? A.preco(m, c) : '—', de: ok ? A.precoDe(m, c) : '', selo: ok ? A.selo(m, c) : null,
       contas: ok ? A.contas(m, c) : null, href: ok ? A.checkout(m, c) : null,
+      // com campanha: o cupom do plano (CAMP.cupons) e a linha "Restart incluso" (CAMP.restart)
+      cupom: (CAMP && CAMP.ativa) ? A.cupom(m) : null,
+      restart: (CAMP && CAMP.ativa && A.restart) ? A.restart(m) : null,
       ch: VIS.map(function (k) {
         var v = k === 'taxaAtivacao' ? taxa : cel(k, 'desafio');
         return { k: t(LINHA[k]), v: v, cls: v === '—' ? 'is-traco' : (k === 'taxaAtivacao' ? 'is-taxa' : '') };
@@ -92,6 +95,18 @@
     return '<div class="pv2-k"><span class="pv2-k__t">' + esc(t(o.fp ? 'plan.card_incubadora_titulo' : 'plan.card_desafio_titulo')) + '</span>' +
       L.map(function (l) { return '<div class="pv2-k__i"><span>' + esc(l.k) + '</span><b class="' + l.cls + '">' + esc(l.v) + '</b></div>'; }).join('') +
       '</div>';
+  }
+  /* campanha no card: "Use o cupom: X" (o cupom do plano) e, nos planos da
+     oferta, a linha discreta "Restart incluso" com o ícone de presente */
+  function ofertaHtml(o) {
+    if (!o.cupom) return '';
+    var s = '<div class="pv2-oferta"><span class="pv2-oferta__cupom">' + esc(t('plan.cupom_prefixo')) + ' <b>' + esc(o.cupom) + '</b></span>';
+    if (o.restart) {
+      s += '<span class="pv2-oferta__restart">' +
+        (ICONE ? '<svg class="pv2-oferta__ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="' + esc(ICONE) + '"/></svg>' : '') +
+        '<span>' + esc(o.restart) + '</span></span>';
+    }
+    return s + '</div>';
   }
   /* Funding no clique (SPEC 6.5): direto a lista, sem abas nem etiqueta */
   function detalhesHtml(o, aberto) {
@@ -134,7 +149,7 @@
       '<div class="pv2-card__conteudo"' + (o.ok ? '' : ' inert aria-hidden="true"') + '>' +
         '<div class="pv2-precos"><span class="pv2-preco"' + (o.ok ? ' aria-label="' + esc(precoAria) + '"' : '') + '>' + esc(o.preco) + '</span>' +
           (o.de ? '<span class="pv2-precos__lado" aria-hidden="true"><span class="pv2-de">' + esc(o.de) + '</span>' + (o.selo ? '<span class="pv2-selo">' + esc(o.selo) + '</span>' : '') + '</span>' : '') +
-        '</div>' + contas +
+        '</div>' + contas + ofertaHtml(o) +
         faseHtml(o) +
         '<div class="pv2-acoes">' + cta + mais + '</div>' +
         (o.fp ? '' : detalhesHtml(o, aberto)) +
@@ -208,7 +223,9 @@
     trilho.setAttribute('role', 'group');
     trilho.setAttribute('aria-label', t('plan.aria_modo'));
     trilho.innerHTML = '<span class="pv2-trilho__pilula" aria-hidden="true"></span>' + MODOS.map(function (m) {
-      return '<button type="button" class="pv2-trilho__item" data-modo="' + esc(m) + '" aria-pressed="' + (m === st.modo) + '">' + esc(A.modoNome(m)) + '</button>';
+      // is-oferta: modos do selo extra (o tema marca cada um quando o grupo não cabe numa moldura só)
+      var of = SELO && (SELO.modos || []).indexOf(m) >= 0 ? ' is-oferta' : '';
+      return '<button type="button" class="pv2-trilho__item' + of + '" data-modo="' + esc(m) + '" aria-pressed="' + (m === st.modo) + '">' + esc(A.modoNome(m)) + '</button>';
     }).join('') + seloExtraHtml();
     // os mesmos --i0/--n no trilho: o tema pode marcar o grupo de modos do selo extra
     var se = trilho.querySelector('.pv2-selo-extra');
@@ -230,9 +247,10 @@
     p.style.height = sel.offsetHeight + 'px';
     p.style.transform = 'translate(' + sel.offsetLeft + 'px, ' + sel.offsetTop + 'px)';
   }
+  // destaque.destacarCard: false (objeto da campanha) = nenhum card em destaque, todos os botões verdes
+  function capDestaque() { return (FEAT && FEAT.destacarCard !== false) ? FEAT.capital : null; }
   function renderB(animar) {
-    // destaque.destacarCard: false (objeto da campanha) = nenhum card em destaque, todos os botões verdes
-    var m = st.modo, capD = (FEAT && FEAT.destacarCard !== false) ? FEAT.capital : null;
+    var m = st.modo, capD = capDestaque();
     var blocos = CAPS.map(function (c) { return info(m, c); });
     var ref = blocos[0];
     var anim = animar && !reduz.matches ? ' is-anim' : '';
@@ -249,7 +267,35 @@
     }
     corpo.innerHTML = s;
     trilha = null;
+    igualarAltura(capD);
     if (celular) ligarCarrossel();
+  }
+
+  /* Mesma altura de card em todas as abas (como travarAltura da seção
+     antiga): monta os cards de cada plano numa cópia invisível da grade,
+     com a mesma largura, mede o mais alto e trava como min-height
+     (--pv2-card-h). Refeito só quando muda a largura ou o idioma. */
+  var alturaChave = '';
+  function igualarAltura(capD) {
+    var cont = corpo && corpo.querySelector('.pv2-cards');
+    if (!cont) return;
+    var chave = cont.clientWidth + '|' + (document.documentElement.lang || '') + '|' + celular;
+    if (chave === alturaChave) return;
+    var med = cont.cloneNode(false);
+    med.classList.add('pv2-medida');
+    med.setAttribute('aria-hidden', 'true');
+    med.style.boxSizing = 'border-box';
+    med.style.width = cont.offsetWidth + 'px';
+    corpo.appendChild(med);
+    var aberto = st.aberto, max = 0;
+    st.aberto = null;
+    try {
+      MODOS.forEach(function (m) {
+        med.innerHTML = CAPS.map(function (c, i) { return cardHtml(info(m, c), i, capD, ''); }).join('');
+        [].forEach.call(med.children, function (card) { max = Math.max(max, card.offsetHeight); });
+      });
+    } finally { st.aberto = aberto; corpo.removeChild(med); }
+    if (max > 0) { root.style.setProperty('--pv2-card-h', max + 'px'); alturaChave = chave; }
   }
 
   /* ---------- carrossel do celular (SPEC 6.7): sem biblioteca ----------
@@ -396,7 +442,7 @@
     topo.oferta = oferta;
     // nome e frase pela campanha ativa (<tema>.aria e <tema>.chip); sem tema, o aria-label da faixa
     topo.kNome = CAMP.tema ? CAMP.tema + '.aria' : chaveNome(faixa);
-    topo.kFrase = CAMP.tema ? CAMP.tema + '.chip' : null;
+    topo.kFrase = (CAMP.textos && CAMP.textos.frase) || (CAMP.tema ? CAMP.tema + '.chip' : null);
     var txt = document.createElement('div');
     txt.className = 'pv2-camp-txt';
     var l1 = document.createElement('div');
@@ -435,7 +481,7 @@
       A = window.Z7Planos;
       CAMP = A.campanha();
       FEAT = (CAMP && CAMP.ativa && CAMP.destaque) ? CAMP.destaque : null;
-      ICONE = (CAMP && CAMP.contas && CAMP.contas.icone) || null;
+      ICONE = (CAMP && (CAMP.icone || (CAMP.contas && CAMP.contas.icone))) || null;
       var on = !!(CAMP && CAMP.ativa);
       SELO = (on && CAMP.seloExtra && CAMP.seloExtra.chave) ? CAMP.seloExtra : null;
       CAPS = A.capitais();
@@ -468,7 +514,9 @@
       var trocar = function () { try { montar(); } catch (e) { console.error('[planos B]', e); } };
       if (mq.addEventListener) mq.addEventListener('change', trocar); else mq.addListener(trocar);
       document.addEventListener('i18n:change', function () { trocar(); textosTopo(); });
-      window.addEventListener('resize', function () { moverPilula(false); medirFestao(); });
+      window.addEventListener('resize', function () { moverPilula(false); medirFestao(); igualarAltura(capDestaque()); });
+      // as fontes mudam a altura das linhas: mede de novo quando chegam
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { alturaChave = ''; igualarAltura(capDestaque()); });
       document.querySelectorAll('[data-camp-ir]').forEach(function (a) { a.addEventListener('click', aoIrDaTarja); });
       html.classList.add('pv2-pronto');               // some o esqueleto
       window.Z7PlanosV2Montado = true;

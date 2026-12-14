@@ -75,7 +75,17 @@
     "presente": "The gift is on us",
     "contas": "{n} accounts · 1 is a gift",
     "hero_2x1": "On Activation and Challenge, the second account is a gift from Zero7",
-    "etiqueta": "For you · {n} accounts"
+    "etiqueta": "For you · {n} accounts",
+    "oferta_modos": "on Activation, Challenge and Liberty",
+    "restart": "1 free Restart",
+    "chance": "Get a second chance",
+    "hero_restart": "1 free Restart: get a second chance",
+    "fp_cupom": "Funding Pass with code",
+    "fp_rot": "Funding Pass: code",
+    "etiqueta_restart": "Your gift: 1 free Restart",
+    "restart_linha": "Restart included: one Restart if you hit the drawdown",
+    "cupom_aria": "Copy code {c}",
+    "copiado_sr": "Code {c} copied"
   },
   "hero": {
     "titulo_inicio": "We fund traders with accounts up to",

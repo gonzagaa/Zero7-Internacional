@@ -75,7 +75,17 @@
     "presente": "El regalo corre por nuestra cuenta",
     "contas": "{n} cuentas · 1 es de regalo",
     "hero_2x1": "En Activation y Challenge, la segunda cuenta es un regalo de Zero7",
-    "etiqueta": "Para ti · {n} cuentas"
+    "etiqueta": "Para ti · {n} cuentas",
+    "oferta_modos": "en Activation, Challenge y Liberty",
+    "restart": "1 Restart gratis",
+    "chance": "Ten una segunda oportunidad",
+    "hero_restart": "1 Restart gratis: ten una segunda oportunidad",
+    "fp_cupom": "Funding Pass con el cupón",
+    "fp_rot": "Funding Pass: cupón",
+    "etiqueta_restart": "Tu regalo: 1 Restart gratis",
+    "restart_linha": "Restart incluido: un único Restart al alcanzar el drawdown",
+    "cupom_aria": "Copiar el cupón {c}",
+    "copiado_sr": "Cupón {c} copiado"
   },
   "hero": {
     "titulo_inicio": "Financiamos traders con cuentas de hasta",
