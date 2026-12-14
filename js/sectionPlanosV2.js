@@ -30,7 +30,7 @@
   var SELO = null;
   var mq = window.matchMedia('(max-width: 767.98px)');
   var reduz = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var st = { modo: null, aberto: null, aba: 'ch', cap: null };   // cap: capital à vista no carrossel do celular
+  var st = { modo: null, aberto: null, cap: null };   // cap: capital à vista no carrossel do celular
 
   var TOOLTIP = { com_ativacao: 'plan.tooltip_com', sem_ativacao: 'plan.tooltip_sem', liberty: 'plan.tooltip_liberty', funding_pass: 'plan.tooltip_funding' };
   var LINHA = {
@@ -38,11 +38,13 @@
     drawdown: 'plan.linha_drawdown', minimoDias: 'plan.linha_minimo_dias', maximoDias: 'plan.linha_maximo_dias',
     regraConsistencia: 'plan.linha_regra_consistencia', recompensa: 'plan.linha_recompensa', taxaAtivacao: 'plan.linha_taxa_ativacao',
   };
-  /* detalhes no clique (SPEC 6.5): as nove linhas, na ordem do card do site
-     (LINHAS de js/sectionPlanos.js), nas duas abas e no Funding Pass. Cada
-     linha fica na mesma posição em Challenge e Funding; onde a linha não
-     existe na fase, a célula do site já vem "—". */
-  var DET = ['contratos', 'minimoDias', 'maximoDias', 'metaLucro', 'drawdown', 'perdaTotal', 'taxaAtivacao', 'regraConsistencia', 'recompensa'];
+  /* SPEC 6.3: o Challenge inteiro à vista, sem as linhas de dias.
+     SPEC 6.5: o Funding no clique, com as mesmas sete linhas na mesma ordem
+     (para comparar linha a linha) e, no fim, os dias, que só existem nele.
+     Meta de lucro e Taxa de ativação não existem no Funding: "—". */
+  var VIS = ['contratos', 'metaLucro', 'drawdown', 'perdaTotal', 'taxaAtivacao', 'regraConsistencia', 'recompensa'];
+  var FUN = VIS.concat(['minimoDias', 'maximoDias']);
+  var SEM_FUNDING = { metaLucro: 1, taxaAtivacao: 1 };
 
   /* ---------- utilidades ---------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -64,13 +66,14 @@
       contr: cel('contratos', fp ? 'incubadora' : 'desafio'),
       preco: ok ? A.preco(m, c) : '—', de: ok ? A.precoDe(m, c) : '', selo: ok ? A.selo(m, c) : null,
       contas: ok ? A.contas(m, c) : null, href: ok ? A.checkout(m, c) : null,
-      meta: fp ? '—' : cel('metaLucro', 'desafio'),               // Funding Pass pula o Challenge
-      dd: cel('drawdown', fp ? 'incubadora' : 'desafio'),
-      ch: DET.map(function (k) {
-        if (k === 'taxaAtivacao') return { k: t(LINHA[k]), v: taxa, cls: taxa !== '—' ? 'is-taxa' : '' };
-        return { k: t(LINHA[k]), v: cel(k, 'desafio'), cls: '' };
+      ch: VIS.map(function (k) {
+        var v = k === 'taxaAtivacao' ? taxa : cel(k, 'desafio');
+        return { k: t(LINHA[k]), v: v, cls: v === '—' ? 'is-traco' : (k === 'taxaAtivacao' ? 'is-taxa' : '') };
       }),
-      fu: DET.map(function (k) { return { k: t(LINHA[k]), v: cel(k, 'incubadora'), cls: difere(k) ? 'is-forte' : '' }; }),
+      fu: FUN.map(function (k) {
+        var v = SEM_FUNDING[k] ? '—' : cel(k, 'incubadora');
+        return { k: t(LINHA[k]), v: v, cls: v === '—' ? 'is-traco' : (difere(k) ? 'is-forte' : '') };
+      }),
       aviso: A.modoNome(m) + ': ' + permitidos.map(function (x) { return String(x).toUpperCase(); }).join(' · '),
     };
   }
@@ -82,24 +85,20 @@
     if (o.temTaxa) s += '<span class="pv2-pilula is-taxa">' + esc(t('plan.linha_taxa_ativacao')) + '</span><span class="pv2-seta" aria-hidden="true">›</span>';
     return s + '<span class="pv2-pilula">' + esc(t('plan.card_incubadora_titulo')) + '</span></div>';
   }
-  function linhasHtml(o, aba) {
-    var L = (o.fp || aba === 'fu') ? o.fu : o.ch;
-    return L.map(function (l, i) {
-      return '<div class="pv2-det__linha" style="--d:' + (i * 35) + 'ms"><span>' + esc(l.k) + '</span><b class="' + l.cls + '">' + esc(l.v) + '</b></div>';
-    }).join('');
+  /* bloco à vista (SPEC 6.3): título da fase + linhas. Funding Pass não tem
+     Challenge: mostra a lista do Funding inteira e não tem nada para abrir. */
+  function faseHtml(o) {
+    var L = o.fp ? o.fu : o.ch;
+    return '<div class="pv2-k"><span class="pv2-k__t">' + esc(t(o.fp ? 'plan.card_incubadora_titulo' : 'plan.card_desafio_titulo')) + '</span>' +
+      L.map(function (l) { return '<div class="pv2-k__i"><span>' + esc(l.k) + '</span><b class="' + l.cls + '">' + esc(l.v) + '</b></div>'; }).join('') +
+      '</div>';
   }
-  function rotuloFases(o) {
-    return o.fp ? t('plan.card_incubadora_titulo') : (t('plan.card_desafio_titulo') + ' → ' + t('plan.card_incubadora_titulo'));
-  }
+  /* Funding no clique (SPEC 6.5): direto a lista, sem abas nem etiqueta */
   function detalhesHtml(o, aberto) {
-    var id = 'pv2-det-' + o.c;
-    var topo = o.fp
-      ? '<span class="pv2-etiqueta">' + esc(t('plan.card_incubadora_titulo')) + '</span>'
-      : '<div class="pv2-abas' + (st.aba === 'fu' && aberto ? ' is-fu' : '') + '" role="group" aria-label="' + esc(rotuloFases(o)) + '"><span class="pv2-abas__pilula" aria-hidden="true"></span>' +
-        '<button type="button" class="pv2-aba" data-aba="ch" aria-pressed="' + (!(aberto && st.aba === 'fu')) + '">' + esc(t('plan.card_desafio_titulo')) + '</button>' +
-        '<button type="button" class="pv2-aba" data-aba="fu" aria-pressed="' + (aberto && st.aba === 'fu') + '">' + esc(t('plan.card_incubadora_titulo')) + '</button></div>';
-    return '<div class="pv2-det" id="' + id + '"' + (aberto ? '' : ' inert') + '><div class="pv2-det__in"><div class="pv2-det__pad">' + topo +
-      '<div class="pv2-det__linhas">' + linhasHtml(o, aberto ? st.aba : 'ch') + '</div></div></div></div>';
+    return '<div class="pv2-det" id="pv2-det-' + esc(o.c) + '"' + (aberto ? '' : ' inert') + '><div class="pv2-det__in"><div class="pv2-det__linhas">' +
+      o.fu.map(function (l, i) {
+        return '<div class="pv2-det__linha" style="--d:' + (i * 35) + 'ms"><span>' + esc(l.k) + '</span><b class="' + l.cls + '">' + esc(l.v) + '</b></div>';
+      }).join('') + '</div></div></div>';
   }
 
   /* Botão de compra com a classe plan-card__cta (SPEC 8: gatilhos do GTM que
@@ -123,27 +122,27 @@
       ? '<a class="pv2-cta plan-card__cta ' + (cheio ? 'is-cheio' : 'is-cinza') + '" href="' + esc(o.href) + '" target="_blank" rel="noopener noreferrer"' +
         ' data-plan-capital="' + esc(o.c) + '" data-plan-modo="' + esc(o.m) + '" aria-label="' + esc(t('plan.bar_cta_aria') + ' — ' + o.nome + ' ' + o.c.toUpperCase()) + '">' + esc(t('plan.bar_cta')) + '</a>'
       : '<span class="pv2-cta is-cinza">' + esc(t('plan.bar_cta')) + '</span>';
-    var mais = '<button type="button" class="pv2-mais" data-acao="det" data-capital="' + esc(o.c) + '" aria-expanded="' + aberto + '" aria-controls="pv2-det-' + esc(o.c) + '">' +
-      '<span class="pv2-mais__txt">' + esc(rotuloFases(o)) + '</span><span class="pv2-mais__ic" aria-hidden="true">+</span></button>';
+    var mais = o.fp ? '' :
+      '<button type="button" class="pv2-mais" data-acao="det" data-capital="' + esc(o.c) + '" aria-expanded="' + aberto + '" aria-controls="pv2-det-' + esc(o.c) + '">' +
+      '<span class="pv2-mais__txt">' + esc(t('plan.card_incubadora_titulo')) + '</span><span class="pv2-mais__ic" aria-hidden="true">+</span></button>';
     var contas = o.contas
       ? '<div class="pv2-contas">' + (ICONE ? '<svg class="pv2-contas__ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="' + esc(ICONE) + '"/></svg>' : '') +
         '<span class="pv2-contas__n">' + esc(o.contas.n) + '</span><span class="pv2-contas__por">' + esc(o.contas.porConta) + '</span></div>'
       : '';
     var precoAria = o.de ? String(t('plan.valor_promo_aria')).replace('{de}', o.de).replace('{por}', o.preco) : o.preco;
-    var k = function (rot, v) { return '<div class="pv2-k__i"><span>' + esc(rot) + '</span><b>' + esc(v) + '</b></div>'; };
     var conteudo =
       '<div class="pv2-card__conteudo"' + (o.ok ? '' : ' inert aria-hidden="true"') + '>' +
         '<div class="pv2-precos"><span class="pv2-preco"' + (o.ok ? ' aria-label="' + esc(precoAria) + '"' : '') + '>' + esc(o.preco) + '</span>' +
           (o.de ? '<span class="pv2-precos__lado" aria-hidden="true"><span class="pv2-de">' + esc(o.de) + '</span>' + (o.selo ? '<span class="pv2-selo">' + esc(o.selo) + '</span>' : '') + '</span>' : '') +
         '</div>' + contas +
-        '<div class="pv2-k">' + k(t('plan.linha_contratos'), o.contr) + k(t('plan.linha_meta_lucro'), o.meta) + k(t('plan.linha_drawdown'), o.dd) + '</div>' +
+        faseHtml(o) +
         '<div class="pv2-acoes">' + cta + mais + '</div>' +
-        detalhesHtml(o, aberto) +
+        (o.fp ? '' : detalhesHtml(o, aberto)) +
       '</div>';
     var na = o.ok ? '' :
       '<div class="pv2-na"><svg class="pv2-na__ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>' +
       '<span class="pv2-na__t">' + esc(t('plan.indisponivel')) + '</span><span class="pv2-na__sub">' + esc(o.aviso) + '</span></div>';
-    return '<article class="' + cls + '" style="--d:' + (i * 45) + 'ms">' +
+    return '<article class="' + cls + '" data-capital="' + esc(o.c) + '" style="--d:' + (i * 45) + 'ms">' +
       // <div>, não <header>: o CSS da seção antiga estiliza todo header dentro de #plan
       '<div class="pv2-card__barra"><span class="pv2-cap">' + esc(o.c) + '</span><span class="pv2-contr">' + esc(o.contr) + '</span></div>' +
       '<div class="pv2-card__corpo">' + conteudo + na + '</div></article>';
@@ -255,9 +254,9 @@
 
   /* ---------- carrossel do celular (SPEC 6.7): sem biblioteca ----------
      A trilha rola com scroll-snap; um listener passivo (1 por quadro) acha o
-     card mais perto do centro e marca a aba. Tocar numa aba rola até o card. */
+     card mais perto do centro e marca a linha de capitais. Tocar num capital rola até o card. */
   var trilha = null, quadro = 0;
-  function cardNaTrilha(c) { return trilha && trilha.querySelector('[data-acao="det"][data-capital="' + c + '"]').closest('.pv2-card'); }
+  function cardNaTrilha(c) { return trilha && trilha.querySelector('.pv2-card[data-capital="' + c + '"]'); }
   function centrar(c, suave) {
     var card = cardNaTrilha(c);
     if (!card) return;
@@ -280,7 +279,7 @@
         var d = Math.abs(card.offsetLeft + card.offsetWidth / 2 - meio);
         if (d < dist) { dist = d; melhor = card; }
       });
-      if (melhor) marcarAba(melhor.querySelector('[data-acao="det"]').dataset.capital);
+      if (melhor) marcarAba(melhor.dataset.capital);
     });
   }
   function ligarCarrossel() {
@@ -298,7 +297,6 @@
     if (m === st.modo) return;
     st.modo = m;
     st.aberto = null;                         // trocar de plano fecha tudo
-    st.aba = 'ch';
     trilho.querySelectorAll('.pv2-trilho__item').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.modo === m ? 'true' : 'false'); });
     moverPilula(!reduz.matches);
     renderB(true);
@@ -318,26 +316,12 @@
     if (st.aberto) { var antes = cardDe(st.aberto); if (antes) fecharCard(antes); }
     if (st.aberto === c) { st.aberto = null; return; }
     st.aberto = c;
-    st.aba = 'ch';                            // sempre abre em Challenge
     var btn = cardDe(c);
     if (!btn) return;
     var card = btn.closest('.pv2-card'), det = card.querySelector('.pv2-det');
-    trocarAba(card, 'ch', false);
     det.removeAttribute('inert');
     btn.setAttribute('aria-expanded', 'true');
-    card.classList.add('is-aberto');
-  }
-  function trocarAba(card, aba, animar) {
-    var c = card.querySelector('[data-acao="det"]').dataset.capital;
-    var abas = card.querySelector('.pv2-abas');
-    if (abas) {
-      abas.classList.toggle('is-fu', aba === 'fu');
-      abas.querySelectorAll('.pv2-aba').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.aba === aba ? 'true' : 'false'); });
-    }
-    var linhas = card.querySelector('.pv2-det__linhas');
-    linhas.innerHTML = linhasHtml(info(st.modo, c), aba);
-    linhas.classList.remove('is-anim');
-    if (!reduz.matches) { void linhas.offsetWidth; linhas.classList.add('is-anim'); }
+    card.classList.add('is-aberto');           // as linhas entram em cascata pelo CSS (.is-aberto)
   }
 
   /* ---------- eventos ---------- */
@@ -352,18 +336,12 @@
     if (el.classList.contains('pv2-trilho__item')) return escolherModo(el.dataset.modo, false);
     if (el.classList.contains('pv2-caps__item')) return irParaCapital(el.dataset.cap, false);
     if (el.dataset.acao === 'det') return alternarDetalhes(el.dataset.capital);
-    if (el.classList.contains('pv2-aba')) {
-      var aba = el.dataset.aba;
-      if (aba === st.aba) return;
-      st.aba = aba;
-      trocarAba(el.closest('.pv2-card'), aba, true);
-    }
   }
   function aoTeclar(e) {
     var b = e.target;
     var dir = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
     if (!dir || !b.closest) return;
-    var grupo = b.closest('.pv2-trilho') || b.closest('.pv2-abas') || b.closest('.pv2-caps');
+    var grupo = b.closest('.pv2-trilho') || b.closest('.pv2-caps');
     if (!grupo) return;
     var itens = [].slice.call(grupo.querySelectorAll('button'));
     var i = itens.indexOf(b);
