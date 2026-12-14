@@ -12,8 +12,8 @@
    - Textos: só chaves de lang/*.json (via window.Z7Planos.tr).
    - Números, preços e links: data/planos.json, pelas MESMAS regras da seção
      antiga, expostas por js/sectionPlanos.js em window.Z7Planos (preço,
-     riscado, selo, "2 contas", capitais permitidos, linhas com "—" e "Sem
-     limite de dias", checkout com cupom de afiliado e UTMs). Nenhuma regra
+     riscado, selo, "2 contas", capitais permitidos, linhas com "—",
+     checkout com cupom de afiliado e UTMs). Nenhuma regra
      reescrita aqui.
    - A seção antiga continua no HTML e o JS dela roda por baixo, escondida.
    - Se algo falhar ao iniciar, chama Z7PlanosV2Desfazer: #plan nunca fica
@@ -35,15 +35,16 @@
   var TOOLTIP = { com_ativacao: 'plan.tooltip_com', sem_ativacao: 'plan.tooltip_sem', liberty: 'plan.tooltip_liberty', funding_pass: 'plan.tooltip_funding' };
   var LINHA = {
     contratos: 'plan.linha_contratos', metaLucro: 'plan.linha_meta_lucro', perdaTotal: 'plan.linha_perda_total',
-    drawdown: 'plan.linha_drawdown', minimoDias: 'plan.linha_minimo_dias', maximoDias: 'plan.linha_maximo_dias',
-    regraConsistencia: 'plan.linha_regra_consistencia', recompensa: 'plan.linha_recompensa', taxaAtivacao: 'plan.linha_taxa_ativacao',
+    drawdown: 'plan.linha_drawdown', regraConsistencia: 'plan.linha_regra_consistencia',
+    recompensa: 'plan.linha_recompensa', taxaAtivacao: 'plan.linha_taxa_ativacao',
   };
-  /* SPEC 6.3: o Challenge inteiro à vista, sem as linhas de dias.
-     SPEC 6.5: o Funding no clique, com as mesmas sete linhas na mesma ordem
-     (para comparar linha a linha) e, no fim, os dias, que só existem nele.
-     Meta de lucro e Taxa de ativação não existem no Funding: "—". */
-  var VIS = ['contratos', 'metaLucro', 'drawdown', 'perdaTotal', 'taxaAtivacao', 'regraConsistencia', 'recompensa'];
-  var FUN = VIS.concat(['minimoDias', 'maximoDias']);
+  /* SPEC 6.3: o Challenge à vista, seis linhas (sem dias nem consistência).
+     SPEC 6.5: o Funding no clique, as mesmas seis na mesma ordem (para comparar
+     linha a linha) mais a regra de consistência, que só existe nele. As linhas
+     de dias não aparecem na B. Meta de lucro e Taxa de ativação não existem no
+     Funding: "—". */
+  var VIS = ['contratos', 'metaLucro', 'drawdown', 'perdaTotal', 'taxaAtivacao', 'recompensa'];
+  var FUN = ['contratos', 'metaLucro', 'drawdown', 'perdaTotal', 'taxaAtivacao', 'regraConsistencia', 'recompensa'];
   var SEM_FUNDING = { metaLucro: 1, taxaAtivacao: 1 };
 
   /* ---------- utilidades ---------- */
