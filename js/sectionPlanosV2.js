@@ -39,13 +39,13 @@
     recompensa: 'plan.linha_recompensa', taxaAtivacao: 'plan.linha_taxa_ativacao',
   };
   /* SPEC 6.3: o Challenge à vista, seis linhas (sem dias nem consistência).
-     SPEC 6.5: o Funding no clique, as mesmas seis na mesma ordem (para comparar
-     linha a linha) mais a regra de consistência, que só existe nele. As linhas
-     de dias não aparecem na B. Meta de lucro e Taxa de ativação não existem no
-     Funding: "—". */
+     SPEC 6.5: o Funding (no clique; à vista no Funding Pass), seis linhas na
+     mesma ordem do Challenge, para comparar linha a linha: sai a taxa de
+     ativação e entra a regra de consistência, que só existe nele. As linhas de
+     dias não aparecem na B. Meta de lucro não existe no Funding: "—". */
   var VIS = ['contratos', 'metaLucro', 'drawdown', 'perdaTotal', 'taxaAtivacao', 'recompensa'];
-  var FUN = ['contratos', 'metaLucro', 'drawdown', 'perdaTotal', 'taxaAtivacao', 'regraConsistencia', 'recompensa'];
-  var SEM_FUNDING = { metaLucro: 1, taxaAtivacao: 1 };
+  var FUN = ['contratos', 'metaLucro', 'drawdown', 'perdaTotal', 'regraConsistencia', 'recompensa'];
+  var SEM_FUNDING = { metaLucro: 1 };
 
   /* ---------- utilidades ---------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -135,7 +135,7 @@
     var dest = !!capD && o.c === capD;
     var cheio = o.ok && (dest || !capD);
     var aberto = o.ok && st.aberto === o.c;
-    var cls = 'pv2-card' + (dest ? ' is-destaque' : '') + (o.ok ? '' : ' is-na') + (aberto ? ' is-aberto' : '') + anim;
+    var cls = 'pv2-card' + (dest ? ' is-destaque' : '') + (o.ok ? '' : ' is-na') + (o.fp ? ' is-fp' : '') + (aberto ? ' is-aberto' : '') + anim;
     var cta = o.ok
       ? '<a class="pv2-cta plan-card__cta ' + (cheio ? 'is-cheio' : 'is-cinza') + '" href="' + esc(o.href) + '" target="_blank" rel="noopener noreferrer"' +
         ' data-plan-capital="' + esc(o.c) + '" data-plan-modo="' + esc(o.m) + '" aria-label="' + esc(t('plan.bar_cta_aria') + ' — ' + o.nome + ' ' + o.c.toUpperCase()) + '">' + esc(t('plan.bar_cta')) + '</a>'

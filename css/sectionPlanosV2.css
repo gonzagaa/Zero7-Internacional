@@ -368,6 +368,11 @@ html:not(.camp-on) .pv2-esq__card { height: 45.9rem; }
 
 /* 6.4 botão de compra: canto cortado; verde no destaque, cinza nos demais */
 .pv2-acoes { display: flex; flex-direction: column; }
+/* Funding Pass: sem o botão do Funding, o card (igualado à altura do Challenge)
+   sobra espaço; o botão de compra encosta no pé e a sobra fica acima dele */
+.pv2-card.is-fp .pv2-card__corpo,
+.pv2-card.is-fp .pv2-card__conteudo { flex: 1 1 auto; }
+.pv2-card.is-fp .pv2-acoes { margin-top: auto; }
 .pv2-cta {
   display: flex;
   align-items: center;
