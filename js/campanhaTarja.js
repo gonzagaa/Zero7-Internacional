@@ -7,15 +7,17 @@
      (translateY 40% -> 0 + opacidade, 250ms). Última hora: âmbar.
      Leitor de tela recebe o tempo por MINUTO, nunca por segundo.
    - O número da faixa ("80% OFF") conta de 0 ao alvo uma vez (largura
-     travada: nada se mexe). O alvo vem de C.pct.ate. O letreiro da tarja
-     não conta (texto em movimento).
-   - Letreiro: CSS puro (trilho com 8 grupos iguais anda meio trilho e
-     recomeça). Aqui só liberamos o trilho quando as fontes chegam.
-   - Cupom (só na faixa): mostra e copia o cupom do plano que está na tela
-     em #plan (C.cupons[modo], ou C.cupom) e mostra "Copiado!".
+     travada: nada se mexe). O alvo vem de C.pct.ate.
+   - Tarja: dois blocos fixos, um por oferta. Os textos com "{pct}"
+     (data-camp-tpl) e os cupons saem do objeto da campanha; aparecem
+     juntos quando o idioma e as fontes chegam (sem troca à vista).
+   - Cupom: o da faixa é o do plano que está na tela em #plan
+     (C.cupons[modo], ou C.cupom); o de cada bloco da tarja é o do plano
+     em data-camp-cupom="<modo>". Os dois mostram "Copiado!" por 2 s.
    - Animações pausam com a aba oculta e quando a tarja/faixa sai da tela.
-   - A tarja inteira é um link para #plan: com CAMP.destaque.selecionarPorPadrao
-     ligado, o clique também seleciona o modo e o capital destacados.
+   - Cada bloco da tarja é um link para #plan que abre com o plano dele
+     selecionado (data-camp-ir="<modo>"). Aqui, a seção antiga; na seção B,
+     js/sectionPlanosV2.js.
    - O fim da campanha durante a visita não remove nada (sem salto de
      layout); na próxima carga, js/campanha.js já não liga a campanha.
    ===================================================================== */
@@ -45,11 +47,18 @@
     return a ? a.getAttribute('data-mode') : null;
   }
   function cupomNaTela() { return cupomDo(modoNaTela()); }
+  // data-camp-cupom="<modo>" = cupom desse plano (tarja); vazio = o do plano na tela (faixa)
+  function cupomDoBotao(btn) { var m = btn.getAttribute('data-camp-cupom'); return m ? cupomDo(m) : cupomNaTela(); }
   function sincronizar() {
     $$('[data-camp-num]').forEach(function (el) {
       if (el._contando) return;
       var v = C.pct[el.getAttribute('data-camp-num')];
       if (v != null && el.textContent !== String(v)) el.textContent = v;
+    });
+    $$('[data-camp-tpl]').forEach(function (el) {
+      var txt = tr(el.getAttribute('data-camp-tpl'), ''), p = C.pct[el.getAttribute('data-camp-pct')];
+      txt = p == null ? '' : txt.replace('{pct}', p);
+      if (el.textContent !== txt) el.textContent = txt;
     });
     var naTela = cupomNaTela();
     $$('[data-camp-code]').forEach(function (el) {
@@ -58,7 +67,7 @@
       if (el.textContent !== code) el.innerHTML = String(code).replace(/0/g, '<span class="z0">0</span>');
     });
     $$('[data-camp-cupom]').forEach(function (btn) {
-      btn.setAttribute('aria-label', String(tr((C.textos && C.textos.cupomAria) || 'natal.cupom_aria', 'Copiar o cupom {c}')).replace('{c}', naTela));
+      btn.setAttribute('aria-label', String(tr((C.textos && C.textos.cupomAria) || 'natal.cupom_aria', 'Copiar o cupom {c}')).replace('{c}', cupomDoBotao(btn)));
     });
   }
 
@@ -134,13 +143,13 @@
       var caixa = btn.closest('.zbk-faixa, .zbk') || btn.parentNode;
       var sr = caixa.querySelector('.zbk__sr'), t = null;
       btn.addEventListener('click', function () {
-        var code = cupomNaTela();                          // o cupom do plano que está na tela
+        var code = cupomDoBotao(btn);
         copiar(code).then(function (ok) {
           if (!ok) return;
           btn.classList.add('is-copied');
           if (sr) sr.textContent = String(tr((C.textos && C.textos.copiadoSr) || 'camp.copiado_sr', 'Cupom {c} copiado')).replace('{c}', code);
           clearTimeout(t);
-          t = setTimeout(function () { btn.classList.remove('is-copied'); if (sr) sr.textContent = ''; }, 1800);
+          t = setTimeout(function () { btn.classList.remove('is-copied'); if (sr) sr.textContent = ''; }, 2000);
         });
       });
     });
@@ -159,31 +168,27 @@
     $$('.zbk, .zbk-faixa, .hero-black').forEach(function (el) { io.observe(el); });
   }
 
-  /* ---------- tarja = link: só força modo/capital quando o destaque pede
-       seleção. Fora disso, o <a href="#plan"> apenas navega. ---------- */
+  /* ---------- bloco da tarja = link: abre #plan no plano do bloco e no capital destacado ---------- */
   function ligarCta() {
-    if (!C.destaque || !C.destaque.selecionarPorPadrao) return;
+    var D = C.destaque || {}, pre = !!D.selecionarPorPadrao;
     $$('[data-camp-ir]').forEach(function (a) {
       a.addEventListener('click', function () {
         // modo primeiro (ele pode habilitar/desabilitar capitais), depois o capital
-        var m = C.destaque.modo && $('#plan .mode-toggle [data-mode="' + C.destaque.modo + '"]');
+        var modo = a.getAttribute('data-camp-ir') || (pre && D.modo);
+        var m = modo && $('#plan .mode-toggle [data-mode="' + modo + '"]');
         if (m && !m.classList.contains('is-active')) m.click();
-        var b = $('#plan .seg--capital [data-capital="' + C.destaque.capital + '"]');
+        var b = pre && $('#plan .seg--capital [data-capital="' + D.capital + '"]');
         if (b && !b.disabled && !b.classList.contains('selecionado')) b.click();
       });
     });
   }
 
-  /* ---------- letreiro: mesma velocidade (px/s) qualquer que seja a copy ----------
-     O trilho anda meio trilho (4 grupos) por ciclo. --zbk-vel (px/s, no CSS)
-     vira a duração a partir da largura real do grupo, medida com as fontes
-     prontas e ANTES de o trilho aparecer (nenhum salto visível). */
-  function velocidade(z) {
-    var g = $('.zbk__grupo', z), t = $('.zbk__trilho', z);
-    var vel = parseFloat(getComputedStyle(z).getPropertyValue('--zbk-vel'));
-    if (!g || !t || !vel) return;
-    var w = g.getBoundingClientRect().width;
-    if (w > 0) z.style.setProperty('--zbk-dur', (4 * w / vel).toFixed(1) + 's');
+  /* ---------- textos da tarja: aparecem com o idioma carregado ---------- */
+  function idiomaPronto() {
+    return new Promise(function (ok) {
+      if (!window.i18n || window.i18n.getLang()) return ok();
+      document.addEventListener('i18n:change', function () { ok(); }, { once: true });
+    });
   }
 
   function init() {
@@ -191,17 +196,18 @@
     timers = $$('.zbk__timer');
     ligar();
     var liberado = false;
-    function liberar() {                                   // fontes prontas (ou 2,5s): solta o letreiro
+    function liberar() {                                   // idioma e fontes prontos (ou 2,5s): mostra os textos
       if (liberado) return; liberado = true;
-      $$('.zbk').forEach(function (z) { velocidade(z); z.classList.add('is-fontes'); });
+      sincronizar();
+      $$('.zbk').forEach(function (z) { z.classList.add('is-textos'); });
       contar();
     }
     // pede explicitamente as faces da tarja (fonts.ready resolve antes de o 800 ser pedido)
-    var faces = ['800 40px "Zalando Sans Expanded"', '700 13px "Zalando Sans Expanded"', '600 15px "TT Fors Trial"', '700 11px "TT Fors Trial"'];
+    var faces = ['800 16px "Zalando Sans Expanded"', '600 12px "TT Fors Trial"', '800 12px "TT Fors Trial"'];
     if (document.fonts && document.fonts.load) {
       Promise.all(faces.map(function (f) { return document.fonts.load(f).catch(function () {}); }))
-        .then(function () { return document.fonts.ready; }).then(liberar, liberar);
-    } else liberar();
+        .then(function () { return document.fonts.ready; }).then(idiomaPronto).then(liberar, liberar);
+    } else idiomaPronto().then(liberar);
     setTimeout(liberar, 2500);
     ligarCupom();
     ligarPausas();

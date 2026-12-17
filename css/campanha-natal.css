@@ -1,11 +1,11 @@
 /* =====================================================================
    CAMPANHA — tema NATAL ZERO7 (html.camp-tema-natal, js/campanha.js)
-   A estrutura é a da Em Dobro (letreiro + linha do timer, faixa, grupo de
+   A estrutura é a do css/campanha.css (tarja, faixa, grupo de
    abas, selos, "2 contas" no card); aqui a roupa de Natal — clara, verde
    e vermelha, sem o preto pesado:
-   - TARJA: linha do timer vermelha; letreiro mais alto, VERDE-NATAL com
-     malha de tricô (flocos e pinheirinhos em verde claro), texto branco,
-     neve caindo e um fio de luzinhas acendendo em sequência na base.
+   - TARJA: linha do timer escura, com os dígitos dourados; embaixo, a oferta Restart em VERDE e a
+     do Funding Pass em VERMELHO-VINHO, as duas com malha de tricô, e uma
+     bengala doce entre elas.
    - SEÇÃO: fundo branco-neve quente (#fbf8f3), neve visível (flocos com
      sombra azulada), guirlanda de pinheiro no topo com bolas e luzes.
    - ABAS: grupo com borda de bengala doce; aba ativa vermelha, texto
@@ -15,7 +15,7 @@
      etiqueta "Para você · 2 contas", neve acumulada no topo, interior
      verde-pinheiro, valores da coluna Funding em dourado, confete ao abrir.
    Cores no objeto (--camp-vermelho, --camp-pinheiro, --camp-neve...).
-   Contraste: branco sobre o verde do letreiro ≥ 4,8:1; vermelho #c8102e
+   Contraste: branco sobre o verde da tarja ≥ 4,8:1 e sobre o vinho ≥ 8:1; vermelho #c8102e
    sobre o claro 5,6:1; dourado/branco sobre #0f2e22 ≥ 7:1.
    Regras da casa: nada sobre texto (camadas só onde não há texto; o lab
    confere os retângulos), sem CLS (alturas reservadas só por CSS),
@@ -46,7 +46,7 @@ html.camp-tema-natal {
   --camp-tint: rgba(200, 16, 46, 0.08);
 
   /* papel de presente (linha do timer): listras diagonais finas */
-  --natal-listras: repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.12) 0 5px, transparent 5px 11px);
+  --natal-listras: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0 5px, transparent 5px 11px);
   /* malha de tricô: chevrons miúdos */
   --natal-malha:
     linear-gradient(135deg, rgba(255, 255, 255, 0.045) 25%, transparent 25%) -6px 0 / 12px 12px,
@@ -55,19 +55,13 @@ html.camp-tema-natal {
     linear-gradient(45deg, rgba(0, 0, 0, 0.1) 25%, transparent 25%) 0 0 / 12px 12px;
   /* motivos do suéter (floco e pinheirinho) em verde claro, bem sutis */
   --natal-motivos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23c4f0d2' stroke-opacity='.16' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M14 6v16M6 14h16M8.3 8.3l11.4 11.4M19.7 8.3 8.3 19.7'/%3E%3C/g%3E%3Cpath d='M42 30l7 11h-4l5 8H34l5-8h-4z' fill='%23c4f0d2' fill-opacity='.14'/%3E%3C/svg%3E");
-
-  /* letreiro mais alto */
-  --tz-l2: 60px;
-}
-@media (max-width: 767.98px) {
-  html.camp-tema-natal { --tz-l2: 48px; }
 }
 
 /* =====================================================================
    TARJA
    ===================================================================== */
-/* linha 1 (aprovada): vermelha com listras, texto branco — só "A oferta termina em" */
-html.camp-tema-natal .zbk__l1 { background: var(--natal-listras), var(--camp-vermelho); color: #fff; }
+/* linha 1: noite escura com listras, timer dourado (nem o verde nem o vermelho das ofertas) */
+html.camp-tema-natal .zbk__l1 { background: var(--natal-listras), #17130f; color: #fff; }
 html.camp-tema-natal .zbk__l1::before {
   background: linear-gradient(105deg, transparent 15%, rgba(255, 255, 255, 0) 32%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0) 68%, transparent 85%);
 }
@@ -75,78 +69,26 @@ html.camp-tema-natal .zbk__selo { display: none; }
 @media (max-width: 767.98px) {
   html.camp-tema-natal .zbk__tlabel { display: inline; }
 }
-html.camp-tema-natal .zbk__l1 .zbk__timer { color: #fff; }
-html.camp-tema-natal .zbk__l1 .zbk__timer.is-final { background: #fff; color: var(--camp-vermelho); }
-html.camp-tema-natal .zbk__link:focus-visible { outline-color: #fff; }
+html.camp-tema-natal .zbk__l1 .zbk__timer { color: var(--natal-ouro); }
+html.camp-tema-natal .zbk__l1 .zbk__timer.is-final { background: var(--natal-ouro); color: #17130f; }
 
-/* linha 2: VERDE-NATAL com malha de suéter + motivos; texto branco */
-html.camp-tema-natal .zbk__l2 { background: var(--natal-verde); }
-html.camp-tema-natal .zbk__fibra {
+/* linha 2: verde (oferta Restart) e vinho (Funding Pass), malha de suéter nos dois */
+html.camp-tema-natal .zbk__bloco {
   background:
     var(--natal-motivos) 0 0 / 56px 56px,
     var(--natal-malha),
-    linear-gradient(180deg, var(--natal-verde), var(--natal-verde-esc));
+    linear-gradient(180deg, var(--bloco-1), var(--bloco-2));
 }
-html.camp-tema-natal .zbk__luz { display: none; }
-html.camp-tema-natal .zbk__l2::after {          /* fio vermelho em cima (encontra a linha do timer) */
-  background: linear-gradient(90deg, transparent, var(--camp-vermelho) 12%, var(--camp-vermelho) 88%, transparent) top / 100% 1px no-repeat;
+html.camp-tema-natal .zbk__bloco--a { --bloco-1: var(--natal-verde); --bloco-2: var(--natal-verde-esc); --bloco-tinta: var(--natal-verde-esc); }
+html.camp-tema-natal .zbk__bloco--b {
+  --bloco-1: #a10d27;
+  --bloco-2: #7d0a1d;
+  --bloco-tinta: #9b0c24;
+  --bloco-divisoria: repeating-linear-gradient(135deg, #fff 0 6px, var(--camp-vermelho) 6px 12px);   /* bengala doce */
 }
-html.camp-tema-natal .zbk__ouro {
-  font-size: 26px;
-  background: none;
-  color: #fff;
-  -webkit-text-fill-color: #fff;
-  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
-}
-html.camp-tema-natal .zbk__sep { width: 8px; height: 8px; background: var(--camp-neve); box-shadow: 0 0 0 2px rgba(200, 16, 46, 0.55); }
-.zbk__presente { flex: none; width: 30px; height: 30px; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.18)); }
-html.camp-tema-natal .zbk__pilar { color: #fff; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 800; font-size: 15px; }
-.zbk__frase {
-  flex: none;
-  font-size: 15px;
-  font-weight: 700;
-  font-style: italic;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #fff;
-}
-/* cupom = etiqueta de presente: vermelha, borda branca tracejada, furinho */
-html.camp-tema-natal .zbk__cupom-l {
-  position: relative;
-  padding: 6px 13px 6px 22px;
-  border: 1.5px dashed rgba(255, 255, 255, 0.9);
-  border-radius: 5px;
-  background: var(--camp-vermelho);
-  color: #fff;
-  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18);
-}
-html.camp-tema-natal .zbk__cupom-l::before {     /* furinho da etiqueta */
-  content: "";
-  position: absolute;
-  left: 7px; top: 50%;
-  width: 6px; height: 6px;
-  margin-top: -3px;
-  border-radius: 50%;
-  background: var(--natal-verde-esc);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85);
-}
-html.camp-tema-natal .zbk__cupom-l b { background: none; color: #fff; -webkit-text-fill-color: #fff; font-size: 16px; }
-/* "Funding Pass com o cupom ZERO7": como a frase, sem itálico, com o código em destaque */
-html.camp-tema-natal .zbk__fp { font-size: 15px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #fff; }
-html.camp-tema-natal .zbk__fp b { font-weight: 800; letter-spacing: 0.08em; }
-@media (max-width: 767.98px) {
-  html.camp-tema-natal .zbk__ouro { font-size: 20px; }
-  .zbk__presente { width: 24px; height: 24px; }
-  html.camp-tema-natal .zbk__pilar, .zbk__frase, html.camp-tema-natal .zbk__fp { font-size: 13px; }
-  html.camp-tema-natal .zbk__cupom-l { padding: 4px 10px 4px 18px; }
-  html.camp-tema-natal .zbk__cupom-l::before { left: 6px; }
-  html.camp-tema-natal .zbk__cupom-l b { font-size: 14px; }
-}
+html.camp-tema-natal .zbk__bloco--b::before { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25); }
 
-/* neve no letreiro: entre o fundo e o trilho do texto */
-.zbk__l2 > .camp-neve { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-
-/* fio de luzinhas na base do letreiro (js/campanhaNeve.js): três camadas de
+/* fio de luzinhas (neve.alvos > luzes, js/campanhaNeve.js): três camadas de
    bolinhas (vermelha, dourada, verde) acendendo em sequência lenta */
 .natal-luzes {
   position: absolute;
@@ -612,8 +554,7 @@ html.camp-tema-natal.camp-on #home .text > .z7-btnx:hover {
   .pz-fita::after, .pz-laco, .pz-etiqueta, .camp-bokeh i, .natal-luzes i, .natal-guirlanda .gl { animation: none !important; }
   .pz-fita::after { display: none; }
   .natal-luzes i, .natal-guirlanda .gl { opacity: 1; }
-  .zbk__grupo .zbk__presente, .zbk__grupo .zbk__sep--frase, .zbk__grupo .zbk__frase,
-  .zbk__grupo .zbk__sep--fp, .zbk__grupo .zbk__fp { display: none; }
+}
 }
 
 
@@ -772,7 +713,9 @@ html.camp-on.camp-tema-natal.planos-v2 section#plan .pv2-topo .zbk__code { color
 
 /* ---------- cards: os cinco iguais (destacarCard: false no objeto) ---------- */
 /* selo de desconto e caixa "2 contas · 1 é presente" */
-html.camp-on.camp-tema-natal.planos-v2 .pv2-selo { background: #c8232c; color: #fff; }
+/* selo de desconto na cor da oferta na tarja: verde nos planos da Restart, vermelho no Funding Pass */
+html.camp-on.camp-tema-natal.planos-v2 .pv2-selo { background: var(--natal-verde); color: #fff; }
+html.camp-on.camp-tema-natal.planos-v2 .pv2-card.is-fp .pv2-selo { background: #c8232c; }
 html.camp-on.camp-tema-natal.planos-v2 .pv2-contas {
   border-color: #7a5a1e;
   background:

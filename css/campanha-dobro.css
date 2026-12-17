@@ -47,7 +47,6 @@ html.camp-tema-dobro {
 }
 
 /* ---------- fibra: mais escura e neutra (sem calor) ---------- */
-html.camp-tema-dobro .zbk__fibra,
 html.camp-tema-dobro .bc-fibra,
 html.camp-tema-dobro .mt-black__fibra,
 html.camp-tema-dobro.camp-on .hero-black::before {
@@ -60,9 +59,6 @@ html.camp-tema-dobro.camp-on .hero-black::before {
     linear-gradient(90deg, #0a0a0a var(--b), transparent var(--b)) 0 0 / var(--cf-s) var(--cf-s),
     linear-gradient(#0c0c0c 25%, #080808 25%, #080808 50%, transparent 50%, transparent 75%, #111 75%, #111) 0 0 / var(--cf-s) var(--cf-s),
     #040404;
-}
-html.camp-tema-dobro .zbk__luz {
-  background: linear-gradient(105deg, transparent 18%, rgba(255, 255, 255, 0.025) 38%, rgba(170, 240, 255, 0.06) 50%, rgba(255, 255, 255, 0.025) 62%, transparent 82%);
 }
 
 /* =====================================================================
@@ -77,66 +73,6 @@ html.camp-tema-dobro .zbk__selo { display: none; }                  /* linha 1 =
 }
 html.camp-tema-dobro .zbk__l1 .zbk__timer { color: #000; }
 html.camp-tema-dobro .zbk__l1 .zbk__timer.is-final { background: #000; color: var(--camp-ciano); }
-html.camp-tema-dobro .zbk__link:focus-visible { outline-color: var(--camp-ciano); }
-
-/* linha 2: letreiro sobre preto, fios duotone em cima e embaixo */
-html.camp-tema-dobro .zbk__l2::after {
-  background:
-    linear-gradient(90deg, transparent, var(--camp-ciano) 18%, var(--camp-ouro-3) 50%, var(--camp-violeta) 82%, transparent) top / 100% 1px no-repeat,
-    linear-gradient(90deg, transparent, var(--camp-violeta) 18%, var(--camp-ouro-3) 50%, var(--camp-ciano) 82%, transparent) bottom / 100% 1px no-repeat;
-}
-html.camp-tema-dobro .zbk__ouro { background-image: var(--camp-grad); }
-
-/* o símbolo: duas contas empilhadas + "x2" grande */
-.zbk__x2 { display: inline-flex; align-items: center; gap: 7px; flex: none; }
-.zbk__x2-contas { width: 30px; height: 22.5px; flex: none; }
-.zbk__x2 b {
-  font-family: var(--ncs), var(--tts), sans-serif;
-  font-size: 26px;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.01em;
-  background: var(--camp-grad);
-  -webkit-background-clip: text;
-          background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-}
-html.camp-tema-dobro .zbk__pilar { text-transform: uppercase; letter-spacing: 0.05em; font-weight: 800; }
-/* cupom no letreiro: ticket tracejado em ciano, código em duotone */
-.zbk__cupom-l {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex: none;
-  padding: 5px 11px;
-  border: 1px dashed rgba(34, 229, 255, 0.55);
-  border-radius: 6px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #d6dcf0;
-}
-.zbk__cupom-l b {
-  font-family: var(--ncs), var(--tts), sans-serif;
-  font-size: 15px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  background: var(--camp-grad-txt);
-  -webkit-background-clip: text;
-          background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-}
-@media (max-width: 767.98px) {
-  html.camp-tema-dobro .zbk__ouro { background-image: var(--camp-grad); }   /* 17px sobre #000: 4,8:1 */
-  .zbk__x2 { gap: 6px; }
-  .zbk__x2-contas { width: 25px; height: 19px; }
-  .zbk__x2 b { font-size: 21px; }
-  .zbk__cupom-l { padding: 4px 9px; font-size: 10px; gap: 6px; }
-  .zbk__cupom-l b { font-size: 13px; }
-}
 
 /* =====================================================================
    FAIXA da seção (fundo claro): duotone ESCURO
@@ -319,8 +255,6 @@ html.camp-tema-dobro.camp-on .v2 .hero-camp__sep { color: var(--camp-violeta-esc
 
 /* ---------- movimento reduzido: letreiro parado mostra o essencial ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .zbk__grupo .zbk__x2, .zbk__grupo .zbk__sep--x2,
-  .zbk__grupo .zbk__sep--cupom, .zbk__grupo .zbk__cupom-l { display: none; }
 }
 
 /* botão da hero: só o brilho verde da marca (sem o halo extra da campanha) */

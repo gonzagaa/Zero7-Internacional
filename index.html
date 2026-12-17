@@ -30,7 +30,7 @@
 
   <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
-  <script src="./js/campanha.js?v=20261214-2"></script>
+  <script src="./js/campanha.js?v=20261217-1"></script>
   <!-- Planos: a versão B é a seção #plan padrão (SPEC em _lab/planos-v2/SPEC-B-final.md).
        Este trecho síncrono põe html.planos-v2 antes do primeiro paint, a menos que a URL
        tenha ?planos=antigo. O visual (css/sectionPlanosV2.css) entra pelo css/index.css e
@@ -58,7 +58,7 @@
       setTimeout(function () { if (!window.Z7PlanosV2Montado) window.Z7PlanosV2Desfazer(); }, 10000);
     })();
   </script>
-  <link rel="stylesheet" href="./css/index.css?v=20261214-6">
+  <link rel="stylesheet" href="./css/index.css?v=20261217-1">
 
  <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -124,10 +124,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <!-- TARJA: manter idêntico em /home e /home/v2 -->
   <!-- Tarja da campanha (hoje: Natal Zero7). Objeto da campanha (fim, cupom, %, card especial, cores):
        js/campanha.js · visual: css/campanha.css · comportamento: js/campanhaTarja.js (defer) ·
-       copy: lang/*.json > "camp", "dobro" e "natal". Neve: js/campanhaNeve.js. Só aparece com <html class="camp-on"> (ligado por js/campanha.js
-       antes do 1º paint). A tarja inteira é um link para #plan (abre em Activation 50k).
-       Linha 2 = letreiro infinito: o 1º grupo é o que o leitor de tela lê; as 7 cópias (aria-hidden)
-       só fecham o loop sem emenda (metade do trilho = 4 grupos, mais larga que qualquer tela).
+       copy: lang/*.json > "camp" e "natal" (tarja_*). Só aparece com <html class="camp-on"> (ligado por
+       js/campanha.js antes do 1º paint).
+       Linha 1 = timer + microcopy. Linha 2 = DUAS ofertas fixas lado a lado, cada uma com o seu cupom.
+       Cada bloco é um link para #plan (data-camp-ir = plano que abre selecionado) e o chip é um botão
+       à parte que copia o cupom (data-camp-cupom = plano). Cupons e percentuais NUNCA vão no HTML:
+       data-camp-code lê CAMP.cupons e data-camp-pct lê CAMP.pct (js/campanha.js).
        Conferir as duas cópias: node tools/check-tarja.mjs
        Classes tarja-topo* mantidas como ganchos (offset do FAQ em script/sectionFaq.js e tracking). -->
   <aside class="zbk tarja-topo" role="region" aria-label="Natal Zero7" data-i18n-attr="aria-label:natal.aria">
@@ -231,27 +233,23 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         </symbol>
       </defs>
     </svg>
-    <a class="zbk__link tarja-topo__btn" href="#plan" data-camp-ir>
-      <span class="zbk__l1">
-        <span class="zbk__selo"><span class="zbk__pulse" aria-hidden="true"></span><span class="zbk__selo-txt" data-i18n="natal.aria">Natal Zero7</span><span class="zbk__selo-curto" aria-hidden="true" data-i18n="natal.aria">Natal Zero7</span></span>
-        <span class="zbk__tlabel" data-i18n="camp.timer_label">A oferta termina em</span>
-        <span class="zbk__timer" role="timer" aria-label="Tempo restante"><span class="zbk__d" aria-hidden="true"><i>0</i></span><span class="zbk__d" aria-hidden="true"><i>0</i></span><span class="zbk__c" aria-hidden="true">:</span><span class="zbk__d" aria-hidden="true"><i>0</i></span><span class="zbk__d" aria-hidden="true"><i>0</i></span><span class="zbk__c" aria-hidden="true">:</span><span class="zbk__d" aria-hidden="true"><i>0</i></span><span class="zbk__d" aria-hidden="true"><i>0</i></span></span>
-      </span>
-      <span class="zbk__l2">
-        <span class="zbk__fibra" aria-hidden="true"></span>
-        <span class="zbk__luz" aria-hidden="true"></span>
-        <span class="zbk__trilho">
-          <span class="zbk__grupo"><span class="zbk__ouro"><b data-camp-num="ate">80</b>% OFF <span data-i18n="natal.oferta_modos">no Activation, Challenge e Liberty</span></span><i class="zbk__sep" aria-hidden="true"></i><svg class="zbk__presente" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#z7-presente"/></svg><i class="zbk__sep zbk__sep--x2" aria-hidden="true"></i><span class="zbk__pilar" data-i18n="natal.restart">1 Restart grátis</span><i class="zbk__sep zbk__sep--frase" aria-hidden="true"></i><span class="zbk__frase" data-i18n="natal.chance">Tenha uma segunda chance</span><i class="zbk__sep zbk__sep--cupom" aria-hidden="true"></i><span class="zbk__cupom-l"><span data-i18n="camp.cupom_rot">Cupom</span> <b data-camp-code>RESTART07</b></span><i class="zbk__sep zbk__sep--fp" aria-hidden="true"></i><span class="zbk__fp"><span data-i18n="natal.fp_cupom">Funding Pass com o cupom</span> <b data-camp-code="funding_pass">ZERO7</b></span><i class="zbk__sep" aria-hidden="true"></i></span>
-          <span class="zbk__grupo" aria-hidden="true"><span class="zbk__ouro"><b data-camp-num="ate">80</b>% OFF <span data-i18n="natal.oferta_modos">no Activation, Challenge e Liberty</span></span><i class="zbk__sep" aria-hidden="true"></i><svg class="zbk__presente" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#z7-presente"/></svg><i class="zbk__sep zbk__sep--x2" aria-hidden="true"></i><span class="zbk__pilar" data-i18n="natal.restart">1 Restart grátis</span><i class="zbk__sep zbk__sep--frase" aria-hidden="true"></i><span class="zbk__frase" data-i18n="natal.chance">Tenha uma segunda chance</span><i class="zbk__sep zbk__sep--cupom" aria-hidden="true"></i><span class="zbk__cupom-l"><span data-i18n="camp.cupom_rot">Cupom</span> <b data-camp-code>RESTART07</b></span><i class="zbk__sep zbk__sep--fp" aria-hidden="true"></i><span class="zbk__fp"><span data-i18n="natal.fp_cupom">Funding Pass com o cupom</span> <b data-camp-code="funding_pass">ZERO7</b></span><i class="zbk__sep" aria-hidden="true"></i></span>
-          <span class="zbk__grupo" aria-hidden="true"><span class="zbk__ouro"><b data-camp-num="ate">80</b>% OFF <span data-i18n="natal.oferta_modos">no Activation, Challenge e Liberty</span></span><i class="zbk__sep" aria-hidden="true"></i><svg class="zbk__presente" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#z7-presente"/></svg><i class="zbk__sep zbk__sep--x2" aria-hidden="true"></i><span class="zbk__pilar" data-i18n="natal.restart">1 Restart grátis</span><i class="zbk__sep zbk__sep--frase" aria-hidden="true"></i><span class="zbk__frase" data-i18n="natal.chance">Tenha uma segunda chance</span><i class="zbk__sep zbk__sep--cupom" aria-hidden="true"></i><span class="zbk__cupom-l"><span data-i18n="camp.cupom_rot">Cupom</span> <b data-camp-code>RESTART07</b></span><i class="zbk__sep zbk__sep--fp" aria-hidden="true"></i><span class="zbk__fp"><span data-i18n="natal.fp_cupom">Funding Pass com o cupom</span> <b data-camp-code="funding_pass">ZERO7</b></span><i class="zbk__sep" aria-hidden="true"></i></span>
-          <span class="zbk__grupo" aria-hidden="true"><span class="zbk__ouro"><b data-camp-num="ate">80</b>% OFF <span data-i18n="natal.oferta_modos">no Activation, Challenge e Liberty</span></span><i class="zbk__sep" aria-hidden="true"></i><svg class="zbk__presente" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#z7-presente"/></svg><i class="zbk__sep zbk__sep--x2" aria-hidden="true"></i><span class="zbk__pilar" data-i18n="natal.restart">1 Restart grátis</span><i class="zbk__sep zbk__sep--frase" aria-hidden="true"></i><span class="zbk__frase" data-i18n="natal.chance">Tenha uma segunda chance</span><i class="zbk__sep zbk__sep--cupom" aria-hidden="true"></i><span class="zbk__cupom-l"><span data-i18n="camp.cupom_rot">Cupom</span> <b data-camp-code>RESTART07</b></span><i class="zbk__sep zbk__sep--fp" aria-hidden="true"></i><span class="zbk__fp"><span data-i18n="natal.fp_cupom">Funding Pass com o cupom</span> <b data-camp-code="funding_pass">ZERO7</b></span><i class="zbk__sep" aria-hidden="true"></i></span>
-          <span class="zbk__grupo" aria-hidden="true"><span class="zbk__ouro"><b data-camp-num="ate">80</b>% OFF <span data-i18n="natal.oferta_modos">no Activation, Challenge e Liberty</span></span><i class="zbk__sep" aria-hidden="true"></i><svg class="zbk__presente" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#z7-presente"/></svg><i class="zbk__sep zbk__sep--x2" aria-hidden="true"></i><span class="zbk__pilar" data-i18n="natal.restart">1 Restart grátis</span><i class="zbk__sep zbk__sep--frase" aria-hidden="true"></i><span class="zbk__frase" data-i18n="natal.chance">Tenha uma segunda chance</span><i class="zbk__sep zbk__sep--cupom" aria-hidden="true"></i><span class="zbk__cupom-l"><span data-i18n="camp.cupom_rot">Cupom</span> <b data-camp-code>RESTART07</b></span><i class="zbk__sep zbk__sep--fp" aria-hidden="true"></i><span class="zbk__fp"><span data-i18n="natal.fp_cupom">Funding Pass com o cupom</span> <b data-camp-code="funding_pass">ZERO7</b></span><i class="zbk__sep" aria-hidden="true"></i></span>
-          <span class="zbk__grupo" aria-hidden="true"><span class="zbk__ouro"><b data-camp-num="ate">80</b>% OFF <span data-i18n="natal.oferta_modos">no Activation, Challenge e Liberty</span></span><i class="zbk__sep" aria-hidden="true"></i><svg class="zbk__presente" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#z7-presente"/></svg><i class="zbk__sep zbk__sep--x2" aria-hidden="true"></i><span class="zbk__pilar" data-i18n="natal.restart">1 Restart grátis</span><i class="zbk__sep zbk__sep--frase" aria-hidden="true"></i><span class="zbk__frase" data-i18n="natal.chance">Tenha uma segunda chance</span><i class="zbk__sep zbk__sep--cupom" aria-hidden="true"></i><span class="zbk__cupom-l"><span data-i18n="camp.cupom_rot">Cupom</span> <b data-camp-code>RESTART07</b></span><i class="zbk__sep zbk__sep--fp" aria-hidden="true"></i><span class="zbk__fp"><span data-i18n="natal.fp_cupom">Funding Pass com o cupom</span> <b data-camp-code="funding_pass">ZERO7</b></span><i class="zbk__sep" aria-hidden="true"></i></span>
-          <span class="zbk__grupo" aria-hidden="true"><span class="zbk__ouro"><b data-camp-num="ate">80</b>% OFF <span data-i18n="natal.oferta_modos">no Activation, Challenge e Liberty</span></span><i class="zbk__sep" aria-hidden="true"></i><svg class="zbk__presente" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#z7-presente"/></svg><i class="zbk__sep zbk__sep--x2" aria-hidden="true"></i><span class="zbk__pilar" data-i18n="natal.restart">1 Restart grátis</span><i class="zbk__sep zbk__sep--frase" aria-hidden="true"></i><span class="zbk__frase" data-i18n="natal.chance">Tenha uma segunda chance</span><i class="zbk__sep zbk__sep--cupom" aria-hidden="true"></i><span class="zbk__cupom-l"><span data-i18n="camp.cupom_rot">Cupom</span> <b data-camp-code>RESTART07</b></span><i class="zbk__sep zbk__sep--fp" aria-hidden="true"></i><span class="zbk__fp"><span data-i18n="natal.fp_cupom">Funding Pass com o cupom</span> <b data-camp-code="funding_pass">ZERO7</b></span><i class="zbk__sep" aria-hidden="true"></i></span>
-          <span class="zbk__grupo" aria-hidden="true"><span class="zbk__ouro"><b data-camp-num="ate">80</b>% OFF <span data-i18n="natal.oferta_modos">no Activation, Challenge e Liberty</span></span><i class="zbk__sep" aria-hidden="true"></i><svg class="zbk__presente" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#z7-presente"/></svg><i class="zbk__sep zbk__sep--x2" aria-hidden="true"></i><span class="zbk__pilar" data-i18n="natal.restart">1 Restart grátis</span><i class="zbk__sep zbk__sep--frase" aria-hidden="true"></i><span class="zbk__frase" data-i18n="natal.chance">Tenha uma segunda chance</span><i class="zbk__sep zbk__sep--cupom" aria-hidden="true"></i><span class="zbk__cupom-l"><span data-i18n="camp.cupom_rot">Cupom</span> <b data-camp-code>RESTART07</b></span><i class="zbk__sep zbk__sep--fp" aria-hidden="true"></i><span class="zbk__fp"><span data-i18n="natal.fp_cupom">Funding Pass com o cupom</span> <b data-camp-code="funding_pass">ZERO7</b></span><i class="zbk__sep" aria-hidden="true"></i></span>
-        </span>
-      </span>
-    </a>
+    <div class="zbk__l1">
+      <span class="zbk__selo"><span class="zbk__pulse" aria-hidden="true"></span><span class="zbk__selo-txt" data-i18n="natal.aria">Natal Zero7</span><span class="zbk__selo-curto" aria-hidden="true" data-i18n="natal.aria">Natal Zero7</span></span>
+      <span class="zbk__tlabel" data-i18n="camp.timer_label">A oferta termina em</span>
+      <span class="zbk__timer" role="timer" aria-label="Tempo restante"><span class="zbk__d" aria-hidden="true"><i>0</i></span><span class="zbk__d" aria-hidden="true"><i>0</i></span><span class="zbk__c" aria-hidden="true">:</span><span class="zbk__d" aria-hidden="true"><i>0</i></span><span class="zbk__d" aria-hidden="true"><i>0</i></span><span class="zbk__c" aria-hidden="true">:</span><span class="zbk__d" aria-hidden="true"><i>0</i></span><span class="zbk__d" aria-hidden="true"><i>0</i></span></span>
+      <span class="zbk__micro" data-i18n="natal.tarja_micro">Garanta o seu cupom e libere seu desconto!</span>
+    </div>
+    <div class="zbk__l2">
+      <div class="zbk__bloco zbk__bloco--a">
+        <a class="zbk__ir tarja-topo__btn" href="#plan" data-camp-ir="com_ativacao"><span data-i18n="natal.tarja_plano">Planos Challenge e Liberty</span> <span data-camp-tpl="natal.tarja_oferta" data-camp-pct="ate"></span></a>
+        <button type="button" class="zbk__chip" data-camp-cupom="com_ativacao"><span class="zbk__chip-rot" data-i18n="camp.cupom_rot">Cupom</span><span class="zbk__chip-code" data-camp-code="com_ativacao"></span><svg class="zbk__chip-ic" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2.4" stroke="currentColor" stroke-width="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="zbk__chip-ok" aria-hidden="true" data-i18n="camp.copiado">Copiado!</span></button>
+      </div>
+      <div class="zbk__bloco zbk__bloco--b">
+        <a class="zbk__ir tarja-topo__btn" href="#plan" data-camp-ir="funding_pass"><span data-camp-tpl="natal.tarja_fp" data-camp-pct="funding_pass"></span></a>
+        <button type="button" class="zbk__chip" data-camp-cupom="funding_pass"><span class="zbk__chip-rot" data-i18n="camp.cupom_rot">Cupom</span><span class="zbk__chip-code" data-camp-code="funding_pass"></span><svg class="zbk__chip-ic" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2.4" stroke="currentColor" stroke-width="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="zbk__chip-ok" aria-hidden="true" data-i18n="camp.copiado">Copiado!</span></button>
+      </div>
+    </div>
+    <span class="zbk__sr" aria-live="polite"></span>
   </aside>
   <div class="zbk-espaco" aria-hidden="true"></div>
   <!-- /TARJA -->
@@ -1341,8 +1339,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <script src="./js/menu.js?v=20261201-3" defer></script>
   <script src="./js/metaPixel.js?v=20261126-1"></script>
   <script src="./js/sectionPlanos.js?v=20261214-2" defer></script>
-  <script src="./js/sectionPlanosV2.js?v=20261214-6" defer onerror="window.Z7PlanosV2Desfazer &amp;&amp; window.Z7PlanosV2Desfazer()"></script>
-  <script src="./js/campanhaTarja.js?v=20261214-2" defer></script>
-  <script src="./js/campanhaNeve.js?v=20261207-2" defer></script>
+  <script src="./js/sectionPlanosV2.js?v=20261217-1" defer onerror="window.Z7PlanosV2Desfazer &amp;&amp; window.Z7PlanosV2Desfazer()"></script>
+  <script src="./js/campanhaTarja.js?v=20261217-1" defer></script>
+  <script src="./js/campanhaNeve.js?v=20261217-1" defer></script>
 </body>
 </html>

@@ -402,9 +402,10 @@
     alvo.click();
     alvo.focus();
   }
-  // tarja da campanha ([data-camp-ir]): aplica o destaque de plano no estado novo (o <a href="#plan"> rola sozinho)
-  function aoIrDaTarja() {
-    if (FEAT && FEAT.modo && MODOS.indexOf(FEAT.modo) >= 0 && st.modo !== FEAT.modo) escolherModo(FEAT.modo, false);
+  // tarja da campanha: cada bloco abre o plano dele (data-camp-ir="<modo>"; vazio = o do destaque). O <a href="#plan"> rola sozinho
+  function aoIrDaTarja(e) {
+    var m = e.currentTarget.getAttribute('data-camp-ir') || (FEAT && FEAT.modo);
+    if (m && MODOS.indexOf(m) >= 0) escolherModo(m, false);
   }
 
   /* ---------- topo (SPEC 5.1): título à esquerda e a faixa da campanha à

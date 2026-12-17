@@ -13,6 +13,10 @@
       com pct.modos ("X% OFF no Activation, Challenge e Liberty") -> todos
       os planos desses modos estão em X.
 
+   4. A TARJA não traz cupom nem percentual escritos: só os ganchos
+      (data-camp-code / data-camp-pct), e cada um existe em js/campanha.js.
+      pct.<modo> (ex.: pct.funding_pass) = desconto real desse plano.
+
    Uso:   node tools/check-tarja.mjs
    Saída: 0 = tudo certo · 1 = algo diverge (diferença só de CRLF/LF é ignorada)
    ===================================================================== */
@@ -96,6 +100,26 @@ if (comAte) {
 } else {
   console.log(`✓ "${C.pct.ate}% OFF em todos os planos" confere: todos os planos do planos.json estão em ${C.pct.ate}%.`);
 }
+
+// 4. tarja: nada escrito à mão, e todo gancho tem valor na campanha
+const pctDe = (k) => {
+  const ps = Object.values(P.capitais).filter((c) => c.precos[CHAVE[k]]).map((c) => Math.round((1 - num(c.precos[CHAVE[k]]) / num(c.precos[CHAVE[k] + 'De'])) * 100));
+  return [...new Set(ps)];
+};
+for (const k of Object.keys(CHAVE)) if (C.pct[k] != null) {
+  const r = pctDe(k);
+  if (r.length !== 1 || r[0] !== C.pct[k]) erro(`pct.${k} = ${C.pct[k]}% não bate com o planos.json (${r.join(', ')}%).`);
+  else console.log(`✓ pct.${k} = ${C.pct[k]}% confere com o planos.json.`);
+}
+const tarja = (html.TARJA || '').replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<!--[\s\S]*?-->/g, '');
+const cupons = [C.cupom, ...Object.values(C.cupons || {})];
+const fixos = [...new Set(cupons.filter((c) => tarja.includes(c)))].concat(tarja.match(/\d+\s*%/g) || []);
+const semPct = [...tarja.matchAll(/data-camp-pct="([^"]+)"/g)].map((m) => m[1]).filter((k) => C.pct[k] == null);
+const semCupom = [...tarja.matchAll(/data-camp-c(?:ode|upom)="([^"]+)"/g)].map((m) => m[1]).filter((k) => !(C.cupons || {})[k]);
+if (fixos.length) erro(`TARJA com cupom ou percentual escrito no HTML: ${fixos.join(', ')}`);
+if (semPct.length) erro(`TARJA pede pct sem valor em js/campanha.js: ${semPct.join(', ')}`);
+if (semCupom.length) erro(`TARJA pede cupom sem valor em js/campanha.js: ${semCupom.join(', ')}`);
+if (!fixos.length && !semPct.length && !semCupom.length) console.log('✓ TARJA sem cupom nem percentual escritos à mão.');
 
 const fim = C.fim ? Date.parse(C.fim) : NaN;
 const ate = isFinite(fim) ? `até ${new Date(fim).toISOString()}` : 'sem data de fim';

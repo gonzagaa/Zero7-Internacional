@@ -24,8 +24,8 @@
   function criar(alvo) {
     var box = document.querySelector(alvo.sel);
     if (!box) return;
-    // depois da camada de fundo da área (fibra da tarja / imagem da seção)
-    var ref = box.querySelector(':scope > .zbk__fibra, :scope > img.bgsection');
+    // depois da camada de fundo da área (imagem da seção)
+    var ref = box.querySelector(':scope > img.bgsection');
     var antes = ref ? ref.nextSibling : box.firstChild;
     if (alvo.bokeh) {
       var bk = document.createElement('div');

@@ -2,7 +2,7 @@
    CAMPANHA — ESTRUTURA (e o tema Planos Black: fibra de carbono + ouro
    metálico). Outros temas só trocam a identidade por cima desta estrutura:
    css/campanha-<tema>.css, sob html.camp-tema-<tema> (ex.: campanha-dobro.css).
-   Tarja (timer + letreiro) · faixa da seção de planos (oferta, timer,
+   Tarja (timer + duas ofertas) · faixa da seção de planos (oferta, timer,
    cupom) · grupo de abas Black · card Black · selos do card.
 
    - Tudo só existe sob html.camp-on (js/campanha.js decide antes do paint).
@@ -13,7 +13,7 @@
      em rem, como o resto dela.
    - Animações: só transform e opacity. Pausam com a aba oculta
      (.camp-pausa) e fora da tela (.is-fora). prefers-reduced-motion: tudo
-     parado (letreiro vira texto fixo e centralizado).
+     parado.
    - Efeitos sempre ATRÁS do texto (z-index abaixo do conteúdo).
    - OURO: metálico = contraste sombra/brilho no gradiente, nunca cor chapada.
      O ouro é detalhe (texto, fio de borda, selos), não área. Tons em
@@ -39,7 +39,7 @@
 
 html.camp-on {
   --tz-l1: 30px;
-  --tz-l2: 46px;
+  --tz-l2: 60px;
   --altura-tarja: calc(var(--tz-l1) + var(--tz-l2));
   --ouro-num-ponta: color-mix(in srgb, var(--camp-ouro-4) 55%, var(--camp-ouro-5));
   --ouro-claro-ponta: color-mix(in srgb, var(--camp-ouro-4) 70%, var(--camp-ouro-3));
@@ -63,7 +63,7 @@ html.camp-on {
   --cf-s: 12px;                                   /* um ponto da sarja da fibra */
 }
 @media (max-width: 767.98px) {
-  html.camp-on { --tz-l1: 28px; --tz-l2: 40px; }
+  html.camp-on { --tz-l1: 38px; --tz-l2: 66px; }
 }
 
 .camp-on .zbk-espaco { display: block; height: var(--altura-tarja); }
@@ -111,9 +111,8 @@ html.camp-on {
 /* =====================================================================
    FIBRA DE CARBONO (sarja 2×2 de carro de corrida), só CSS.
    Preto de verdade, trama sutil + "verniz" no topo. A luz que passa por
-   cima é outro elemento (.zbk__luz / .bc-spec).
+   cima é outro elemento (.bc-spec).
    ===================================================================== */
-.zbk__fibra,
 .bc-fibra,
 .mt-black__fibra,
 .camp-on .hero-black::before {
@@ -133,22 +132,10 @@ html.camp-on {
     linear-gradient(#141414 25%, #0d0d0d 25%, #0d0d0d 50%, transparent 50%, transparent 75%, #1b1b1b 75%, #1b1b1b) 0 0 / var(--cf-s) var(--cf-s),
     #070707;
 }
-/* reflexo de luz suave passando devagar (só transform; atrás do texto) */
-.zbk__luz {
-  position: absolute; top: 0; bottom: 0; left: 0;
-  z-index: 0;
-  width: 45%;
-  pointer-events: none;
-  background: linear-gradient(105deg, transparent 18%, rgba(255, 255, 255, 0.03) 38%, rgba(255, 240, 200, 0.07) 50%, rgba(255, 255, 255, 0.03) 62%, transparent 82%);
-  transform: translateX(-120%);
-  animation: campLuz 9s cubic-bezier(0.45, 0, 0.3, 1) 1.5s infinite;
-  will-change: transform;
-}
-@keyframes campLuz { 0% { transform: translateX(-120%); } 45%, 100% { transform: translateX(260%); } }
-
 /* =====================================================================
-   TARJA — linha 1: timer · linha 2: letreiro infinito. A tarja inteira é
-   um link (#plan + Activation 50k: js/campanhaTarja.js).
+   TARJA — linha 1: timer + microcopy · linha 2: duas ofertas fixas, lado
+   a lado em qualquer largura, cada uma com a sua cor e o seu cupom.
+   Alturas fixas (--tz-l1 + --tz-l2): desktop 90px, celular 104px.
    ===================================================================== */
 .camp-on .zbk {
   display: block;
@@ -159,17 +146,7 @@ html.camp-on {
   font-family: var(--tts), system-ui, sans-serif;
   color: #fff;
   -webkit-font-smoothing: antialiased;
-  --zbk-vel: 57;                         /* px/s do letreiro (js/campanhaTarja.js -> --zbk-dur) */
 }
-.zbk__link {
-  display: block;
-  height: 100%;
-  color: inherit;
-  text-decoration: none;
-  cursor: pointer;
-}
-.zbk__link:focus-visible { outline: 2px solid var(--camp-ouro-1); outline-offset: -2px; }
-
 /* ---------- Linha 1: faixa de OURO METÁLICO com texto preto ----------
    Fundo = os tons do --camp-grad-ouro, com as pontas clareadas (--camp-grad-ouro-claro):
    o preto fica ≥ 4,5:1 no ponto mais escuro (≈6:1) e no mais claro (≈15:1). */
@@ -200,7 +177,7 @@ html.camp-on {
   will-change: transform;
 }
 @keyframes zbkSheen { 0% { transform: translateX(-110%); } 40%, 100% { transform: translateX(380%); } }
-.zbk__l1::after {                        /* fio escuro de 1px na base, separando do letreiro */
+.zbk__l1::after {                        /* fio escuro de 1px na base, separando das ofertas */
   content: "";
   position: absolute; left: 0; right: 0; bottom: 0;
   height: 1px;
@@ -254,90 +231,125 @@ html.camp-on {
 .zbk__d i { display: block; font-style: normal; }
 .zbk__c { display: inline-block; width: 0.42em; text-align: center; opacity: 0.55; }
 
-/* ---------- Linha 2: letreiro ---------- */
+/* microcopy dos dois cupons: ao lado do timer no desktop, embaixo dele no celular */
+.zbk__micro { font-weight: 600; letter-spacing: 0.01em; }
+
+/* ---------- Linha 2: duas ofertas ---------- */
 .zbk__l2 {
-  position: relative;
-  display: block;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   height: var(--tz-l2);
-  overflow: hidden;
-  isolation: isolate;
-  background: #000;
 }
-.zbk__l2::after {                       /* fios de ouro metálico em cima e embaixo */
-  content: "";
-  position: absolute; inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  background:
-    linear-gradient(90deg, transparent, var(--camp-ouro-5) 18%, var(--camp-ouro-2) 38%, var(--camp-ouro-1) 50%, var(--camp-ouro-2) 62%, var(--camp-ouro-5) 82%, transparent) top / 100% 1px no-repeat,
-    linear-gradient(90deg, transparent, var(--camp-ouro-6) 18%, var(--camp-ouro-4) 40%, var(--camp-ouro-2) 50%, var(--camp-ouro-4) 60%, var(--camp-ouro-6) 82%, transparent) bottom / 100% 1px no-repeat;
-}
-/* O trilho tem 8 grupos iguais; anda exatamente meio trilho (4 grupos) e
-   recomeça: sem emenda. Só aparece com as fontes prontas (a troca de fonte
-   muda larguras -> CLS); JS libera em fonts.ready, o CSS sozinho aos 3,5s. */
-.zbk__trilho {
+.zbk__bloco {
   position: relative;
-  z-index: 1;
   display: flex;
   align-items: center;
-  width: max-content;
-  height: 100%;
-  visibility: hidden;
-  animation: zbkLetreiro var(--zbk-dur, 56s) linear infinite, zbkMostra 0s linear 3.5s forwards;
-  will-change: transform;
+  justify-content: center;
+  gap: 22px;
+  min-width: 0;
+  padding: 0 20px;
+  background: var(--bloco-fundo, #101010);
 }
-.zbk.is-fontes .zbk__trilho { visibility: visible; }
-@keyframes zbkLetreiro { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-@keyframes zbkMostra { to { visibility: visible; } }
-.zbk__link:hover .zbk__trilho,
-.zbk__link:focus-visible .zbk__trilho { animation-play-state: paused; }
-.zbk__grupo {
-  display: inline-flex;
-  align-items: center;
-  flex: none;
-  white-space: nowrap;
+.zbk__bloco--b { --bloco-fundo: #2a2a2a; }
+.zbk__bloco--b::before {                 /* divisória entre as duas ofertas */
+  content: "";
+  position: absolute; top: 0; bottom: 0; left: -3px;
+  z-index: 2;
+  width: 6px;
+  pointer-events: none;
+  background: var(--bloco-divisoria, #fff);
 }
-.zbk__ouro {                             /* "80% OFF EM TODOS OS PLANOS": mesmo tamanho e peso */
-  padding: 3px 0;
+/* plano e oferta: mesmo tamanho e peso. O link cobre o bloco inteiro (::after);
+   o chip fica por cima dele */
+.zbk__ir {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
   font-family: var(--ncs), var(--tts), sans-serif;
-  font-size: 21px;
+  font-size: 15px;
   font-weight: 800;
-  line-height: 1;
-  letter-spacing: 0.02em;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
   text-transform: uppercase;
-  background: var(--camp-grad-ouro-num);
-  -webkit-background-clip: text;
-          background-clip: text;
-  color: transparent;
 }
-.zbk__ouro b { font-weight: inherit; }
-.zbk__sep {
+.zbk__bloco--b .zbk__ir { font-size: 18px; }
+.zbk__ir::after { content: ""; position: absolute; inset: 0; }
+.zbk__ir:focus-visible { outline: none; }
+.zbk__ir:focus-visible::after { outline: 2px solid #fff; outline-offset: -5px; }
+.zbk__chip {
+  position: relative;
+  z-index: 1;
   flex: none;
-  width: 7px; height: 7px;
-  margin: 0 28px;
-  rotate: 45deg;
-  background: var(--camp-grad-ouro);
-  box-shadow: 0 0 8px var(--o-40);
-}
-.zbk__pilar {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  color: #fff;
+  gap: 9px;
+  height: 36px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--bloco-tinta, #0b0b0b);
+  font: 800 15px/1 var(--ncs), var(--tts), sans-serif;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 180ms ease;
 }
-.zbk__pilar-selo { width: 22px; height: 22px; flex: none; }
+.zbk__chip::before { content: ""; position: absolute; inset: -6px; }   /* área de toque */
+.zbk__chip:hover { background: #f0ece4; }
+.zbk__chip:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.zbk__chip-rot { font: 700 11px/1 var(--tts), sans-serif; letter-spacing: 0.02em; color: #4a4a4a; }
+.zbk__chip-code .z0::after { background: currentColor; }
+.zbk__chip-ic { flex: none; width: 16px; height: 16px; }
+.zbk__chip-ok {                          /* "Copiado!" cobre o chip: a largura não muda */
+  position: absolute; inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: inherit;
+  font-family: var(--tts), sans-serif;
+  letter-spacing: 0.02em;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+.zbk__chip.is-copied .zbk__chip-ok { opacity: 1; }
+/* textos, cupons e percentuais vêm do idioma e do js/campanha.js: aparecem juntos */
+.zbk__micro, .zbk__ir > span, .zbk__chip { transition: opacity 200ms ease, background-color 180ms ease; }
+.zbk:not(.is-textos) .zbk__micro,
+.zbk:not(.is-textos) .zbk__ir > span,
+.zbk:not(.is-textos) .zbk__chip { opacity: 0; }
 
+@media (max-width: 1279.98px) {
+  .zbk__bloco { gap: 16px; padding: 0 16px; }
+  .zbk__ir { font-size: 12.5px; }
+  .zbk__bloco--b .zbk__ir { font-size: 15px; }
+  .zbk__chip-rot { display: none; }
+}
+@media (max-width: 1023.98px) {
+  .zbk__bloco { gap: 12px; padding: 0 12px; }
+  .zbk__ir, .zbk__bloco--b .zbk__ir { font-family: var(--tts), sans-serif; font-size: 13.5px; letter-spacing: 0; text-transform: none; }
+  .zbk__bloco--b .zbk__ir { font-size: 15px; }
+  .zbk__chip { height: 34px; padding: 0 10px; font-size: 13px; }
+}
+/* celular: continuam duas colunas (a da Restart mais larga: tem mais texto);
+   em cada uma, texto em cima e chip embaixo */
 @media (max-width: 767.98px) {
-  .zbk__l1 { gap: 10px; }
+  .zbk__l1 { flex-wrap: wrap; align-content: center; gap: 0 8px; padding: 0 8px; }
+  .zbk__l1 .zbk__timer { padding-block: 1px; }
+  .zbk__l2 { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
   .zbk__tlabel { display: none; }
-  .zbk__ouro { font-size: 17px; background-image: var(--camp-grad-ouro-claro); }   /* 17px não é "texto grande": 4,5:1 */
-  .zbk__pilar { font-size: 12.5px; gap: 7px; }
-  .zbk__pilar-selo { width: 19px; height: 19px; }
-  .zbk__sep { width: 6px; height: 6px; margin: 0 20px; }
-  .zbk { --zbk-dur: 44s; --zbk-vel: 60; }
+  .zbk__micro { flex: 0 0 100%; text-align: center; font-size: 11px; }
+  .zbk__bloco { flex-direction: column; justify-content: center; gap: 5px; padding: 0 8px; }
+  .zbk__ir, .zbk__bloco--b .zbk__ir { align-items: center; gap: 0; font-size: clamp(11px, 3.2vw, 14px); line-height: 1.2; text-align: center; }
+  .zbk__bloco--b .zbk__ir { min-height: 2.4em; justify-content: center; }   /* os dois chips na mesma linha */
+  .zbk__bloco--b .zbk__ir > span { max-width: 9.5em; }   /* "Funding Pass" / "com 77% OFF", como as duas linhas do outro bloco */
+  .zbk__chip { height: 23px; gap: 6px; padding: 0 8px; border-radius: 6px; font-size: 11px; }
+  .zbk__chip-ic { width: 12px; height: 12px; }
 }
 @media (max-width: 359.98px) {
   .zbk__selo-txt { display: none; }
@@ -515,8 +527,7 @@ html.camp-on {
 .zbk-faixa__cupons { justify-self: end; display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; }
 .zbk-faixa__fp { font-size: 1.05rem; font-weight: 600; letter-spacing: 0.02em; line-height: 1.2; color: #4a4a4a; white-space: nowrap; }
 .zbk-faixa__fp b { font-weight: 800; letter-spacing: 0.06em; color: #0b0b0b; }
-/* o letreiro: "Funding Pass com o cupom ZERO7" (mesma tipografia da frase) */
-.zbk__fp { flex: none; white-space: nowrap; }
+
 
 /* < 1080 a seção de planos vira uma coluna estreita (layout de celular):
    oferta centralizada em cima; timer e cupom lado a lado embaixo */
@@ -1199,18 +1210,13 @@ html.camp-on {
   animation-play-state: paused !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  .zbk__l1::before, .zbk__pulse, .zbk__luz, .zbk-faixa__shine, .zbk-faixa__shine > span,
+  .zbk__l1::before, .zbk__pulse, .zbk-faixa__shine, .zbk-faixa__shine > span,
   .hero-black__shine, .hero-black__shine > span, .camp-on #home .image::before,
   .camp-on .seg__option.camp-dest::after,
   .mt-black__ring::before, .bc-ring::before, .bc-spec, .bc-sweep, .bc-impacto,
   .bc-lacre, .bc-lacre__brilho, .bc-lacre::before { animation: none !important; }
-  .zbk__l1::before, .zbk__luz, .zbk-faixa__shine, .hero-black__shine, .bc-sweep, .bc-impacto, .bc-lacre__brilho { display: none; }
+  .zbk__l1::before, .zbk-faixa__shine, .hero-black__shine, .bc-sweep, .bc-impacto, .bc-lacre__brilho { display: none; }
   .bc-lacre { transition: none; }
-  /* letreiro parado: um grupo só, centralizado */
-  .zbk__trilho { width: 100%; justify-content: center; animation: zbkMostra 0s linear 3.5s forwards; }
-  .zbk__grupo[aria-hidden="true"], .zbk__grupo > .zbk__sep:last-child { display: none; }
+  .zbk__micro, .zbk__ir > span, .zbk__chip, .zbk__chip-ok { transition: none; }
   .camp-on .seg__option.camp-dest::after { opacity: 0.8; }
-}
-@media (prefers-reduced-motion: reduce) and (max-width: 899.98px) {
-  .zbk__grupo .zbk__sep, .zbk__grupo .zbk__pilar { display: none; }   /* no celular cabe só a oferta */
 }

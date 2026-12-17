@@ -19,18 +19,22 @@
                  (a campanha só sai do ar com desligada: true)
      timerFim    (opcional) fim fixo do cronômetro; sem ela (ou depois dela)
                  o cronômetro conta até a meia-noite local de cada dia
-     cupom       código principal (tarja, hero, faixa)
+     cupom       código principal (hero, faixa)
      cupons      (opcional) { modo: código }: cupom por plano. O card mostra o
-                 do plano e o copiar da faixa copia o do plano na tela.
+                 do plano, o copiar da faixa copia o do plano na tela e cada
+                 bloco da tarja mostra e copia o do seu plano.
                  Sem ela, vale cupom para todos.
      pct.ate     número da copy "X% OFF ..." (conferido contra o
                  data/planos.json por tools/check-tarja.mjs)
      pct.modos   (opcional) os planos em que vale pct.ate ("X% OFF no
                  Activation, Challenge e Liberty"); sem ela, todos os planos
+     pct.<modo>  (opcional) desconto próprio de um plano, fora de pct.modos (a
+                 tarja usa pct.funding_pass; também conferido)
      icone       (opcional) símbolo do ícone de presente (selo das abas, card)
      restart     (opcional) { chave, modos }: linha discreta no card desses planos
      destaque    selecionarPorPadrao: abre a seção no capital/modo alvo (e o
-                 clique na tarja garante esse capital/modo em #plan);
+                 clique na tarja garante esse capital em #plan; o modo é o
+                 do bloco clicado);
                  destacarVisualmente: anel + selo "-XX%" no seletor de capital
                  (seção antiga);
                  destacarCard (padrão: ligado): na seção de planos B, o card
@@ -78,9 +82,9 @@
       // Oferta Restart (14/12/2026): 80% OFF + 1 Restart grátis no Activation,
       // Challenge e Liberty com RESTART07; o Funding Pass tem desconto próprio
       // (o selo é sempre calculado do planos.json) com ZERO7, sem Restart.
-      cupom: 'RESTART07',                 // cupom principal (letreiro, hero, faixa)
+      cupom: 'RESTART07',                 // cupom principal (hero, faixa)
       cupons: { com_ativacao: 'RESTART07', sem_ativacao: 'RESTART07', liberty: 'RESTART07', funding_pass: 'ZERO7' },
-      pct: { ate: 80, modos: ['com_ativacao', 'sem_ativacao', 'liberty'] },
+      pct: { ate: 80, modos: ['com_ativacao', 'sem_ativacao', 'liberty'], funding_pass: 77 },
       icone: '#z7-presente',
 
       destaque: {
@@ -107,7 +111,6 @@
       // "claro" = flocos brancos com contorno (fundo claro da seção).
       neve: {
         alvos: [
-          { sel: '.zbk__l2', desktop: 20, celular: 8, tom: 'escuro', luzes: true },
           { sel: '#plan', desktop: 40, celular: 17, tom: 'claro', bokeh: true, guirlanda: true },
         ],
       },
