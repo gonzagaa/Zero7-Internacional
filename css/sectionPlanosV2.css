@@ -58,97 +58,16 @@ html.planos-v2 section#plan .pv2-topo h2 {
   text-transform: uppercase;
   text-align: left;
 }
-html.planos-v2 section#plan .pv2-topo .zbk-faixa {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1.2rem 2.8rem;                       /* 5.2: 2,8 rem entre texto, timer e cupom */
-  width: auto;
-  min-height: 0;
-  margin: 0;
-}
-.pv2-camp-txt { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; max-width: 33rem; text-align: left; }
-.pv2-camp-l1 { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; }
-.pv2-camp-nome {
-  font: 700 1.05rem/1 'Zalando Sans Expanded', 'Arial Black', sans-serif;
-  letter-spacing: 0.12rem;
-  text-transform: uppercase;
-  color: #a3a3a3;
-}
-.pv2-camp-frase { margin: 0; font-size: 1.25rem; line-height: 1.4; color: #a3a3a3; }
-.pv2-camp-nome[hidden], .pv2-camp-frase[hidden] { display: none; }
-html.planos-v2 section#plan .pv2-topo .zbk-faixa__oferta,
-html.camp-tema-natal.planos-v2 section#plan .pv2-topo .zbk-faixa__oferta {
-  display: inline;
-  font-family: inherit;
-  font-size: 1.45rem;
-  font-weight: 800;
-  line-height: 1.3;
-  white-space: normal;
-}
-html.planos-v2 section#plan .pv2-topo .zbk-faixa__azevinho { display: none; }
-html.planos-v2 section#plan .pv2-topo .zbk-faixa__relogio { align-items: flex-start; gap: 0.5rem; }
-html.planos-v2 section#plan .pv2-topo .zbk-faixa__rot {
-  font-size: 1.15rem;
-  font-weight: 400;
-  letter-spacing: 0;
-  text-transform: none;
-}
-html.planos-v2 section#plan .pv2-topo .zbk-faixa__timer { font-size: 1.5rem; }
-html.planos-v2 section#plan .pv2-topo .zbk__cupom { height: 4.4rem; }
+html.planos-v2 section#plan .pv2-topo .zbk-faixa { flex: 1 1 0; width: auto; min-width: 0; margin: 0; }
 /* com a B montada, o cabeçalho antigo (.box) só guarda o que está escondido
    (seletor de modo e de capital; a faixa foi para o topo): sai do fluxo */
 html.planos-v2.pv2-pronto section#plan .content > header { display: none; }
-/* não cabe na linha do título (≈ 1.100 px para baixo): a caixa desce e ocupa a largura toda */
-@media (max-width: 1099.98px) {
-  html.planos-v2 section#plan .pv2-topo .zbk-faixa { flex: 1 1 100%; justify-content: space-between; }
+/* os dois blocos não cabem ao lado do título: a faixa desce e ocupa a largura toda */
+@media (max-width: 1279.98px) {
+  html.planos-v2 section#plan .pv2-topo .zbk-faixa { flex: 1 1 100%; }
 }
 html.planos-v2 section#plan .plan-stack { width: 100%; max-width: none; }
 html.planos-v2 section#plan .plan-reset { width: 100%; }
-
-/* ---------- faixa da campanha: no preto, caixa neutra ---------- */
-html.planos-v2 section#plan .zbk-faixa {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: none;
-  padding: 1.2rem 1.4rem 1.2rem 1.8rem;
-  border: 1px solid #2a2a2a;
-  border-radius: 1.8rem;
-  background: #0a0a0a;
-  color: #f5f5f5;
-}
-html.planos-v2 section#plan .zbk-faixa::after { display: none; }
-html.planos-v2 section#plan .zbk-faixa__gold {
-  background: none;
-  color: #fff;
-  -webkit-text-fill-color: #fff;
-}
-html.planos-v2 section#plan .zbk-faixa__shine { display: none; }
-html.planos-v2 section#plan .zbk-faixa__todos { color: #fff; }
-html.planos-v2 section#plan .zbk-faixa__rot { color: #a3a3a3; }
-html.planos-v2 section#plan .zbk-faixa__timer,
-html.planos-v2 section#plan .zbk-faixa__timer.is-final { color: #fff; }
-html.planos-v2 section#plan .zbk-faixa__sep { color: #8a8a8a; }
-/* 5.2: cupom como chip sólido, sem tracejado nem divisória antes do ícone */
-html.planos-v2 section#plan .zbk__cupom {
-  border: 1px solid #2a2a2a;
-  background: #161616;
-  color: #fff;
-}
-html.planos-v2 section#plan .zbk__cupom:hover { background: #1d1d1d; }
-html.planos-v2 section#plan .zbk__cupom-rot { color: #a3a3a3; }
-html.planos-v2 section#plan .zbk__code { color: #fff; }
-/* largura do cupom mais longo reservada pelo JS (larguraCupom): o código fica centrado nela */
-html.planos-v2 section#plan .pv2-topo .zbk__code { display: inline-block; text-align: center; }
-/* celular estreito: timer e cupom lado a lado sem passar da caixa (o aria-label do botão segue dizendo "cupom") */
-@media (max-width: 419.98px) {
-  html.planos-v2 section#plan .pv2-topo .zbk__cupom-rot { display: none; }
-}
-html.planos-v2 section#plan .zbk__stub { border-left: 0; color: #a3a3a3; }
-html.planos-v2 section#plan .zbk__stub-ok { background: #f5f5f5; color: #000; }
-html.planos-v2 section#plan .zbk__cupom:focus-visible { outline: 2px solid #34d399; outline-offset: 3px; }
-/* 5.2: sem a nota "Funding Pass: cupom" na B (o botão já mostra e copia o cupom do plano na tela) */
-html.planos-v2 section#plan .zbk-faixa__fp { display: none; }
 
 /* =====================================================================
    ESQUELETO — reserva o espaço da B até ela montar (sem salto de layout).
@@ -482,22 +401,8 @@ html:not(.camp-on) .pv2-esq__card { height: 45.9rem; }
 @media (max-width: 767.98px) {
   html.planos-v2 section#plan { padding: 2.8rem 0 3.2rem; }
   html.planos-v2 section#plan > .wrapper { padding-inline: 1.6rem; }
-  html.planos-v2 section#plan .zbk-faixa { padding: 1.4rem; border-radius: 1.6rem; }
-  /* topo no celular: título; embaixo a caixa — texto em cima (sem a frase), timer à esquerda e cupom à direita */
   html.planos-v2 section#plan .pv2-topo { gap: 1.4rem; margin-bottom: 0; }
   html.planos-v2 section#plan .pv2-topo h2 { font-size: 2.2rem; }
-  html.planos-v2 section#plan .pv2-topo .zbk-faixa {
-    display: grid;
-    grid-template-columns: auto auto;
-    grid-template-areas: "x x" "t c";
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem 1.2rem;
-  }
-  html.planos-v2 section#plan .pv2-topo .pv2-camp-txt { grid-area: x; max-width: none; }
-  html.planos-v2 section#plan .pv2-topo .zbk-faixa__relogio { grid-area: t; }
-  html.planos-v2 section#plan .pv2-topo .zbk-faixa__cupons { grid-area: c; }
-  .pv2-camp-frase { display: none; }
   .pv2 { gap: 1.2rem; margin-top: 2.8rem; }   /* 5.2 celular: 2,8 / 1,2 / 2 rem */
 
   .pv2-trilho { grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 2.6rem; }

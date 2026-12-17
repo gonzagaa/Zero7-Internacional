@@ -19,10 +19,10 @@
                  (a campanha só sai do ar com desligada: true)
      timerFim    (opcional) fim fixo do cronômetro; sem ela (ou depois dela)
                  o cronômetro conta até a meia-noite local de cada dia
-     cupom       código principal (hero, faixa)
+     cupom       código principal (hero)
      cupons      (opcional) { modo: código }: cupom por plano. O card mostra o
-                 do plano, o copiar da faixa copia o do plano na tela e cada
-                 bloco da tarja mostra e copia o do seu plano.
+                 do plano e cada bloco da tarja e da faixa mostra e copia o do
+                 seu plano.
                  Sem ela, vale cupom para todos.
      pct.ate     número da copy "X% OFF ..." (conferido contra o
                  data/planos.json por tools/check-tarja.mjs)
@@ -82,7 +82,7 @@
       // Oferta Restart (14/12/2026): 80% OFF + 1 Restart grátis no Activation,
       // Challenge e Liberty com RESTART07; o Funding Pass tem desconto próprio
       // (o selo é sempre calculado do planos.json) com ZERO7, sem Restart.
-      cupom: 'RESTART07',                 // cupom principal (hero, faixa)
+      cupom: 'RESTART07',                 // cupom principal (hero)
       cupons: { com_ativacao: 'RESTART07', sem_ativacao: 'RESTART07', liberty: 'RESTART07', funding_pass: 'ZERO7' },
       pct: { ate: 80, modos: ['com_ativacao', 'sem_ativacao', 'liberty'], funding_pass: 77 },
       icone: '#z7-presente',
@@ -121,8 +121,7 @@
         sr: 'natal.restart',
         seloCard: 'dobro.selo_card',
         copiadoSr: 'natal.copiado_sr',    // "{c}" = cupom copiado
-        cupomAria: 'natal.cupom_aria',    // "{c}" = cupom do plano na tela
-        frase: 'natal.hero_restart',      // 2ª linha da caixa da campanha na seção B
+        cupomAria: 'natal.cupom_aria',    // "{c}" = cupom do botão
       },
 
       // VERMELHO natalino é a cor principal; verde-pinheiro escuro secundário

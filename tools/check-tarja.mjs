@@ -13,7 +13,7 @@
       com pct.modos ("X% OFF no Activation, Challenge e Liberty") -> todos
       os planos desses modos estão em X.
 
-   4. A TARJA não traz cupom nem percentual escritos: só os ganchos
+   4. A TARJA e a FAIXA não trazem cupom nem percentual escritos: só os ganchos
       (data-camp-code / data-camp-pct), e cada um existe em js/campanha.js.
       pct.<modo> (ex.: pct.funding_pass) = desconto real desse plano.
 
@@ -64,9 +64,9 @@ for (const nome of BLOCOS) {
 const ctx = { window: {}, document: { documentElement: { classList: { add() {} }, style: { setProperty() {} } } }, Date };
 vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'js/campanha.js'), 'utf8'), ctx);
 const C = ctx.window.Z7_CAMPANHA;
-const nums = Object.values(html).join('\n').match(/data-camp-num="ate">(\d+)</g) || [];
+const nums = PAGINAS.map((p) => fs.readFileSync(path.join(ROOT, p), 'utf8')).join('\n').match(/data-camp-num="ate">(\d+)</g) || [];
 const diferentes = nums.map((m) => +m.match(/>(\d+)</)[1]).filter((n) => n !== C.pct.ate);
-if (!nums.length) erro('nenhum data-camp-num="ate" nos blocos');
+if (!nums.length) erro('nenhum data-camp-num="ate" nas páginas');
 else if (diferentes.length) erro(`HTML mostra ${diferentes.join(', ')}% mas js/campanha.js diz pct.ate = ${C.pct.ate}`);
 else console.log(`✓ HTML e js/campanha.js dizem o mesmo número: ${C.pct.ate}% (${nums.length} ocorrências).`);
 
@@ -101,7 +101,7 @@ if (comAte) {
   console.log(`✓ "${C.pct.ate}% OFF em todos os planos" confere: todos os planos do planos.json estão em ${C.pct.ate}%.`);
 }
 
-// 4. tarja: nada escrito à mão, e todo gancho tem valor na campanha
+// 4. tarja e faixa: nada escrito à mão, e todo gancho tem valor na campanha
 const pctDe = (k) => {
   const ps = Object.values(P.capitais).filter((c) => c.precos[CHAVE[k]]).map((c) => Math.round((1 - num(c.precos[CHAVE[k]]) / num(c.precos[CHAVE[k] + 'De'])) * 100));
   return [...new Set(ps)];
@@ -111,15 +111,17 @@ for (const k of Object.keys(CHAVE)) if (C.pct[k] != null) {
   if (r.length !== 1 || r[0] !== C.pct[k]) erro(`pct.${k} = ${C.pct[k]}% não bate com o planos.json (${r.join(', ')}%).`);
   else console.log(`✓ pct.${k} = ${C.pct[k]}% confere com o planos.json.`);
 }
-const tarja = (html.TARJA || '').replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<!--[\s\S]*?-->/g, '');
 const cupons = [C.cupom, ...Object.values(C.cupons || {})];
-const fixos = [...new Set(cupons.filter((c) => tarja.includes(c)))].concat(tarja.match(/\d+\s*%/g) || []);
-const semPct = [...tarja.matchAll(/data-camp-pct="([^"]+)"/g)].map((m) => m[1]).filter((k) => C.pct[k] == null);
-const semCupom = [...tarja.matchAll(/data-camp-c(?:ode|upom)="([^"]+)"/g)].map((m) => m[1]).filter((k) => !(C.cupons || {})[k]);
-if (fixos.length) erro(`TARJA com cupom ou percentual escrito no HTML: ${fixos.join(', ')}`);
-if (semPct.length) erro(`TARJA pede pct sem valor em js/campanha.js: ${semPct.join(', ')}`);
-if (semCupom.length) erro(`TARJA pede cupom sem valor em js/campanha.js: ${semCupom.join(', ')}`);
-if (!fixos.length && !semPct.length && !semCupom.length) console.log('✓ TARJA sem cupom nem percentual escritos à mão.');
+for (const nome of BLOCOS) {
+  const b = (html[nome] || '').replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<!--[\s\S]*?-->/g, '');
+  const fixos = [...new Set(cupons.filter((c) => b.includes(c)))].concat(b.match(/\d+\s*%/g) || []);
+  const semPct = [...b.matchAll(/data-camp-pct="([^"]+)"/g)].map((m) => m[1]).filter((k) => C.pct[k] == null);
+  const semCupom = [...b.matchAll(/data-camp-c(?:ode|upom)="([^"]+)"/g)].map((m) => m[1]).filter((k) => !(C.cupons || {})[k]);
+  if (fixos.length) erro(`${nome} com cupom ou percentual escrito no HTML: ${fixos.join(', ')}`);
+  if (semPct.length) erro(`${nome} pede pct sem valor em js/campanha.js: ${semPct.join(', ')}`);
+  if (semCupom.length) erro(`${nome} pede cupom sem valor em js/campanha.js: ${semCupom.join(', ')}`);
+  if (!fixos.length && !semPct.length && !semCupom.length) console.log(`✓ ${nome} sem cupom nem percentual escritos à mão.`);
+}
 
 const fim = C.fim ? Date.parse(C.fim) : NaN;
 const ate = isFinite(fim) ? `até ${new Date(fim).toISOString()}` : 'sem data de fim';

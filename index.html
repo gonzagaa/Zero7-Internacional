@@ -30,7 +30,7 @@
 
   <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
-  <script src="./js/campanha.js?v=20261217-1"></script>
+  <script src="./js/campanha.js?v=20261217-2"></script>
   <!-- Planos: a versão B é a seção #plan padrão (SPEC em _lab/planos-v2/SPEC-B-final.md).
        Este trecho síncrono põe html.planos-v2 antes do primeiro paint, a menos que a URL
        tenha ?planos=antigo. O visual (css/sectionPlanosV2.css) entra pelo css/index.css e
@@ -58,7 +58,7 @@
       setTimeout(function () { if (!window.Z7PlanosV2Montado) window.Z7PlanosV2Desfazer(); }, 10000);
     })();
   </script>
-  <link rel="stylesheet" href="./css/index.css?v=20261217-1">
+  <link rel="stylesheet" href="./css/index.css?v=20261217-2">
 
  <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -784,22 +784,23 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
         <div class="box">
           <!-- FAIXA: manter idêntico em /home e /home/v2 -->
-          <!-- Cabeçalho da campanha na seção de planos: oferta · timer · cupom (o cupom fica só aqui).
-               Sem fundo e sem caixa: direto sobre o fundo claro da seção, na largura do card do plano
-               (--plan-card-w, medido em js/sectionPlanos.js). Só existe com html.camp-on. -->
+          <!-- A campanha na seção de planos: a mesma tarja do topo em versão caixa (linha do timer + os
+               dois blocos, com as mesmas classes). Clicar num bloco seleciona o plano dele; o chip copia
+               o cupom. Nada escrito à mão: cupons e percentuais vêm do js/campanha.js. Só com html.camp-on. -->
           <div class="zbk-faixa" role="note" aria-label="Natal Zero7" data-i18n-attr="aria-label:natal.aria">
-            <p class="zbk-faixa__oferta"><svg class="zbk-faixa__azevinho" viewBox="0 0 32 24" aria-hidden="true" focusable="false"><use href="#z7-azevinho"/></svg><span class="zbk-faixa__gold"><b class="zbk__count" data-camp-num="ate">80</b>% OFF<span class="zbk-faixa__shine" aria-hidden="true"><span><b class="zbk__count" data-camp-num="ate">80</b>% OFF</span></span></span> <span class="zbk-faixa__todos" data-i18n="natal.oferta_modos">no Activation, Challenge e Liberty</span></p>
-            <div class="zbk-faixa__relogio">
-              <span class="zbk-faixa__rot" data-i18n="camp.timer_label">A oferta termina em</span>
-              <span class="zbk__timer zbk-faixa__timer" role="timer" aria-label="Tempo restante"><span class="zbk__d" aria-hidden="true"><i>0</i></span><span class="zbk__d" aria-hidden="true"><i>0</i></span><span class="zbk-faixa__sep" aria-hidden="true">:</span><span class="zbk__d" aria-hidden="true"><i>0</i></span><span class="zbk__d" aria-hidden="true"><i>0</i></span><span class="zbk-faixa__sep" aria-hidden="true">:</span><span class="zbk__d" aria-hidden="true"><i>0</i></span><span class="zbk__d" aria-hidden="true"><i>0</i></span></span>
+            <div class="zbk__l1">
+              <span class="zbk-faixa__nome"><svg class="zbk-faixa__azevinho" viewBox="0 0 32 24" aria-hidden="true" focusable="false"><use href="#z7-azevinho"/></svg><span data-i18n="natal.aria">Natal Zero7</span></span>
+              <span class="zbk-faixa__relogio"><span class="zbk-faixa__rot" data-i18n="camp.timer_label">A oferta termina em</span> <span class="zbk__timer" role="timer" aria-label="Tempo restante"><span class="zbk__d" aria-hidden="true"><i>0</i></span><span class="zbk__d" aria-hidden="true"><i>0</i></span><span class="zbk__c" aria-hidden="true">:</span><span class="zbk__d" aria-hidden="true"><i>0</i></span><span class="zbk__d" aria-hidden="true"><i>0</i></span><span class="zbk__c" aria-hidden="true">:</span><span class="zbk__d" aria-hidden="true"><i>0</i></span><span class="zbk__d" aria-hidden="true"><i>0</i></span></span></span>
             </div>
-            <div class="zbk-faixa__cupons">
-              <button type="button" class="zbk__cupom zbk-faixa__cupom" data-camp-cupom aria-label="Copiar o cupom RESTART07">
-                <span class="zbk__cupom-rot" data-i18n="camp.cupom_rot">Cupom</span>
-                <span class="zbk__code" data-camp-code="plano">RESTART07</span>
-                <span class="zbk__stub" aria-hidden="true"><svg class="zbk__stub-ic" viewBox="0 0 24 24" fill="none"><rect x="9" y="9" width="11" height="11" rx="2.4" stroke="currentColor" stroke-width="1.8"/><path d="M5 15V6a2 2 0 0 1 2-2h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="zbk__stub-ok" data-i18n="camp.copiado">Copiado!</span></span>
-              </button>
-              <span class="zbk-faixa__fp"><span data-i18n="natal.fp_rot">Funding Pass: cupom</span> <b data-camp-code="funding_pass">ZERO7</b></span>
+            <div class="zbk__l2">
+              <div class="zbk__bloco zbk__bloco--a">
+                <button type="button" class="zbk__ir" data-camp-ir="com_ativacao"><span data-i18n="natal.tarja_plano">Planos Challenge e Liberty</span> <span data-camp-tpl="natal.tarja_oferta" data-camp-pct="ate"></span></button>
+                <button type="button" class="zbk__chip" data-camp-cupom="com_ativacao"><span class="zbk__chip-rot" data-i18n="camp.cupom_rot">Cupom</span><span class="zbk__chip-code" data-camp-code="com_ativacao"></span><svg class="zbk__chip-ic" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2.4" stroke="currentColor" stroke-width="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="zbk__chip-ok" aria-hidden="true" data-i18n="camp.copiado">Copiado!</span></button>
+              </div>
+              <div class="zbk__bloco zbk__bloco--b">
+                <button type="button" class="zbk__ir" data-camp-ir="funding_pass"><span data-camp-tpl="natal.tarja_fp" data-camp-pct="funding_pass"></span></button>
+                <button type="button" class="zbk__chip" data-camp-cupom="funding_pass"><span class="zbk__chip-rot" data-i18n="camp.cupom_rot">Cupom</span><span class="zbk__chip-code" data-camp-code="funding_pass"></span><svg class="zbk__chip-ic" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2.4" stroke="currentColor" stroke-width="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="zbk__chip-ok" aria-hidden="true" data-i18n="camp.copiado">Copiado!</span></button>
+              </div>
             </div>
             <span class="zbk__sr" aria-live="polite"></span>
           </div>
@@ -1339,8 +1340,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <script src="./js/menu.js?v=20261201-3" defer></script>
   <script src="./js/metaPixel.js?v=20261126-1"></script>
   <script src="./js/sectionPlanos.js?v=20261214-2" defer></script>
-  <script src="./js/sectionPlanosV2.js?v=20261217-1" defer onerror="window.Z7PlanosV2Desfazer &amp;&amp; window.Z7PlanosV2Desfazer()"></script>
-  <script src="./js/campanhaTarja.js?v=20261217-1" defer></script>
+  <script src="./js/sectionPlanosV2.js?v=20261217-2" defer onerror="window.Z7PlanosV2Desfazer &amp;&amp; window.Z7PlanosV2Desfazer()"></script>
+  <script src="./js/campanhaTarja.js?v=20261217-2" defer></script>
   <script src="./js/campanhaNeve.js?v=20261217-1" defer></script>
 </body>
 </html>

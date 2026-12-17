@@ -118,37 +118,10 @@ html.camp-tema-natal .zbk__bloco--b::before { box-shadow: 0 0 0 1px rgba(0, 0, 0
 .natal-luzes i:nth-child(3) { background-image: radial-gradient(circle at 50% 62%, #8cf0a9 0 2.6px, rgba(140, 240, 169, 0.35) 3.2px, transparent 4.4px); background-position: 28px 0; animation-delay: 3s; }
 @keyframes natalPisca { 0%, 45%, 100% { opacity: 0.35; } 12%, 30% { opacity: 1; } }
 
-/* =====================================================================
-   FAIXA da seção (aprovada): "80% OFF" em vermelho + azevinho
-   ===================================================================== */
-html.camp-tema-natal .zbk-faixa::after {
-  background: linear-gradient(90deg, transparent, var(--camp-vermelho) 12%, var(--camp-pinheiro-claro) 88%, transparent);
-}
-html.camp-tema-natal .zbk-faixa__gold { background: var(--camp-grad-escuro); -webkit-background-clip: text; background-clip: text; }
-html.camp-tema-natal .zbk-faixa__shine > span { color: var(--camp-vermelho-claro); -webkit-text-fill-color: var(--camp-vermelho-claro); }
-html.camp-tema-natal .zbk-faixa__sep { color: var(--camp-vermelho); }
-html.camp-tema-natal .zbk-faixa__timer.is-final { color: var(--camp-vermelho); }
-html.camp-tema-natal .zbk__cupom { border-color: var(--camp-vermelho); background: rgba(200, 16, 46, 0.06); }
-html.camp-tema-natal .zbk__cupom:hover { background: rgba(200, 16, 46, 0.12); }
-html.camp-tema-natal .zbk__cupom:focus-visible { outline-color: var(--camp-vermelho); }
-html.camp-tema-natal .zbk__stub { border-left-color: var(--camp-vermelho); }
-html.camp-tema-natal .zbk__stub-ok { color: #fff; background: var(--camp-vermelho); }
-/* azevinho AO LADO da oferta (a faixa não cresce) */
-.zbk-faixa__azevinho { display: none; }
-html.camp-tema-natal .zbk-faixa__oferta {
-  display: grid;
-  grid-template-columns: auto auto;
-  align-items: center;
-  column-gap: 0.9rem;
-  row-gap: 0.15em;
-}
-html.camp-tema-natal .zbk-faixa__azevinho { display: block; grid-row: 1 / span 2; width: 4rem; height: 3rem; }
-html.camp-tema-natal .zbk-faixa__gold,
-html.camp-tema-natal .zbk-faixa__todos { grid-column: 2; justify-self: start; }
-@media (max-width: 1079.98px) {
-  html.camp-tema-natal .zbk-faixa__oferta { display: flex; align-items: center; column-gap: 0.3em; }
-  html.camp-tema-natal .zbk-faixa__azevinho { width: 2.6rem; height: 1.95rem; margin-right: 0.2rem; }
-}
+/* FAIXA da seção: mesmas cores da tarja (as regras acima valem para as duas);
+   aqui só o nome da campanha, dourado e com azevinho */
+html.camp-tema-natal .zbk-faixa__nome { color: var(--natal-ouro); }
+html.camp-tema-natal .zbk-faixa__azevinho { display: block; }
 
 /* =====================================================================
    SEÇÃO DE PLANOS: vitrine de Natal — fundo branco-neve quente, neve
@@ -685,29 +658,6 @@ html.camp-on.camp-tema-natal.planos-v2 .pv2-cena {
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 120' preserveAspectRatio='none'%3E%3Cpath d='M0 70C180 20 360 90 560 60 760 30 900 80 1100 50c160-22 260 10 340-10v80H0Z' fill='rgba(245,245,245,.10)'/%3E%3Cpath d='M0 96c220-36 420 14 700-12 240-22 460 20 740-6v42H0Z' fill='rgba(245,245,245,.2)'/%3E%3C/svg%3E") 0 100% / 100% 100% no-repeat;
 }
 
-/* ---------- topo: faixa com borda de bengala, azevinho antes do nome,
-   rótulo dourado, código do cupom em dourado (timer e copiar iguais) ---------- */
-html.camp-on.camp-tema-natal.planos-v2 section#plan .pv2-topo .zbk-faixa {
-  border: 2px solid transparent;
-  background:
-    linear-gradient(#0d0a0a, #0d0a0a) padding-box,
-    repeating-linear-gradient(135deg, #c8232c 0 9px, #f5f5f5 9px 18px) border-box;
-}
-html.camp-on.camp-tema-natal.planos-v2 section#plan .pv2-camp-nome { color: #ffd27a; }
-/* azevinho antes de "Natal Zero7": ele mora dentro da oferta, então sai do fluxo e encosta no começo da linha */
-html.camp-on.camp-tema-natal.planos-v2 section#plan .pv2-camp-l1 { position: relative; padding-left: 3.4rem; }
-html.camp-on.camp-tema-natal.planos-v2 section#plan .pv2-topo .zbk-faixa__azevinho {
-  display: block;
-  position: absolute;
-  left: 0; top: 50%;
-  width: 2.6rem; height: 2rem;
-  margin: 0;
-  transform: translateY(-50%);
-}
-html.camp-on.camp-tema-natal.planos-v2 section#plan .pv2-topo .zbk-faixa__rot { white-space: nowrap; }
-/* 5.2: o cupom é o chip sólido da B; no Natal, o dourado fica só no texto do código */
-html.camp-on.camp-tema-natal.planos-v2 section#plan .pv2-topo .zbk__code { color: #ffd27a; }
-
 /* 5.2 (14/12): no seletor da B o Natal não desenha mais a etiqueta (.pv2-selo-extra)
    nem a moldura vermelha dos planos da oferta. O gancho seloExtra segue no JS. */
 
@@ -743,19 +693,6 @@ html.camp-on.camp-tema-natal.planos-v2 .pv2-oferta__cupom b { color: #ffd27a; }
   }
 }
 
-/* ---------- caixa da campanha mais baixa: a linha de cima não quebra no
-   meio da oferta e a frase quebra equilibrada ---------- */
-html.camp-on.camp-tema-natal.planos-v2 section#plan .pv2-topo .zbk-faixa { padding: 1rem 1.2rem 1rem 1.6rem; row-gap: 0.8rem; }
-html.camp-on.camp-tema-natal.planos-v2 section#plan .pv2-camp-txt { max-width: 44rem; gap: 0.4rem; }
-html.camp-on.camp-tema-natal.planos-v2 section#plan .pv2-camp-l1 { flex-wrap: nowrap; }
-html.camp-on.camp-tema-natal.planos-v2 section#plan .pv2-camp-l1 .zbk-faixa__oferta { white-space: nowrap; }
-html.camp-on.camp-tema-natal.planos-v2 section#plan .pv2-camp-frase { text-wrap: balance; }
-@media (max-width: 767.98px) {
-  html.camp-on.camp-tema-natal.planos-v2 section#plan .pv2-topo .zbk-faixa { padding: 1.2rem 1.2rem 1.2rem 1.4rem; }
-  html.camp-on.camp-tema-natal.planos-v2 section#plan .pv2-camp-l1 { flex-wrap: wrap; row-gap: 0.4rem; }
-  /* a oferta longa quebra no celular estreito em vez de passar da borda da caixa */
-  html.camp-on.camp-tema-natal.planos-v2 section#plan .pv2-camp-l1 .zbk-faixa__oferta { white-space: normal; text-wrap: balance; }
-}
 /* ---------- pausas: aba oculta (camp-pausa) e seção fora da tela (#plan.pv2-fora) ---------- */
 html.camp-pausa .pv2-cena *, html.camp-pausa .pv2-cena *::before, html.camp-pausa .pv2-cena *::after,
 html.camp-pausa .pv2-contas,

@@ -322,7 +322,9 @@ html.camp-on {
 .zbk__micro, .zbk__ir > span, .zbk__chip { transition: opacity 200ms ease, background-color 180ms ease; }
 .zbk:not(.is-textos) .zbk__micro,
 .zbk:not(.is-textos) .zbk__ir > span,
-.zbk:not(.is-textos) .zbk__chip { opacity: 0; }
+.zbk:not(.is-textos) .zbk__chip,
+.zbk-faixa:not(.is-textos) .zbk__ir > span,
+.zbk-faixa:not(.is-textos) .zbk__chip { opacity: 0; }
 
 @media (max-width: 1279.98px) {
   .zbk__bloco { gap: 16px; padding: 0 16px; }
@@ -357,209 +359,77 @@ html.camp-on {
 }
 
 /* =====================================================================
-   FAIXA da seção de planos — cabeçalho limpo da campanha, direto sobre o
-   fundo claro da seção (sem caixa, sem fundo, sem sombra), na largura do
-   card do plano (--plan-card-w, medido em js/sectionPlanos.js; 63,5rem
-   até medir = a largura do card no desktop).
-   Desktop: uma linha (~58px) — oferta à esquerda, timer no centro, cupom à
-   direita. < 1080 (coluna estreita): oferta em cima; timer e cupom lado a
-   lado (≤ ~100px).
-   Ouro ESCURO aqui (o claro some no fundo claro): --camp-grad-ouro-escuro
-   usa só os tons médios/escuros; o mais claro (#a8812a) dá ≥ 3:1 no número
-   grande. Texto pequeno é preto/cinza escuro.
+   FAIXA da seção de planos — a tarja do topo em versão caixa: a mesma linha
+   do timer (.zbk__l1) e os mesmos dois blocos (.zbk__l2), com cantos
+   arredondados. Aqui só o que muda: medidas, nome da campanha à esquerda e
+   timer à direita. Na seção B ela vai para a linha do título
+   (css/sectionPlanosV2.css); na antiga, fica na largura do card do plano
+   (--plan-card-w, medido em js/sectionPlanos.js).
    ===================================================================== */
 html.camp-on {
   --camp-grad-ouro-escuro: linear-gradient(135deg,
     var(--camp-ouro-6) 0%, var(--camp-ouro-5) 28%, var(--camp-ouro-4) 50%, var(--camp-ouro-5) 72%, var(--camp-ouro-6) 100%);
 }
 .camp-on .zbk-faixa {
+  --tz-l1: 32px;
+  --tz-l2: 58px;
   position: relative;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  column-gap: 2rem;
+  display: block;
   width: min(100%, var(--plan-card-w, 63.5rem));
-  min-height: 5.8rem;
-  margin: 0 auto;
-  padding: 0 0 1.4rem;
-  color: #0b0b0b;
+  margin: 0 auto 1.6rem;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  color: #fff;
   font-family: var(--tts), system-ui, sans-serif;
   text-align: left;
 }
-.camp-on .zbk-faixa::after {             /* fio fino em ouro escuro, separando das abas */
-  content: "";
-  position: absolute; left: 0; right: 0; bottom: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--camp-ouro-5) 12%, var(--camp-ouro-4) 50%, var(--camp-ouro-5) 88%, transparent);
-}
-
-/* oferta: "80% OFF" em ouro escuro + "em todos os planos" em preto, mesmo tamanho e peso */
-.zbk-faixa__oferta {
-  justify-self: start;
-  display: flex;
-  flex-direction: column;
-  gap: 0.15em;
-  margin: 0;
-  font-family: var(--ncs), var(--tts), sans-serif;
-  font-size: 2rem;
-  font-weight: 800;
-  line-height: 1.05;
-  white-space: nowrap;
-}
-.zbk-faixa__gold {
-  position: relative;
-  display: inline-block;
-  align-self: flex-start;
-  background: var(--camp-grad-ouro-escuro);
-  -webkit-background-clip: text;
-          background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-}
-.zbk-faixa__gold b { font-weight: inherit; }
-.zbk__count { display: inline-block; text-align: right; }
-/* brilho sutil passando: cópia do texto numa janela com máscara (só transform) */
-.zbk-faixa__shine {
-  position: absolute; inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(100deg, transparent 36%, rgba(0, 0, 0, 0.8) 50%, transparent 64%);
-          mask-image: linear-gradient(100deg, transparent 36%, rgba(0, 0, 0, 0.8) 50%, transparent 64%);
-  transform: translateX(-100%);
-  animation: campJanela 7s cubic-bezier(0.45, 0, 0.3, 1) 2s infinite;
-}
-.zbk-faixa__shine > span {
-  display: block;
-  white-space: nowrap;
-  color: var(--camp-ouro-3);
-  -webkit-text-fill-color: var(--camp-ouro-3);
-  transform: translateX(100%);
-  animation: campCopia 7s cubic-bezier(0.45, 0, 0.3, 1) 2s infinite;
-}
-@keyframes campJanela { 0% { transform: translateX(-100%); } 30%, 100% { transform: translateX(100%); } }
-@keyframes campCopia  { 0% { transform: translateX(100%); }  30%, 100% { transform: translateX(-100%); } }
-.zbk-faixa__todos { color: #0b0b0b; }
-
-/* timer: rótulo pequeno em cima, dígitos pretos 800 tabulares, ":" em ouro escuro */
-.zbk-faixa__relogio {
-  justify-self: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.4rem;
-}
-.zbk-faixa__rot {
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #4a4a4a;
-  white-space: nowrap;
-}
-.zbk-faixa__timer { font-size: 2.2rem; line-height: 1; color: #0b0b0b; }
-.zbk-faixa__timer .zbk__d { height: 1.1em; line-height: 1.1em; width: 0.72em; }
-.zbk-faixa__sep { margin: 0 0.08em; color: var(--camp-ouro-5); }
-.zbk-faixa__timer.is-final { color: var(--camp-ouro-6); }
-
-/* cupom: ticket com fio tracejado em ouro escuro, fundo quase transparente */
-.zbk__cupom {
-  justify-self: end;
-  position: relative;
+.zbk-faixa .zbk__l1 { flex-wrap: nowrap; justify-content: space-between; gap: 10px; padding: 0 16px; }
+.zbk-faixa__nome {
   display: inline-flex;
   align-items: center;
-  gap: 0.9rem;
-  height: 4.4rem;
-  padding: 0 0 0 1.3rem;
-  border: 1px dashed var(--camp-ouro-5);
-  border-radius: 0.8rem;
-  background: rgba(212, 175, 55, 0.07);
-  color: #0b0b0b;
-  font: inherit;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color 180ms ease;
-}
-.zbk__cupom:hover { background: rgba(212, 175, 55, 0.15); }
-.zbk__cupom:focus-visible { outline: 2px solid var(--camp-ouro-5); outline-offset: 3px; }
-.zbk__cupom-rot {
-  font-size: 0.95rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  gap: 8px;
+  font: 800 11px/1 var(--ncs), var(--tts), sans-serif;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #4a4a4a;
 }
-.zbk__code {
-  font-family: var(--ncs), var(--tts), sans-serif;
-  font-size: 1.7rem;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: 0.06em;
-  color: #0b0b0b;
+.zbk-faixa__azevinho { display: none; flex: none; width: 22px; height: 16.5px; }
+.zbk-faixa__relogio { display: inline-flex; align-items: center; gap: 8px; }
+.zbk-faixa .zbk__l1 .zbk__timer { padding-right: 0; }
+.zbk-faixa .zbk__l1 .zbk__timer.is-final { padding-right: 6px; }
+button.zbk__ir { margin: 0; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
+.zbk-faixa .zbk__chip-rot { display: none; }
+@media (min-width: 768px) {
+  .zbk-faixa .zbk__l2 { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .zbk-faixa .zbk__bloco { gap: 16px; padding: 0 12px; }
+  .zbk-faixa .zbk__ir { font-size: 12.5px; }
+  .zbk-faixa .zbk__bloco--b .zbk__ir { font-size: 14px; }
+  .zbk-faixa .zbk__chip { height: 32px; padding: 0 11px; font-size: 13px; }
 }
-.zbk__code .z0::after { background: currentColor; }
-.zbk__stub {
-  position: relative;
-  align-self: stretch;
-  width: 4rem;
-  display: grid;
-  place-items: center;
-  border-left: 1px dashed var(--camp-ouro-5);
-  color: #0b0b0b;
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .zbk-faixa .zbk__bloco--b .zbk__ir > span { max-width: 9.5em; }   /* "Funding Pass" / "com 77% OFF" */
 }
-.zbk__stub-ic { width: 1.7rem; height: 1.7rem; transition: opacity 160ms ease; }
-.zbk__stub-ok {
-  position: absolute;
-  top: -1px; bottom: -1px; right: -1px;
-  display: flex; align-items: center;
-  padding: 0 1.2rem;
-  border-radius: 0 0.8rem 0.8rem 0;
-  background: #0b0b0b;
-  color: var(--camp-ouro-2);
-  font-size: 1.15rem; font-weight: 800; letter-spacing: 0.04em;
-  opacity: 0;
-  transform: scale(0.94);                 /* encolhe por dentro: nada sai da caixa da faixa */
-  transition: opacity 160ms ease, transform 160ms ease;
-  pointer-events: none;
+/* seção antiga: a caixa tem a largura do card, estreita em qualquer tela: chip embaixo do texto */
+@media (min-width: 768px) {
+  html.camp-on:not(.planos-v2) .zbk-faixa { --tz-l2: 84px; }
+  html:not(.planos-v2) .zbk-faixa .zbk__bloco { flex-direction: column; gap: 7px; padding: 0 8px; }
+  html:not(.planos-v2) .zbk-faixa .zbk__ir { align-items: center; justify-content: center; gap: 0; min-height: 2.4em; font-family: var(--tts), sans-serif; font-size: 14px; line-height: 1.2; letter-spacing: 0; text-align: center; text-transform: none; }
+  html:not(.planos-v2) .zbk-faixa .zbk__bloco--b .zbk__ir > span { max-width: 9.5em; }
+  html:not(.planos-v2) .zbk-faixa .zbk__chip { height: 27px; font-size: 12px; }
 }
-.zbk__cupom.is-copied .zbk__stub-ic { opacity: 0; }
-.zbk__cupom.is-copied .zbk__stub-ok { opacity: 1; transform: none; }
-/* cupom do plano na tela e, embaixo, pequeno, o cupom do Funding Pass */
-.zbk-faixa__cupons { justify-self: end; display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; }
-.zbk-faixa__fp { font-size: 1.05rem; font-weight: 600; letter-spacing: 0.02em; line-height: 1.2; color: #4a4a4a; white-space: nowrap; }
-.zbk-faixa__fp b { font-weight: 800; letter-spacing: 0.06em; color: #0b0b0b; }
-
-
-/* < 1080 a seção de planos vira uma coluna estreita (layout de celular):
-   oferta centralizada em cima; timer e cupom lado a lado embaixo */
-@media (max-width: 1079.98px) {
-  .camp-on .zbk-faixa {
-    grid-template-columns: auto auto;
-    grid-template-areas: "o o" "t c";
-    justify-content: space-between;
-    row-gap: 1rem;
-    column-gap: 1.2rem;
-    min-height: 0;
-    padding-bottom: 1.2rem;
-  }
-  .zbk-faixa__oferta { grid-area: o; justify-self: center; flex-direction: row; gap: 0.3em; font-size: 1.6rem; }
-  html:not(.planos-v2) .zbk-faixa__oferta { flex-wrap: wrap; justify-content: center;
-    row-gap: 0.15em; white-space: normal; text-align: center; text-wrap: balance; }
-  .zbk-faixa__gold { align-self: auto; }
-  .zbk-faixa__relogio { grid-area: t; align-items: flex-start; gap: 0.3rem; }
-  .zbk-faixa__rot { font-size: 0.85rem; }
-  .zbk-faixa__timer { font-size: 1.8rem; }
-  .zbk-faixa__cupons { grid-area: c; }
-  .zbk__cupom { grid-area: c; height: 4rem; padding-left: 1.1rem; gap: 0.7rem; }
-  .zbk__code { font-size: 1.5rem; }
-  .zbk__stub { width: 3.6rem; }
-}
-@media (max-width: 419.98px) {
-  html:not(.planos-v2) .zbk-faixa .zbk__cupom-rot { display: none; }   /* timer + cupom + nota do Funding Pass cabem lado a lado */
+/* celular: os blocos da tarja já viram texto em cima, chip embaixo; a caixa é
+   mais estreita que a tela, então o verde leva um pouco mais de largura. Na
+   linha do timer fica só o azevinho do nome (o nome segue no aria-label) */
+@media (max-width: 767.98px) {
+  .camp-on .zbk-faixa { --tz-l2: 70px; }
+  .zbk-faixa .zbk__l1 { justify-content: center; gap: 8px; padding: 0 8px; font-size: 11.5px; }
+  .zbk-faixa__nome > span { display: none; }
+  .zbk-faixa .zbk__l2 { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+  .zbk-faixa .zbk__bloco { padding: 0 4px; }
+  button.zbk__ir { text-align: center; }
 }
 @media (max-width: 359.98px) {
-  .zbk-faixa__oferta { font-size: 1.35rem; }
-  .zbk__cupom-rot { display: none; }
-  .zbk-faixa__timer { font-size: 1.6rem; }
+  html:not(.planos-v2) .zbk-faixa .zbk__ir { font-size: 10.5px; }
 }
 
 /* =====================================================================
@@ -1126,6 +996,8 @@ html.camp-on {
   transform: translateX(100%);
   animation: campCopia 7s cubic-bezier(0.45, 0, 0.3, 1) 2.6s infinite;
 }
+@keyframes campJanela { 0% { transform: translateX(-100%); } 30%, 100% { transform: translateX(100%); } }
+@keyframes campCopia  { 0% { transform: translateX(100%); }  30%, 100% { transform: translateX(-100%); } }
 
 .camp-on .hero-camp {
   display: block;
@@ -1210,12 +1082,12 @@ html.camp-on {
   animation-play-state: paused !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  .zbk__l1::before, .zbk__pulse, .zbk-faixa__shine, .zbk-faixa__shine > span,
+  .zbk__l1::before, .zbk__pulse,
   .hero-black__shine, .hero-black__shine > span, .camp-on #home .image::before,
   .camp-on .seg__option.camp-dest::after,
   .mt-black__ring::before, .bc-ring::before, .bc-spec, .bc-sweep, .bc-impacto,
   .bc-lacre, .bc-lacre__brilho, .bc-lacre::before { animation: none !important; }
-  .zbk__l1::before, .zbk-faixa__shine, .hero-black__shine, .bc-sweep, .bc-impacto, .bc-lacre__brilho { display: none; }
+  .zbk__l1::before, .hero-black__shine, .bc-sweep, .bc-impacto, .bc-lacre__brilho { display: none; }
   .bc-lacre { transition: none; }
   .zbk__micro, .zbk__ir > span, .zbk__chip, .zbk__chip-ok { transition: none; }
   .camp-on .seg__option.camp-dest::after { opacity: 0.8; }

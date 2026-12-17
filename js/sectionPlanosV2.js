@@ -402,88 +402,31 @@
     alvo.click();
     alvo.focus();
   }
-  // tarja da campanha: cada bloco abre o plano dele (data-camp-ir="<modo>"; vazio = o do destaque). O <a href="#plan"> rola sozinho
+  // tarja e faixa da campanha: cada bloco abre o plano dele (data-camp-ir="<modo>"; vazio = o do destaque). Na tarja, o <a href="#plan"> rola sozinho
   function aoIrDaTarja(e) {
     var m = e.currentTarget.getAttribute('data-camp-ir') || (FEAT && FEAT.modo);
     if (m && MODOS.indexOf(m) >= 0) escolherModo(m, false);
   }
 
   /* ---------- topo (SPEC 5.1): título à esquerda e a faixa da campanha à
-     direita, como caixa compacta. Reaproveita a PRÓPRIA faixa (.zbk-faixa):
-     o elemento é só reposicionado para dentro do cabeçalho do título, então
-     o timer e o copiar continuam sendo os de js/campanhaTarja.js (que guarda
-     referências aos elementos, não à posição). Acrescenta só o rótulo com o
-     nome da campanha e a frase da campanha, com chaves que já existem
-     ("<tema>.aria" e "<tema>.chip"; sem a frase, a linha não entra).
-     Z7PlanosV2Restaurar (chamado pelo desfazer do <head>) devolve tudo. ---------- */
+     direita. Reaproveita a PRÓPRIA faixa (.zbk-faixa): o elemento é só
+     reposicionado para dentro do cabeçalho do título, então o timer e o
+     copiar continuam sendo os de js/campanhaTarja.js (que guarda referências
+     aos elementos, não à posição). Z7PlanosV2Restaurar (chamado pelo desfazer
+     do <head>) devolve tudo. ---------- */
   var topo = null;
-  function chaveNome(faixa) {
-    var m = /aria-label:([\w.]+)/.exec(faixa.getAttribute('data-i18n-attr') || '');
-    return m ? m[1] : null;
-  }
-  function traduzido(k) { if (!k) return ''; var v = t(k); return (v && v !== k) ? v : ''; }
-  function textosTopo() {
-    if (!topo) return;
-    var nome = traduzido(topo.kNome) || topo.faixa.getAttribute('aria-label') || '';
-    var frase = traduzido(topo.kFrase);
-    topo.nome.textContent = nome;
-    topo.nome.hidden = !nome;
-    topo.frase.textContent = frase;
-    topo.frase.hidden = !frase;
-  }
   function montarTopo() {
     var sec = document.getElementById('plan');
     var cab = sec && sec.querySelector('.wrapper > header');
     var faixa = sec && sec.querySelector('.zbk-faixa');
-    var oferta = faixa && faixa.querySelector('.zbk-faixa__oferta');
     if (!cab) return;
     cab.classList.add('pv2-topo');
     topo = { cab: cab, faixa: null };
-    if (!faixa || !oferta || !(CAMP && CAMP.ativa)) return;   // sem campanha: só o título
+    if (!faixa || !(CAMP && CAMP.ativa)) return;   // sem campanha: só o título
     topo.faixa = faixa;
     topo.casa = faixa.parentNode;
     topo.depois = faixa.nextSibling;
-    topo.oferta = oferta;
-    // nome e frase pela campanha ativa (<tema>.aria e <tema>.chip); sem tema, o aria-label da faixa
-    topo.kNome = CAMP.tema ? CAMP.tema + '.aria' : chaveNome(faixa);
-    topo.kFrase = (CAMP.textos && CAMP.textos.frase) || (CAMP.tema ? CAMP.tema + '.chip' : null);
-    var txt = document.createElement('div');
-    txt.className = 'pv2-camp-txt';
-    var l1 = document.createElement('div');
-    l1.className = 'pv2-camp-l1';
-    topo.nome = document.createElement('span');
-    topo.nome.className = 'pv2-camp-nome';
-    topo.frase = document.createElement('p');
-    topo.frase.className = 'pv2-camp-frase';
-    faixa.insertBefore(txt, oferta);
-    l1.appendChild(topo.nome);
-    l1.appendChild(oferta);
-    txt.appendChild(l1);
-    txt.appendChild(topo.frase);
-    topo.txt = txt;
     cab.appendChild(faixa);
-    textosTopo();
-    larguraCupom();
-  }
-  /* O código do cupom troca com o plano (RESTART07 ↔ ZERO7): reserva a largura
-     do mais longo para a caixa não mudar de tamanho ao trocar de plano. */
-  function larguraCupom() {
-    var code = topo && topo.faixa && topo.faixa.querySelector('.zbk__cupom .zbk__code');
-    if (!code) return;
-    var lista = [CAMP.cupom];
-    if (CAMP.cupons) Object.keys(CAMP.cupons).forEach(function (k) { lista.push(CAMP.cupons[k]); });
-    lista = lista.filter(function (c, i) { return c && lista.indexOf(c) === i; });
-    code.style.minWidth = '';
-    if (lista.length < 2) return;
-    var m = document.createElement('span');
-    m.className = code.className;
-    m.setAttribute('aria-hidden', 'true');
-    m.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;min-width:0;';
-    code.parentNode.appendChild(m);
-    var w = 0;
-    lista.forEach(function (c) { m.textContent = c; w = Math.max(w, m.getBoundingClientRect().width); });
-    code.parentNode.removeChild(m);
-    code.style.minWidth = Math.ceil(w) + 'px';
   }
   window.Z7PlanosV2Restaurar = function () {
     if (ioCena) { ioCena.disconnect(); ioCena = null; }
@@ -491,13 +434,7 @@
     cena = festao = null;
     if (!topo) return;
     topo.cab.classList.remove('pv2-topo');
-    if (topo.faixa) {
-      var code = topo.faixa.querySelector('.zbk__cupom .zbk__code');
-      if (code) code.style.minWidth = '';
-      topo.faixa.insertBefore(topo.oferta, topo.txt);
-      topo.faixa.removeChild(topo.txt);
-      if (topo.casa) topo.casa.insertBefore(topo.faixa, topo.depois && topo.depois.parentNode === topo.casa ? topo.depois : null);
-    }
+    if (topo.faixa && topo.casa) topo.casa.insertBefore(topo.faixa, topo.depois && topo.depois.parentNode === topo.casa ? topo.depois : null);
     topo = null;
   };
 
@@ -538,12 +475,12 @@
       montarCena();
       root.addEventListener('click', aoClicar);
       root.addEventListener('keydown', aoTeclar);
-      var trocar = function () { try { montar(); larguraCupom(); } catch (e) { console.error('[planos B]', e); } };
+      var trocar = function () { try { montar(); } catch (e) { console.error('[planos B]', e); } };
       if (mq.addEventListener) mq.addEventListener('change', trocar); else mq.addListener(trocar);
-      document.addEventListener('i18n:change', function () { trocar(); textosTopo(); });
+      document.addEventListener('i18n:change', trocar);
       window.addEventListener('resize', function () { moverPilula(false); medirFestao(); igualarAltura(capDestaque()); });
       // as fontes mudam a altura das linhas: mede de novo quando chegam
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { alturaChave = ''; igualarAltura(capDestaque()); larguraCupom(); });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { alturaChave = ''; igualarAltura(capDestaque()); });
       document.querySelectorAll('[data-camp-ir]').forEach(function (a) { a.addEventListener('click', aoIrDaTarja); });
       html.classList.add('pv2-pronto');               // some o esqueleto
       window.Z7PlanosV2Montado = true;

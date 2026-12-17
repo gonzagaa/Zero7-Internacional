@@ -75,22 +75,6 @@ html.camp-tema-dobro .zbk__l1 .zbk__timer { color: #000; }
 html.camp-tema-dobro .zbk__l1 .zbk__timer.is-final { background: #000; color: var(--camp-ciano); }
 
 /* =====================================================================
-   FAIXA da seção (fundo claro): duotone ESCURO
-   ===================================================================== */
-html.camp-tema-dobro .zbk-faixa::after {
-  background: linear-gradient(90deg, transparent, var(--camp-ciano-esc) 12%, var(--camp-violeta-esc) 88%, transparent);
-}
-html.camp-tema-dobro .zbk-faixa__gold { background: var(--camp-grad-escuro); -webkit-background-clip: text; background-clip: text; }
-html.camp-tema-dobro .zbk-faixa__shine > span { color: var(--camp-violeta); -webkit-text-fill-color: var(--camp-violeta); }
-html.camp-tema-dobro .zbk-faixa__sep { color: var(--camp-violeta-esc); }
-html.camp-tema-dobro .zbk-faixa__timer.is-final { color: var(--camp-violeta-esc); }
-html.camp-tema-dobro .zbk__cupom { border-color: var(--camp-violeta-esc); background: rgba(124, 92, 255, 0.07); }
-html.camp-tema-dobro .zbk__cupom:hover { background: rgba(124, 92, 255, 0.14); }
-html.camp-tema-dobro .zbk__cupom:focus-visible { outline-color: var(--camp-violeta-esc); }
-html.camp-tema-dobro .zbk__stub { border-left-color: var(--camp-violeta-esc); }
-html.camp-tema-dobro .zbk__stub-ok { color: var(--camp-ciano); }
-
-/* =====================================================================
    ABAS: grupo "COMPRE 1, LEVE 2" (Activation + Challenge), borda duotone
    ===================================================================== */
 html.camp-tema-dobro .mt-black__ring::before {
