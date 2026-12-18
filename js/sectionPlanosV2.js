@@ -152,11 +152,15 @@
         '<span class="pv2-contas__n">' + esc(o.contas.n) + '</span><span class="pv2-contas__por">' + esc(o.contas.porConta) + '</span></div>'
       : '';
     var precoAria = o.de ? String(t('plan.valor_promo_aria')).replace('{de}', o.de).replace('{por}', o.preco) : o.preco;
+    var precos =
+      '<div class="pv2-precos"><span class="pv2-preco"' + (o.ok ? ' aria-label="' + esc(precoAria) + '"' : '') + '>' + esc(o.preco) + '</span>' +
+        (o.de ? '<span class="pv2-precos__lado" aria-hidden="true"><span class="pv2-de">' + esc(o.de) + '</span>' + (o.selo ? '<span class="pv2-selo">' + esc(o.selo) + '</span>' : '') + '</span>' : '') +
+      '</div>' + contas + ofertaHtml(o);
     var conteudo =
       '<div class="pv2-card__conteudo"' + (o.ok ? '' : ' inert aria-hidden="true"') + '>' +
-        '<div class="pv2-precos"><span class="pv2-preco"' + (o.ok ? ' aria-label="' + esc(precoAria) + '"' : '') + '>' + esc(o.preco) + '</span>' +
-          (o.de ? '<span class="pv2-precos__lado" aria-hidden="true"><span class="pv2-de">' + esc(o.de) + '</span>' + (o.selo ? '<span class="pv2-selo">' + esc(o.selo) + '</span>' : '') + '</span>' : '') +
-        '</div>' + contas + ofertaHtml(o) +
+        // bloco do preço (preço, riscado/selo, cupom e linha da campanha), na
+        // linguagem da barra de título; capital indisponível fica sem o bloco
+        (o.ok ? '<div class="pv2-bloco-preco">' + precos + '</div>' : precos) +
         faseHtml(o) +
         '<div class="pv2-acoes">' + cta + mais + '</div>' +
         (o.fp ? '' : detalhesHtml(o, aberto)) +
@@ -281,7 +285,9 @@
   /* Mesma altura de card em todas as abas (como travarAltura da seção
      antiga): monta os cards de cada plano numa cópia invisível da grade,
      com a mesma largura, mede o mais alto e trava como min-height
-     (--pv2-card-h). Refeito só quando muda a largura ou o idioma. */
+     (--pv2-card-h). Antes, do mesmo jeito, o bloco do preço mais alto
+     (--pv2-bloco-h): com ou sem cupom, as linhas do Challenge começam na
+     mesma altura em todos os cards. Refeito só quando muda a largura ou o idioma. */
   var alturaChave = '';
   function igualarAltura(capD) {
     var cont = corpo && corpo.querySelector('.pv2-cards');
@@ -294,15 +300,28 @@
     med.style.boxSizing = 'border-box';
     med.style.width = cont.offsetWidth + 'px';
     corpo.appendChild(med);
-    var aberto = st.aberto, max = 0;
+    var aberto = st.aberto, max = 0, maxBloco = 0;
+    var antes = [root.style.getPropertyValue('--pv2-bloco-h'), root.style.getPropertyValue('--pv2-card-h')];
     st.aberto = null;
+    root.style.removeProperty('--pv2-bloco-h');
+    root.style.removeProperty('--pv2-card-h');
     try {
-      MODOS.forEach(function (m) {
-        med.innerHTML = CAPS.map(function (c, i) { return cardHtml(info(m, c), i, capD, ''); }).join('');
+      var htmls = MODOS.map(function (m) { return CAPS.map(function (c, i) { return cardHtml(info(m, c), i, capD, ''); }).join(''); });
+      htmls.forEach(function (h) {
+        med.innerHTML = h;
+        [].forEach.call(med.querySelectorAll('.pv2-bloco-preco'), function (b) { maxBloco = Math.max(maxBloco, b.getBoundingClientRect().height); });
+      });
+      if (maxBloco > 0) root.style.setProperty('--pv2-bloco-h', Math.ceil(maxBloco) + 'px');
+      htmls.forEach(function (h) {
+        med.innerHTML = h;
         [].forEach.call(med.children, function (card) { max = Math.max(max, card.offsetHeight); });
       });
     } finally { st.aberto = aberto; corpo.removeChild(med); }
     if (max > 0) { root.style.setProperty('--pv2-card-h', max + 'px'); alturaChave = chave; }
+    else {                                                  // nada medido (seção oculta): volta como estava
+      if (antes[0]) root.style.setProperty('--pv2-bloco-h', antes[0]);
+      if (antes[1]) root.style.setProperty('--pv2-card-h', antes[1]);
+    }
   }
 
   /* ---------- carrossel do celular (SPEC 6.7): sem biblioteca ----------

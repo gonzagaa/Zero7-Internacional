@@ -274,6 +274,37 @@ html:not(.camp-on) .pv2-esq__card { height: 45.9rem; }
 .pv2-contas__por { font-size: 1.2rem; line-height: 1.6rem; color: #a3a3a3; }
 .pv2-contas:not(:has(.pv2-contas__ic)) { grid-template-columns: minmax(0, 1fr); }
 
+/* bloco do preço: o card lê em partes (título, preço, regras, botão). Mesma
+   linguagem da barra de título (fundo, fio de 1 px), cantos do card menos o
+   respiro; sem degradê, brilho nem sombra. Altura = a do bloco mais alto em
+   todas as abas (JS igualarAltura -> --pv2-bloco-h): com ou sem cupom, as
+   linhas do Challenge começam juntas. A linha da campanha ("2 contas",
+   "Restart incluso") perde a caixa e vira linha do bloco, com fio fino em cima. */
+.pv2-bloco-preco {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-height: var(--pv2-bloco-h, 0px);
+  /* entra 6 px no padding lateral do card (fica a 10 px da borda): o preço
+     maior + riscado/selo cabem na largura de 1440 sem mudar a fonte */
+  margin: 0 -0.6rem 0.4rem;
+  padding: 1.2rem 1rem;
+  border: 1px solid #262626;
+  border-radius: 1.2rem;
+  background: rgba(255, 255, 255, 0.05);
+}
+/* card estreito (5 colunas entre 1100 e 1279 px): riscado/selo descem para
+   baixo do preço em vez de vazar */
+.pv2-bloco-preco .pv2-precos { flex-wrap: wrap; row-gap: 0.6rem; }
+.pv2-bloco-preco .pv2-contas {
+  padding: 1rem 0 0;
+  border: 0;
+  border-top: 1px solid #262626;
+  border-radius: 0;
+  background: none;
+}
+.pv2-bloco-preco .pv2-oferta__restart { width: 100%; padding-top: 1rem; border-top: 1px solid #262626; }
+
 /* 6.3 fase à vista: o Challenge inteiro (no Funding Pass, o Funding inteiro).
    O título usa a tipografia do botão do Funding (6.5), para lerem como par. */
 .pv2-k { display: flex; flex-direction: column; }
@@ -419,6 +450,7 @@ html:not(.camp-on) .pv2-esq__card { height: 45.9rem; }
   .pv2-card { border-radius: 1.8rem; }
   .pv2-card__barra { padding: 1.2rem 1.4rem; }
   .pv2-card__corpo { padding: 1.4rem; }
+  .pv2-bloco-preco { margin-inline: -0.5rem; padding: 1.1rem 1rem; }
   .pv2-preco { font-size: 3rem; line-height: 3.4rem; }
   .pv2-cta { font-size: 1.2rem; }
 
