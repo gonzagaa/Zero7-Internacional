@@ -567,15 +567,25 @@
     liberty:      'BLACK07',
   };
   // com campanha no ar, o código vem do objeto da campanha (js/campanha.js):
-  // CAMP.cupons[modo] (cupom por plano) ou CAMP.cupom (um para todos)
-  function cupomDo(modo) {
-    return (CAMP && ((CAMP.cupons && CAMP.cupons[modo]) || CAMP.cupom)) || PLAN_CUPOM[modo] || 'BLACK07';
+  // CAMP.cupomDe(modo, capital) = o cupom desse plano, ou null = plano SEM
+  // cupom (o preço do planos.json já é o da oferta)
+  function cupomDo(modo, capital) {
+    if (CAMP) return CAMP.cupomDe ? CAMP.cupomDe(modo, capital) : (CAMP.cupom || null);
+    return PLAN_CUPOM[modo] || 'BLACK07';
   }
   function renderCupom() {
     if (!refs.cardCupom) return;
-    const t = tr('plan.cupom_prefixo');
-    const prefixo = t && t !== 'plan.cupom_prefixo' ? t : 'Use o cupom:';
-    refs.cardCupom.innerHTML = `${prefixo} <b>${cupomDo(state.modo)}</b>`;
+    const code = cupomDo(state.modo, state.capital);
+    // plano sem cupom: "Desconto já aplicado, sem cupom" no lugar do cupom
+    refs.cardCupom.classList.toggle('is-sem', !code);
+    refs.card.classList.toggle('is-oferta', !!CAMP && !code);
+    if (!code) {
+      refs.cardCupom.textContent = tr(TXT.semCupom || 'oferta.sem_cupom');
+    } else {
+      const t = tr('plan.cupom_prefixo');
+      const prefixo = t && t !== 'plan.cupom_prefixo' ? t : 'Use o cupom:';
+      refs.cardCupom.innerHTML = `${prefixo} <b>${code}</b>`;
+    }
     renderRestart();
   }
   // linha discreta "Restart incluso" (CAMP.restart { chave, modos }), logo
@@ -1389,7 +1399,9 @@
       return linha ? valorCelula(key, obterCelula(key, linha.fonte), coluna) : null;
     }),
     checkout: (modo, capital) => comEstado(modo, capital, checkoutHref),
-    cupom: (modo) => cupomDo(modo),
+    // cupom do plano, ou null = sem cupom (o card mostra semCupom())
+    cupom: (modo, capital) => cupomDo(modo, capital),
+    semCupom: () => tr(TXT.semCupom || 'oferta.sem_cupom'),
     // linha "Restart incluso" do card (CAMP.restart), ou null fora dos modos
     restart: (modo) => (RESTART && RESTART.modos.includes(modo)) ? tr(RESTART.chave) : null,
     // selo de desconto do card (só nos modos da campanha, como renderCampanha)

@@ -1,0 +1,167 @@
+/* =====================================================================
+   CAMPANHA — tema ZERO7 (html.camp-tema-zero7, js/campanha.js)
+   Ofertas de 28/12/2026: a identidade da Zero7 Internacional, sem enfeite
+   de data. A estrutura é a do css/campanha.css; aqui só a roupa.
+
+   Regra 60-30-10:
+   - 60  preto de verdade com textura (grade de pontos, como a seção B);
+   - 30  cinzas, branco e o prateado do global.css (--gradient); os tokens
+         estruturais "ouro-*" são PRATA neste tema (js/campanha.js);
+   - 10  o verde da marca (o do botão: --z7-mid -> --z7-sky), SÓ no preço
+         da oferta ($19,00 / $66,50) e no ✓ do "sem cupom". Nada de fundo
+         verde.
+   Movimento: uma linha de luz discreta no fio de cima das ofertas e o
+   brilho da linha do timer; pausam fora da tela e com a aba oculta;
+   prefers-reduced-motion: parado. Nenhum texto pequeno em cima de título.
+   ===================================================================== */
+html.camp-tema-zero7 {
+  --zo-textura: radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1.3px) 0 0 / 14px 14px;
+  /* verde do botão, só a parte clara (o #063b26 do começo some no preto) */
+  --zo-verde: linear-gradient(90deg, #10a36a 0%, #34d399 55%, #6ee7b7 100%);
+  /* na hero clara (v2): a parte escura do mesmo gradiente */
+  --zo-verde-esc: linear-gradient(90deg, #0b5d3b 0%, #0e7a50 60%, #10a36a 100%);
+  --zo-prata: linear-gradient(180deg, #ffffff 0%, #d9d9d9 55%, #a6a6a6 100%);
+}
+@media (max-width: 767.98px) {
+  html.camp-tema-zero7.camp-on { --tz-l1: 46px; --tz-l2: 76px; }      /* 122 px no celular */
+}
+
+/* texto no verde da marca (o preço) */
+html.camp-tema-zero7 .camp-v,
+html.camp-tema-zero7 .pv2-card.is-oferta .pv2-preco,
+html.camp-tema-zero7 .plan-card.is-oferta .plan-card__price {
+  background: var(--zo-verde);
+  -webkit-background-clip: text;
+          background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+html.camp-tema-zero7 .camp-v { font-weight: 800; }
+
+/* =====================================================================
+   TARJA (e a FAIXA da seção, que usa as mesmas classes)
+   ===================================================================== */
+html.camp-tema-zero7 .zbk__l1 { background: var(--zo-textura), #0a0a0a; color: #d4d4d4; }
+html.camp-tema-zero7 .zbk__l1::before {
+  background: linear-gradient(105deg, transparent 15%, rgba(255, 255, 255, 0) 32%, rgba(255, 255, 255, 0.07) 50%, rgba(255, 255, 255, 0) 68%, transparent 85%);
+}
+html.camp-tema-zero7 .zbk__l1::after { background: rgba(255, 255, 255, 0.1); }
+html.camp-tema-zero7 .zbk__tlabel,
+html.camp-tema-zero7 .zbk-faixa__rot { color: #a3a3a3; font-weight: 400; }
+html.camp-tema-zero7 .zbk__l1 .zbk__timer { color: #fff; }
+html.camp-tema-zero7 .zbk__l1 .zbk__timer.is-final { background: #fff; color: #000; }
+html.camp-tema-zero7 .zbk__micro { color: #e5e5e5; }
+/* chip do cupom: prateado, texto preto */
+html.camp-tema-zero7 .zbk__chip { background: var(--zo-prata); color: #000; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6); }
+html.camp-tema-zero7 .zbk__chip:hover { background: #fff; }
+html.camp-tema-zero7 .zbk__chip-ok { background: #fff; }
+
+/* ofertas: preto com textura; a 2ª um tom acima; divisória prateada */
+html.camp-tema-zero7 .zbk__l2 { position: relative; overflow: hidden; }
+html.camp-tema-zero7 .zbk__bloco {
+  background: var(--zo-textura), linear-gradient(180deg, #0c0c0c, #000);
+  transition: background-color 180ms ease;
+}
+html.camp-tema-zero7 .zbk__bloco--b { background: var(--zo-textura), linear-gradient(180deg, #151515, #070707); }
+html.camp-tema-zero7 .zbk__bloco--b::before {
+  left: 0;
+  width: 1px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.85) 50%, rgba(255, 255, 255, 0.12));
+}
+html.camp-tema-zero7 .zbk__bloco:hover { background-color: #111; }
+/* linha de luz: um ponto claro percorrendo o fio de cima das ofertas (só transform) */
+html.camp-tema-zero7 .zbk__l2::after {
+  content: "";
+  position: absolute;
+  left: 0; top: 0;
+  z-index: 3;
+  width: 22%;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), rgba(110, 231, 183, 0.6), transparent);
+  transform: translateX(-110%);
+  animation: zoLuz 9s cubic-bezier(0.45, 0, 0.3, 1) 1.5s infinite;
+}
+@keyframes zoLuz { 0% { transform: translateX(-110%); } 45%, 100% { transform: translateX(560%); } }
+
+/* textos das ofertas: os dois blocos no mesmo tamanho (não há bloco "menor") */
+html.camp-tema-zero7 .zbk__ir { color: #fff; }
+html.camp-tema-zero7 .zbk__bloco--b .zbk__ir { font-size: inherit; }
+html.camp-tema-zero7 .zbk .zbk__ir,
+html.camp-tema-zero7 .zbk .zbk__bloco--b .zbk__ir { font-size: 15px; align-items: center; text-align: center; }
+html.camp-tema-zero7 .zbk__sub { color: #bdbdbd; opacity: 1; }
+@media (max-width: 1279.98px) {
+  html.camp-tema-zero7 .zbk .zbk__ir,
+  html.camp-tema-zero7 .zbk .zbk__bloco--b .zbk__ir { font-size: 13.5px; }
+}
+@media (max-width: 1023.98px) {
+  html.camp-tema-zero7 .zbk .zbk__ir,
+  html.camp-tema-zero7 .zbk .zbk__bloco--b .zbk__ir { font-size: 14px; }
+}
+@media (max-width: 767.98px) {
+  html.camp-tema-zero7 .zbk__l2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  html.camp-tema-zero7 .zbk__tlabel { display: inline; }
+  html.camp-tema-zero7 .zbk__micro { font-size: 11.5px; justify-content: center; }
+  html.camp-tema-zero7 .zbk .zbk__ir,
+  html.camp-tema-zero7 .zbk .zbk__bloco--b .zbk__ir { font-size: clamp(11px, 3.3vw, 13px); line-height: 1.25; }
+  html.camp-tema-zero7 .zbk__bloco--b .zbk__ir { min-height: 0; }
+  html.camp-tema-zero7 .zbk__bloco--b .zbk__ir > span { max-width: none; }
+  /* no celular o preço vai para a linha de baixo, grande */
+  html.camp-tema-zero7 .zbk__ir .camp-v { display: block; margin-top: 3px; font-size: 1.6em; }
+}
+
+/* ---------- FAIXA da seção: as duas ofertas do mesmo tamanho ---------- */
+html.camp-tema-zero7 .zbk-faixa { border-color: rgba(255, 255, 255, 0.18); }
+html.camp-tema-zero7 .zbk-faixa .zbk__l2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+html.camp-tema-zero7 .zbk-faixa .zbk__ir,
+html.camp-tema-zero7 .zbk-faixa .zbk__bloco--b .zbk__ir { align-items: center; font-size: 13px; text-align: center; }
+html.camp-tema-zero7 .zbk-faixa .zbk__bloco { justify-content: center; }
+@media (min-width: 768px) {
+  html.camp-tema-zero7.camp-on:not(.planos-v2) .zbk-faixa { --tz-l2: 72px; }
+  html.camp-tema-zero7:not(.planos-v2) .zbk-faixa .zbk__ir .camp-v { display: block; margin-top: 2px; }
+}
+@media (max-width: 767.98px) {
+  html.camp-tema-zero7 .zbk-faixa { --tz-l2: 76px; }
+  html.camp-tema-zero7 .zbk-faixa .zbk__ir,
+  html.camp-tema-zero7 .zbk-faixa .zbk__bloco--b .zbk__ir { font-size: clamp(11px, 3.3vw, 13px); line-height: 1.25; }
+  html.camp-tema-zero7 .zbk-faixa .zbk__ir .camp-v { display: block; margin-top: 3px; font-size: 1.6em; }
+}
+
+/* =====================================================================
+   HERO: a pílula de sempre; embaixo do botão, a linha da oferta
+   ===================================================================== */
+html.camp-tema-zero7.camp-on #home .hero-badge { display: inline-flex; }
+html.camp-tema-zero7.camp-on #home .image::before { content: none; }
+html.camp-tema-zero7.camp-on .hero-camp { min-height: 1.4em; }
+html.camp-tema-zero7 .hero-camp .camp-v { font-size: 1.15em; }
+html.camp-tema-zero7 .hero-camp .camp-c { color: #fff; letter-spacing: 0.04em; }
+html.camp-tema-zero7 .hero-camp .camp-c .z0::after { background: currentColor; }
+html.camp-tema-zero7 .hero-camp__sep { color: #a6a6a6; }
+/* v2 (hero clara): o verde escuro do botão e o cupom em preto */
+html.camp-tema-zero7 .v2 .hero-camp .camp-v { background: var(--zo-verde-esc); -webkit-background-clip: text; background-clip: text; }
+html.camp-tema-zero7 .v2 .hero-camp .camp-c { color: #000; }
+html.camp-tema-zero7 .v2 .hero-camp__sep { color: #6b6b6b; }
+html.camp-tema-zero7.camp-on #home .text > .z7-btnx {
+  box-shadow: 0 0 4.5rem rgba(11, 93, 59, 0.34), 0 0 4.6rem rgba(52, 211, 153, 0.24), 0 0 0 0.4rem rgba(52, 211, 153, 0.1);
+}
+html.camp-tema-zero7.camp-on #home .text > .z7-btnx:hover {
+  box-shadow: var(--sh1x, 0rem) var(--sh1y, 0rem) 7.5rem rgba(11, 93, 59, 0.52), var(--sh2x, 0rem) var(--sh2y, 0rem) 4.6rem rgba(52, 211, 153, 0.36), 0 0 0 0.4rem rgba(52, 211, 153, 0.16);
+}
+@media (max-width: 1079px) {
+  html.camp-tema-zero7.camp-on .hero-camp { min-height: 2.8em; }   /* duas linhas: a oferta e o cupom */
+}
+
+/* =====================================================================
+   SEÇÃO DE PLANOS
+   ===================================================================== */
+/* B: selo de desconto prateado; cupom do card em prata */
+html.camp-tema-zero7.planos-v2 .pv2-selo { background: var(--zo-prata); color: #000; }
+html.camp-tema-zero7.planos-v2 .pv2-oferta__cupom b { color: #fff; }
+/* seção antiga: linha "sem cupom" neutra (o ✓ verde fica na B) */
+html.camp-tema-zero7 .plan-card__cupom.is-sem { border-color: rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.04); color: #e5e5e5; }
+
+/* ---------- pausas e movimento reduzido ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html.camp-tema-zero7 .zbk__l2::after { animation: none; display: none; }
+  html.camp-tema-zero7 .zbk__bloco { transition: none; }
+}

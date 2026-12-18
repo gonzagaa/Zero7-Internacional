@@ -19,11 +19,24 @@
                  (a campanha só sai do ar com desligada: true)
      timerFim    (opcional) fim fixo do cronômetro; sem ela (ou depois dela)
                  o cronômetro conta até a meia-noite local de cada dia
-     cupom       código principal (hero)
-     cupons      (opcional) { modo: código }: cupom por plano. O card mostra o
-                 do plano e cada bloco da tarja e da faixa mostra e copia o do
-                 seu plano.
-                 Sem ela, vale cupom para todos.
+     cupom       cupom padrão: vale para todo plano que "cupons" não muda
+     cupons      (opcional) exceções por tipo de plano E capital:
+                   { <modo>: 'CODIGO' }          o modo inteiro usa esse cupom
+                   { <modo>: null }              o modo inteiro SEM cupom
+                   { <modo>: { <capital>: 'CODIGO' | null, '*': ... } }
+                                                 por capital; capital fora
+                                                 da lista = '*' (ou o cupom
+                                                 padrão, sem '*')
+                 Ex.: { com_ativacao: null, sem_ativacao: { '25k': null, '50k': null } }
+                 = Activation inteiro e Challenge 25K/50K sem cupom; o resto
+                 com o cupom padrão. Sem cupom, o card mostra "sem cupom"
+                 (textos.semCupom) no lugar do cupom.
+                 Leia SEMPRE por Z7_CAMPANHA.cupomDe(modo, capital) (definida
+                 aqui embaixo): devolve o código ou null.
+     ofertas     (opcional) { <id>: { modo, capitais } }: planos com preço de
+                 oferta. A tarja mostra o preço do 1º capital (data-camp-v="<id>",
+                 lido do data/planos.json) e tools/check-tarja.mjs confere que
+                 todos esses capitais têm o mesmo preço e não têm cupom.
      pct.ate     número da copy "X% OFF ..." (conferido contra o
                  data/planos.json por tools/check-tarja.mjs)
      pct.modos   (opcional) os planos em que vale pct.ate ("X% OFF no
@@ -63,7 +76,9 @@
                  etiqueta, neve acumulada, confete ao abrir)
      neve        (opcional) { alvos: [{ sel, desktop, celular, tom, bokeh,
                  luzes, guirlanda }] }:
-                 neve em <canvas> atrás do conteúdo (js/campanhaNeve.js)
+                 neve em <canvas> atrás do conteúdo. Só com ela o
+                 js/campanhaNeve.js é carregado (injetado aqui embaixo, com
+                 o mesmo ?v= deste arquivo).
      cores       viram --camp-* no :root antes do 1º paint. Os tons
                  "ouro-1..6" são os tokens ESTRUTURAIS do css/campanha.css
                  (1 = brilho ... 6 = sombra funda); cada tema os define.
@@ -71,9 +86,62 @@
 (function () {
   var CAMPANHAS = [
     {
+      id: 'ofertas-2026-12-28',
+      nome: 'Ofertas Zero7',              // só para quem lê o código: a tarja não mostra nome
+      tema: 'zero7',                      // css/campanha-zero7.css
+
+      // SEM data de fim; o cronômetro conta até a meia-noite e reinicia todo dia.
+      fim: null,
+      // Oferta de 28/12/2026: preço já com desconto, SEM cupom, no Activation
+      // Challenge inteiro e no Challenge 25K/50K. O resto (Challenge
+      // 100K/150K/250K, Liberty e Funding Pass) segue com o preço do
+      // planos.json e o cupom ZERO7.
+      cupom: 'ZERO7',
+      cupons: { com_ativacao: null, sem_ativacao: { '25k': null, '50k': null } },
+      ofertas: {
+        ativ: { modo: 'com_ativacao', capitais: ['25k', '50k', '100k', '150k', '250k'] },
+        chal: { modo: 'sem_ativacao', capitais: ['25k', '50k'] },
+      },
+      pct: {},                            // nenhum percentual na copy (o selo do card vem do planos.json)
+
+      destaque: {
+        capital: '50k',
+        modo: 'com_ativacao',
+        selecionarPorPadrao: true,
+        destacarVisualmente: false,
+        destacarCard: false,
+      },
+
+      modos: ['com_ativacao', 'sem_ativacao', 'liberty', 'funding_pass'],
+
+      textos: {
+        seloCard: 'dobro.selo_card',      // "{p}% OFF"
+        copiadoSr: 'oferta.copiado_sr',   // "{c}" = cupom copiado
+        cupomAria: 'oferta.cupom_aria',   // "{c}" = cupom do botão
+        semCupom: 'oferta.sem_cupom',     // card de plano sem cupom
+      },
+
+      // Identidade da Zero7: preto, prata e o verde da marca só no preço.
+      // Os "ouro-*" (tokens estruturais do css/campanha.css) viram PRATA.
+      cores: {
+        'ouro-1': '#ffffff',        /* brilho      */
+        'ouro-2': '#d9d9d9',        /* tom médio   */
+        'ouro-3': '#bdbdbd',        /* meio-tom    */
+        'ouro-4': '#a6a6a6',        /* prata       */
+        'ouro-5': '#6b6b6b',        /* sombra      */
+        'ouro-6': '#3a3a3a',        /* sombra funda (só superfície e borda) */
+        'menta':  '#34d399',
+        'base':   '#000000',
+      },
+    },
+
+    {
       id: 'natal-2026',
       nome: 'Natal Zero7',
       tema: 'natal',
+      desligada: true,                    // substituída pelas Ofertas Zero7 (28/12/2026)
+      // Para religar: o HTML da tarja, da faixa e da hero e os símbolos
+      // #z7-presente, #z7-azevinho e #z7-laco estão no commit bcad3cc.
 
       // SEM data de fim: fica no ar até ser desligada à mão (desligada: true)
       // quando entrar a próxima oferta. O timer conta até a meia-noite e
@@ -251,6 +319,13 @@
   if (!C) { window.Z7_CAMPANHA = { ativa: false }; return; }
   window.Z7_CAMPANHA = C;
 
+  // cupom de um plano (modo × capital): o código, ou null = plano sem cupom
+  C.cupomDe = function (modo, capital) {
+    var v = C.cupons ? C.cupons[modo] : undefined;
+    if (v && typeof v === 'object') v = (capital in v) ? v[capital] : v['*'];
+    return v === undefined ? (C.cupom || null) : v;
+  };
+
   // fim null/ausente = nunca expira sozinha
   var fim = C.fim ? Date.parse(C.fim) : NaN;
   C.ativa = !(isFinite(fim) && Date.now() >= fim);
@@ -268,4 +343,14 @@
   // card embrulhado: reserva o espaço do laço que vaza do canto
   if (C.presente && C.presente.modos && C.presente.modos.length) h.classList.add('camp-presente');
   for (var k in C.cores) h.style.setProperty('--camp-' + k, C.cores[k]);
+
+  // neve só quando a campanha pede: carrega o js/campanhaNeve.js ao lado deste
+  // arquivo (mesmo ?v=). Ele espera o DOM sozinho.
+  var eu = document.currentScript && document.currentScript.src;
+  if (C.neve && eu) {
+    var sc = document.createElement('script');
+    sc.src = eu.replace(/campanha\.js(\?|$)/, 'campanhaNeve.js$1');
+    sc.async = true;
+    document.head.appendChild(sc);
+  }
 })();

@@ -255,6 +255,9 @@ html:not(.camp-on) .pv2-esq__card { height: 45.9rem; }
 .pv2-oferta__cupom b { font-weight: 800; letter-spacing: 0.1em; color: #fff; }
 .pv2-oferta__restart { display: flex; align-items: flex-start; gap: 0.7rem; font-size: 1.2rem; line-height: 1.6rem; color: #a3a3a3; }
 .pv2-oferta__ic { flex: none; width: 1.6rem; height: 1.6rem; color: #d4d4d4; }
+/* plano sem cupom (o preço já é o da oferta): ✓ + "Desconto já aplicado, sem cupom" */
+.pv2-oferta__sem { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.4rem 0; font-size: 1.2rem; line-height: 1.6rem; font-weight: 600; color: #e5e5e5; }
+.pv2-oferta__ok { flex: none; width: 1.6rem; height: 1.6rem; fill: none; stroke: #34d399; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .pv2-contas {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);

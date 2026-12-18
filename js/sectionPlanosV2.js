@@ -67,8 +67,9 @@
       contr: cel('contratos', fp ? 'incubadora' : 'desafio'),
       preco: ok ? A.preco(m, c) : '—', de: ok ? A.precoDe(m, c) : '', selo: ok ? A.selo(m, c) : null,
       contas: ok ? A.contas(m, c) : null, href: ok ? A.checkout(m, c) : null,
-      // com campanha: o cupom do plano (CAMP.cupons) e a linha "Restart incluso" (CAMP.restart)
-      cupom: (CAMP && CAMP.ativa) ? A.cupom(m) : null,
+      // com campanha: o cupom do plano (CAMP.cupomDe; null = sem cupom) e a linha "Restart incluso" (CAMP.restart)
+      camp: !!(CAMP && CAMP.ativa),
+      cupom: (CAMP && CAMP.ativa) ? A.cupom(m, c) : null,
       restart: (CAMP && CAMP.ativa && A.restart) ? A.restart(m) : null,
       ch: VIS.map(function (k) {
         var v = k === 'taxaAtivacao' ? taxa : cel(k, 'desafio');
@@ -99,11 +100,14 @@
       L.map(function (l) { return '<div class="pv2-k__i"><span>' + esc(l.k) + '</span><b class="' + l.cls + '">' + esc(l.v) + '</b></div>'; }).join('') +
       '</div>';
   }
-  /* campanha no card: "Use o cupom: X" (o cupom do plano) e, nos planos da
-     oferta, a linha discreta "Restart incluso" com o ícone de presente */
+  /* campanha no card: "Use o cupom: X" (o cupom do plano) ou, no plano sem
+     cupom, "Desconto já aplicado, sem cupom"; nos planos com CAMP.restart,
+     a linha discreta "Restart incluso" com o ícone de presente */
   function ofertaHtml(o) {
-    if (!o.cupom) return '';
-    var s = '<div class="pv2-oferta"><span class="pv2-oferta__cupom">' + esc(t('plan.cupom_prefixo')) + ' <b>' + esc(o.cupom) + '</b></span>';
+    if (!o.camp || !o.ok) return '';
+    var s = '<div class="pv2-oferta">' + (o.cupom
+      ? '<span class="pv2-oferta__cupom">' + esc(t('plan.cupom_prefixo')) + ' <b>' + esc(o.cupom) + '</b></span>'
+      : '<span class="pv2-oferta__sem"><svg class="pv2-oferta__ok" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>' + esc(A.semCupom()) + '</span></span>');
     if (o.restart) {
       s += '<span class="pv2-oferta__restart">' +
         (ICONE ? '<svg class="pv2-oferta__ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="' + esc(ICONE) + '"/></svg>' : '') +
@@ -135,7 +139,7 @@
     var dest = !!capD && o.c === capD;
     var cheio = o.ok && (dest || !capD);
     var aberto = o.ok && st.aberto === o.c;
-    var cls = 'pv2-card' + (dest ? ' is-destaque' : '') + (o.ok ? '' : ' is-na') + (o.fp ? ' is-fp' : '') + (aberto ? ' is-aberto' : '') + anim;
+    var cls = 'pv2-card' + (dest ? ' is-destaque' : '') + (o.ok ? '' : ' is-na') + (o.ok && o.camp && !o.cupom ? ' is-oferta' : '') + (o.fp ? ' is-fp' : '') + (aberto ? ' is-aberto' : '') + anim;
     var cta = o.ok
       ? '<a class="pv2-cta plan-card__cta ' + (cheio ? 'is-cheio' : 'is-cinza') + '" href="' + esc(o.href) + '" target="_blank" rel="noopener noreferrer"' +
         ' data-plan-capital="' + esc(o.c) + '" data-plan-modo="' + esc(o.m) + '" aria-label="' + esc(t('plan.bar_cta_aria') + ' — ' + o.nome + ' ' + o.c.toUpperCase()) + '">' + esc(t('plan.bar_cta')) + '</a>'

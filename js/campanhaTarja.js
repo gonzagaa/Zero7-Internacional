@@ -6,11 +6,15 @@
      (comportamento de sempre). Só o dígito que muda entra de baixo
      (translateY 40% -> 0 + opacidade, 250ms). Última hora: âmbar.
      Leitor de tela recebe o tempo por MINUTO, nunca por segundo.
-   - Tarja e faixa: dois blocos fixos, um por oferta. Os textos com "{pct}"
-     (data-camp-tpl) e os cupons saem do objeto da campanha; aparecem
-     juntos quando o idioma e as fontes chegam (sem troca à vista).
-   - Cupom: cada bloco mostra e copia o do plano em data-camp-cupom="<modo>"
-     (C.cupons[modo], ou C.cupom) e mostra "Copiado!" por 2 s.
+   - Tarja, faixa e linha da hero: textos por modelo (data-camp-tpl = chave
+     de i18n) com marcadores: {v} = preço da oferta data-camp-v="<id>"
+     (C.ofertas[id], 1º capital, lido do data/planos.json pela API
+     window.Z7Planos, formatado como o card); {c} = cupom padrão (C.cupom);
+     {pct} = C.pct[data-camp-pct]. Um filho com data-camp-slot="<nome>"
+     (ex.: o chip do cupom) entra no lugar do marcador. Tudo aparece junto
+     quando o idioma, as fontes e os preços chegam (sem troca à vista).
+   - Cupom: o chip copia data-camp-cupom (vazio = C.cupom; "<modo>" =
+     C.cupomDe(modo)) e mostra "Copiado!" por 2 s.
    - Animações pausam com a aba oculta e quando a tarja/faixa sai da tela.
    - Cada bloco abre o plano dele (data-camp-ir="<modo>"): na tarja é um link
      para #plan; na faixa, que já está na seção, um botão. Aqui, a seção antiga; na seção B,
@@ -31,26 +35,58 @@
     catch (_) { return fb; }
   }
 
-  /* ---------- números e código vindos do objeto da campanha ----------
-     data-camp-code           cupom principal (C.cupom)
-     data-camp-code="<modo>"  cupom desse plano (C.cupons[modo]) */
-  function cupomDo(modo) { return (modo && C.cupons && C.cupons[modo]) || C.cupom; }
+  /* ---------- números, preços e códigos vindos da campanha ----------
+     data-camp-code=""        cupom padrão (C.cupom)
+     data-camp-code="<modo>"  cupom desse plano (C.cupomDe) */
+  function cupomDo(modo) {
+    var c = modo && C.cupomDe ? C.cupomDe(modo) : C.cupom;
+    return c || C.cupom || '';
+  }
+  function codigoHtml(code) {
+    return String(code).replace(/[^A-Za-z0-9_-]/g, '').replace(/0/g, '<span class="z0">0</span>');
+  }
+  // preço da oferta (data-camp-v="<id>"): o do 1º capital, como o card mostra
+  function precoDa(id) {
+    var o = id && C.ofertas && C.ofertas[id], P = window.Z7Planos;
+    if (!o || !P || !P.dados || !P.dados()) return null;
+    try { return P.preco(o.modo, o.capitais[0]) || null; } catch (_) { return null; }
+  }
+  function preencher(el) {
+    var txt = tr(el.getAttribute('data-camp-tpl'), '');
+    if (!el._slots) {
+      el._slots = {};
+      $$('[data-camp-slot]', el).forEach(function (n) { el._slots[n.getAttribute('data-camp-slot')] = n; });
+    }
+    var vals = { v: precoDa(el.getAttribute('data-camp-v')), c: C.cupom || null, pct: C.pct ? C.pct[el.getAttribute('data-camp-pct')] : null };
+    var chave = txt + '|' + vals.v + '|' + vals.c + '|' + vals.pct;
+    if (el._chave === chave) return;
+    el._chave = chave;
+    var nos = [], falta = !txt;
+    txt.split(/(\{(?:v|c|pct)\})/).forEach(function (p) {
+      var m = /^\{(\w+)\}$/.exec(p);
+      if (!m) { if (p) nos.push(document.createTextNode(p)); return; }
+      if (el._slots[m[1]]) { nos.push(el._slots[m[1]]); return; }
+      if (vals[m[1]] == null) { falta = true; return; }
+      var b = document.createElement('b');
+      b.className = 'camp-' + m[1];
+      if (m[1] === 'c') b.innerHTML = codigoHtml(vals.c); else b.textContent = vals[m[1]];
+      nos.push(b);
+    });
+    // sem o valor (preço ainda não chegou): vazio, nunca "por {v}"
+    if (falta) el.replaceChildren(); else el.replaceChildren.apply(el, nos);
+  }
   function sincronizar() {
     $$('[data-camp-num]').forEach(function (el) {
-      var v = C.pct[el.getAttribute('data-camp-num')];
+      var v = C.pct && C.pct[el.getAttribute('data-camp-num')];
       if (v != null && el.textContent !== String(v)) el.textContent = v;
     });
-    $$('[data-camp-tpl]').forEach(function (el) {
-      var txt = tr(el.getAttribute('data-camp-tpl'), ''), p = C.pct[el.getAttribute('data-camp-pct')];
-      txt = p == null ? '' : txt.replace('{pct}', p);
-      if (el.textContent !== txt) el.textContent = txt;
-    });
+    $$('[data-camp-tpl]').forEach(preencher);
     $$('[data-camp-code]').forEach(function (el) {
       var code = cupomDo(el.getAttribute('data-camp-code'));
-      if (el.textContent !== code) el.innerHTML = String(code).replace(/0/g, '<span class="z0">0</span>');
+      if (el.textContent !== code) el.innerHTML = codigoHtml(code);
     });
     $$('[data-camp-cupom]').forEach(function (btn) {
-      btn.setAttribute('aria-label', String(tr((C.textos && C.textos.cupomAria) || 'natal.cupom_aria', 'Copiar o cupom {c}')).replace('{c}', cupomDo(btn.getAttribute('data-camp-cupom'))));
+      btn.setAttribute('aria-label', String(tr((C.textos && C.textos.cupomAria) || 'oferta.cupom_aria', 'Copiar o cupom {c}')).replace('{c}', cupomDo(btn.getAttribute('data-camp-cupom'))));
     });
   }
 
@@ -106,19 +142,21 @@
     var ok = false; try { ok = document.execCommand('copy'); } catch (_) {}
     document.body.removeChild(ta); return ok;
   }
+  // delegado no documento: o chip mora dentro do texto (data-camp-slot) e sai
+  // do DOM enquanto o idioma não chega, então não dá pra ligar nele direto
   function ligarCupom() {
-    $$('[data-camp-cupom]').forEach(function (btn) {
+    document.addEventListener('click', function (ev) {
+      var btn = ev.target.closest && ev.target.closest('[data-camp-cupom]');
+      if (!btn) return;
       var caixa = btn.closest('.zbk-faixa, .zbk') || btn.parentNode;
-      var sr = caixa.querySelector('.zbk__sr'), t = null;
-      btn.addEventListener('click', function () {
-        var code = cupomDo(btn.getAttribute('data-camp-cupom'));
-        copiar(code).then(function (ok) {
-          if (!ok) return;
-          btn.classList.add('is-copied');
-          if (sr) sr.textContent = String(tr((C.textos && C.textos.copiadoSr) || 'camp.copiado_sr', 'Cupom {c} copiado')).replace('{c}', code);
-          clearTimeout(t);
-          t = setTimeout(function () { btn.classList.remove('is-copied'); if (sr) sr.textContent = ''; }, 2000);
-        });
+      var sr = caixa.querySelector('.zbk__sr');
+      var code = cupomDo(btn.getAttribute('data-camp-cupom'));
+      copiar(code).then(function (ok) {
+        if (!ok) return;
+        btn.classList.add('is-copied');
+        if (sr) sr.textContent = String(tr((C.textos && C.textos.copiadoSr) || 'camp.copiado_sr', 'Cupom {c} copiado')).replace('{c}', code);
+        clearTimeout(btn._t);
+        btn._t = setTimeout(function () { btn.classList.remove('is-copied'); if (sr) sr.textContent = ''; }, 2000);
       });
     });
   }
@@ -151,7 +189,11 @@
     });
   }
 
-  /* ---------- textos da tarja e da faixa: aparecem com o idioma carregado ---------- */
+  /* ---------- textos: aparecem com o idioma carregado e os preços lidos ---------- */
+  function planosProntos() {
+    var P = window.Z7Planos;
+    return P && P.pronto ? P.pronto.then(function () {}, function () {}) : Promise.resolve();
+  }
   function idiomaPronto() {
     return new Promise(function (ok) {
       if (!window.i18n || window.i18n.getLang()) return ok();
@@ -164,17 +206,18 @@
     timers = $$('.zbk__timer');
     ligar();
     var liberado = false;
-    function liberar() {                                   // idioma e fontes prontos (ou 2,5s): mostra os textos
+    function liberar() {                                   // idioma, fontes e preços prontos (ou 2,5s): mostra os textos
       if (liberado) return; liberado = true;
       sincronizar();
-      $$('.zbk, .zbk-faixa').forEach(function (z) { z.classList.add('is-textos'); });
+      $$('.zbk, .zbk-faixa, .hero-camp').forEach(function (z) { z.classList.add('is-textos'); });
     }
     // pede explicitamente as faces da tarja (fonts.ready resolve antes de o 800 ser pedido)
     var faces = ['800 16px "Zalando Sans Expanded"', '600 12px "TT Fors Trial"', '800 12px "TT Fors Trial"'];
     if (document.fonts && document.fonts.load) {
       Promise.all(faces.map(function (f) { return document.fonts.load(f).catch(function () {}); }))
-        .then(function () { return document.fonts.ready; }).then(idiomaPronto).then(liberar, liberar);
-    } else idiomaPronto().then(liberar);
+        .then(function () { return document.fonts.ready; }).then(idiomaPronto).then(planosProntos).then(liberar, liberar);
+    } else idiomaPronto().then(planosProntos).then(liberar);
+    planosProntos().then(sincronizar);                     // os preços chegaram: preenche (mesmo depois dos 2,5 s)
     setTimeout(liberar, 2500);
     ligarCupom();
     ligarPausas();

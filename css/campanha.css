@@ -233,6 +233,14 @@ html.camp-on {
 
 /* microcopy dos dois cupons: ao lado do timer no desktop, embaixo dele no celular */
 .zbk__micro { font-weight: 600; letter-spacing: 0.01em; }
+/* timer com o rótulo; e a frase do cupom com o chip no lugar do {c} (js/campanhaTarja.js) */
+.zbk__relogio { display: inline-flex; align-items: center; gap: 8px; }
+.zbk__micro:has(.zbk__chip) { display: inline-flex; align-items: center; gap: 7px; }
+.zbk__l1 .zbk__chip { height: 22px; gap: 6px; padding: 0 8px; border-radius: 5px; font-size: 11.5px; }
+.zbk__l1 .zbk__chip-ic { width: 12px; height: 12px; }
+/* oferta por preço: o preço ({v}) maior que o texto; a 2ª linha, menor */
+.zbk__ir .camp-v { font-size: 1.45em; line-height: 1; letter-spacing: 0; }
+.zbk__sub { font-size: 0.8em; font-weight: 600; letter-spacing: 0.04em; opacity: 0.72; }
 
 /* ---------- Linha 2: duas ofertas ---------- */
 .zbk__l2 {
@@ -385,15 +393,6 @@ html.camp-on {
   text-align: left;
 }
 .zbk-faixa .zbk__l1 { flex-wrap: nowrap; justify-content: space-between; gap: 10px; padding: 0 16px; }
-.zbk-faixa__nome {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font: 800 11px/1 var(--ncs), var(--tts), sans-serif;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.zbk-faixa__azevinho { display: none; flex: none; width: 22px; height: 16.5px; }
 .zbk-faixa__relogio { display: inline-flex; align-items: center; gap: 8px; }
 .zbk-faixa .zbk__l1 .zbk__timer { padding-right: 0; }
 .zbk-faixa .zbk__l1 .zbk__timer.is-final { padding-right: 6px; }
@@ -422,8 +421,9 @@ button.zbk__ir { margin: 0; padding: 0; border: 0; background: none; text-align:
    linha do timer fica só o azevinho do nome (o nome segue no aria-label) */
 @media (max-width: 767.98px) {
   .camp-on .zbk-faixa { --tz-l2: 70px; }
-  .zbk-faixa .zbk__l1 { justify-content: center; gap: 8px; padding: 0 8px; font-size: 11.5px; }
-  .zbk-faixa__nome > span { display: none; }
+  .camp-on .zbk-faixa { --tz-l1: 52px; }
+  .zbk-faixa .zbk__l1 { flex-wrap: wrap; align-content: center; justify-content: center; gap: 4px 8px; padding: 0 8px; font-size: 11.5px; }
+  .zbk-faixa .zbk__micro { flex: 0 0 100%; justify-content: center; }
   .zbk-faixa .zbk__l2 { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
   .zbk-faixa .zbk__bloco { padding: 0 4px; }
   button.zbk__ir { text-align: center; }
@@ -850,6 +850,8 @@ button.zbk__ir { margin: 0; padding: 0; border: 0; background: none; text-align:
 }
 /* "Restart incluso" (CAMP.restart): linha discreta abaixo do cupom, só nos
    modos da oferta (a altura do card já é travada na maior combinação) */
+/* plano sem cupom (CAMP.cupomDe = null): a linha diz "Desconto já aplicado, sem cupom" */
+.camp-on .plan-card__cupom.is-sem { border-style: solid; text-transform: none; letter-spacing: 0.01em; white-space: normal; text-align: center; }
 .plan-card__restart { display: none; }
 .camp-on .plan-card__restart.is-on {
   display: block;
@@ -1068,6 +1070,7 @@ button.zbk__ir { margin: 0; padding: 0; border: 0; background: none; text-align:
 }
 
 /* ---------- pausas e movimento reduzido ---------- */
+.hero-camp:not(.is-textos) > span { opacity: 0; }
 .camp-pausa .zbk *, .camp-pausa .zbk *::before, .camp-pausa .zbk *::after,
 .camp-pausa .zbk-faixa *, .camp-pausa .zbk-faixa *::before, .camp-pausa .zbk-faixa *::after,
 .camp-pausa .hero-black *, .camp-pausa .seg__option.camp-dest::after,

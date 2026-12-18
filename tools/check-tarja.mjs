@@ -13,9 +13,18 @@
       com pct.modos ("X% OFF no Activation, Challenge e Liberty") -> todos
       os planos desses modos estão em X.
 
+   (2 e 3 só quando a campanha usa percentual na copy: pct.ate.)
+
    4. A TARJA e a FAIXA não trazem cupom nem percentual escritos: só os ganchos
       (data-camp-code / data-camp-pct), e cada um existe em js/campanha.js.
       pct.<modo> (ex.: pct.funding_pass) = desconto real desse plano.
+
+   5. Ofertas por preço (C.ofertas { id: { modo, capitais } }): em cada uma,
+      todos os capitais têm o MESMO preço no planos.json, menor que o
+      riscado, e não têm cupom (C.cupomDe = null); "todos os tamanhos" =
+      a oferta cobre todos os capitais do modo. Todo plano FORA das ofertas
+      tem cupom. Os ganchos data-camp-v do HTML existem em C.ofertas, e
+      nenhum preço vai escrito à mão na TARJA/FAIXA.
 
    Uso:   node tools/check-tarja.mjs
    Saída: 0 = tudo certo · 1 = algo diverge (diferença só de CRLF/LF é ignorada)
@@ -64,9 +73,11 @@ for (const nome of BLOCOS) {
 const ctx = { window: {}, document: { documentElement: { classList: { add() {} }, style: { setProperty() {} } } }, Date };
 vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'js/campanha.js'), 'utf8'), ctx);
 const C = ctx.window.Z7_CAMPANHA;
+const PCT = C.pct && C.pct.ate != null;
 const nums = PAGINAS.map((p) => fs.readFileSync(path.join(ROOT, p), 'utf8')).join('\n').match(/data-camp-num="ate">(\d+)</g) || [];
 const diferentes = nums.map((m) => +m.match(/>(\d+)</)[1]).filter((n) => n !== C.pct.ate);
-if (!nums.length) erro('nenhum data-camp-num="ate" nas páginas');
+if (!PCT) { if (nums.length) erro(`o HTML mostra percentual (data-camp-num) mas a campanha não tem pct.ate`); else console.log('· campanha sem percentual na copy: passos 2 e 3 não se aplicam.'); }
+else if (!nums.length) erro('nenhum data-camp-num="ate" nas páginas');
 else if (diferentes.length) erro(`HTML mostra ${diferentes.join(', ')}% mas js/campanha.js diz pct.ate = ${C.pct.ate}`);
 else console.log(`✓ HTML e js/campanha.js dizem o mesmo número: ${C.pct.ate}% (${nums.length} ocorrências).`);
 
@@ -90,7 +101,9 @@ for (const [cap, c] of Object.entries(P.capitais))
     if (p < min) { min = p; ondeMin = `${k} ${cap}`; }
   }
 const comAte = Object.values(html).some((b) => b.includes('data-i18n="camp.ate"'));
-if (comAte) {
+if (!PCT) {
+  // sem percentual na copy: nada a conferir aqui (o selo do card é calculado do planos.json)
+} else if (comAte) {
   if (max !== C.pct.ate) erro(`"ATÉ ${C.pct.ate}% OFF" não bate com o planos.json: o maior desconto real é ${max}% (${onde}).`);
   else console.log(`✓ "ATÉ ${C.pct.ate}% OFF" confere: maior desconto real do planos.json = ${max}% (${onde}).`);
 } else if (min !== C.pct.ate || max !== C.pct.ate) {
@@ -114,14 +127,44 @@ for (const k of Object.keys(CHAVE)) if (C.pct[k] != null) {
 const cupons = [C.cupom, ...Object.values(C.cupons || {})];
 for (const nome of BLOCOS) {
   const b = (html[nome] || '').replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<!--[\s\S]*?-->/g, '');
-  const fixos = [...new Set(cupons.filter((c) => b.includes(c)))].concat(b.match(/\d+\s*%/g) || []);
+  const fixos = [...new Set(cupons.filter((c) => b.includes(c)))].concat(b.match(/\d+\s*%/g) || [], b.match(/\$\s*\d/g) || []);
   const semPct = [...b.matchAll(/data-camp-pct="([^"]+)"/g)].map((m) => m[1]).filter((k) => C.pct[k] == null);
   const semCupom = [...b.matchAll(/data-camp-c(?:ode|upom)="([^"]+)"/g)].map((m) => m[1]).filter((k) => !(C.cupons || {})[k]);
-  if (fixos.length) erro(`${nome} com cupom ou percentual escrito no HTML: ${fixos.join(', ')}`);
+  if (fixos.length) erro(`${nome} com cupom, percentual ou preço escrito no HTML: ${fixos.join(', ')}`);
   if (semPct.length) erro(`${nome} pede pct sem valor em js/campanha.js: ${semPct.join(', ')}`);
   if (semCupom.length) erro(`${nome} pede cupom sem valor em js/campanha.js: ${semCupom.join(', ')}`);
-  if (!fixos.length && !semPct.length && !semCupom.length) console.log(`✓ ${nome} sem cupom nem percentual escritos à mão.`);
+  if (!fixos.length && !semPct.length && !semCupom.length) console.log(`✓ ${nome} sem cupom, percentual nem preço escritos à mão.`);
 }
+
+// 5. ofertas por preço x planos.json x cupons
+const cupomDe = (m, c) => (typeof C.cupomDe === 'function' ? C.cupomDe(m, c) : C.cupom);
+const ofertas = C.ofertas || {};
+const naOferta = (m, c) => Object.values(ofertas).some((o) => o.modo === m && o.capitais.includes(c));
+for (const [id, o] of Object.entries(ofertas)) {
+  const k = CHAVE[o.modo];
+  if (!k) { erro(`oferta "${id}": modo desconhecido ${o.modo}`); continue; }
+  const ps = o.capitais.map((c) => (P.capitais[c] || {}).precos || {});
+  const falta = o.capitais.filter((c, i) => !ps[i][k]);
+  if (falta.length) { erro(`oferta "${id}": ${k} sem preço no planos.json em ${falta.join(', ')}`); continue; }
+  const valores = [...new Set(ps.map((p) => p[k]))];
+  const caro = o.capitais.filter((c, i) => !(num(ps[i][k]) < num(ps[i][k + 'De'])));
+  const comCupom = o.capitais.filter((c) => cupomDe(o.modo, c) != null);
+  const todos = Object.keys(P.capitais).filter((c) => P.capitais[c].precos[k]);
+  if (valores.length !== 1) erro(`oferta "${id}" (${k}): preços diferentes entre os capitais: ${o.capitais.map((c, i) => c + ' ' + ps[i][k]).join(', ')}`);
+  else if (caro.length) erro(`oferta "${id}" (${k}): preço não é menor que o riscado em ${caro.join(', ')}`);
+  else if (comCupom.length) erro(`oferta "${id}" (${k}): ${comCupom.join(', ')} na oferta mas com cupom em js/campanha.js (cupons)`);
+  else console.log(`✓ oferta "${id}": ${k} ${o.capitais.join('/')} = ${valores[0]}, sem cupom${o.capitais.length === todos.length ? ' (todos os tamanhos)' : ''}.`);
+}
+let nSem = 0, nCom = 0;
+for (const [c, cap] of Object.entries(P.capitais)) for (const [m, k] of Object.entries(CHAVE)) {
+  if (!cap.precos[k]) continue;
+  const cup = cupomDe(m, c);
+  if (cup == null) { nSem++; if (Object.keys(ofertas).length && !naOferta(m, c)) erro(`${k} ${c} está sem cupom mas fora das ofertas (C.ofertas)`); }
+  else nCom++;
+}
+if (Object.keys(ofertas).length) console.log(`✓ ${nSem + nCom} planos: ${nSem} sem cupom (preço da oferta) e ${nCom} com cupom.`);
+const ganchosV = [...Object.values(html).join('\n').matchAll(/data-camp-v="([^"]+)"/g)].map((m) => m[1]).filter((id) => !ofertas[id]);
+if (ganchosV.length) erro(`HTML pede data-camp-v sem oferta em js/campanha.js: ${[...new Set(ganchosV)].join(', ')}`);
 
 const fim = C.fim ? Date.parse(C.fim) : NaN;
 const ate = isFinite(fim) ? `até ${new Date(fim).toISOString()}` : 'sem data de fim';

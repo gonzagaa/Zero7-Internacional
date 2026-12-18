@@ -87,6 +87,16 @@
     "cupom_aria": "Copiar el cupón {c}",
     "copiado_sr": "Cupón {c} copiado"
   },
+  "oferta": {
+    "aria": "Ofertas de Zero7",
+    "ativ": "Activation Challenge por {v}",
+    "ativ_sub": "en todos los tamaños",
+    "chal": "Challenge 25K y 50K por {v}",
+    "demais": "En los demás planes, usa el cupón {c}",
+    "sem_cupom": "Descuento ya aplicado, sin cupón",
+    "cupom_aria": "Copiar el cupón {c}",
+    "copiado_sr": "Cupón {c} copiado"
+  },
   "hero": {
     "titulo_inicio": "Financiamos traders con cuentas de hasta",
     "titulo_destaque": "$250.000",

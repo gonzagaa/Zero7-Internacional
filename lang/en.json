@@ -87,6 +87,16 @@
     "cupom_aria": "Copy code {c}",
     "copiado_sr": "Code {c} copied"
   },
+  "oferta": {
+    "aria": "Zero7 offers",
+    "ativ": "Activation Challenge for {v}",
+    "ativ_sub": "all account sizes",
+    "chal": "Challenge 25K and 50K for {v}",
+    "demais": "For all other plans, use coupon {c}",
+    "sem_cupom": "Discount already applied, no coupon needed",
+    "cupom_aria": "Copy coupon {c}",
+    "copiado_sr": "Coupon {c} copied"
+  },
   "hero": {
     "titulo_inicio": "We fund traders with accounts up to",
     "titulo_destaque": "$250,000",
