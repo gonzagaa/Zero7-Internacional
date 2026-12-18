@@ -89,9 +89,8 @@
   },
   "oferta": {
     "aria": "Zero7 offers",
-    "ativ": "Activation Challenge for {v}",
-    "ativ_sub": "all account sizes",
-    "chal": "Challenge 25K and 50K for {v}",
+    "ativ": "All Activation Challenges for {v}",
+    "chal": "Challenge\u00a025K and\u00a050K\u00a0for {v}",
     "demais": "For all other plans, use coupon {c}",
     "sem_cupom": "Discount already applied, no coupon needed",
     "cupom_aria": "Copy coupon {c}",

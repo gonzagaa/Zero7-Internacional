@@ -89,9 +89,8 @@
   },
   "oferta": {
     "aria": "Ofertas da Zero7",
-    "ativ": "Activation Challenge por {v}",
-    "ativ_sub": "em todos os tamanhos",
-    "chal": "Challenge 25K e 50K por {v}",
+    "ativ": "Todos Activation Challenge por {v}",
+    "chal": "Challenge\u00a025K e\u00a050K\u00a0por {v}",
     "demais": "Nos demais planos, use o cupom {c}",
     "sem_cupom": "Desconto já aplicado, sem cupom",
     "cupom_aria": "Copiar o cupom {c}",

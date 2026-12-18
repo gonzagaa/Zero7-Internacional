@@ -37,6 +37,10 @@ html.planos-v2 section#plan > .wrapper {
   margin-inline: auto;
   padding-inline: 3.2rem;
 }
+/* desktop: mais largo, com a margem lateral do menu (2,4rem) */
+@media (min-width: 1024px) {
+  html.planos-v2 section#plan > .wrapper { max-width: calc(144rem + 4.8rem); padding-inline: 2.4rem; }
+}
 html.planos-v2 section#plan h2[data-i18n="plan.titulo"] { color: #fff; }
 
 /* ---------- topo (SPEC 5.1): título à esquerda, faixa da campanha à
@@ -69,6 +73,80 @@ html.planos-v2.pv2-pronto section#plan .content > header { display: none; }
 html.planos-v2 section#plan .plan-stack { width: 100%; max-width: none; }
 html.planos-v2 section#plan .plan-reset { width: 100%; }
 
+/* 5.4 aviso do Reset na B: faixa neutra e baixa, sem verde, sem ícone, sem
+   gradiente nem sombra. Mesma marcação da seção antiga (que continua como
+   era): no desktop os agrupadores somem do layout (display: contents) e os
+   itens ficam numa linha só; no celular, empilhados. */
+html.planos-v2 section#plan .plan-reset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.2rem;
+  min-height: 5.2rem;
+  padding: 0.8rem 2rem;
+  overflow: visible;
+  border: 1px solid #1e1e1e;
+  border-radius: 1.6rem;
+  background: #0a0a0a;
+  box-shadow: none;
+  transition: none;
+}
+html.planos-v2 section#plan .plan-reset:hover { border-color: #1e1e1e; }
+html.planos-v2 section#plan .plan-reset__info,
+html.planos-v2 section#plan .plan-reset__texto,
+html.planos-v2 section#plan .plan-reset__acao { display: contents; }
+html.planos-v2 section#plan .plan-reset__icone { display: none; }
+html.planos-v2 section#plan .plan-reset__eyebrow {
+  margin: 0;
+  font: 700 1.05rem/1 var(--ncs), sans-serif;
+  letter-spacing: 0.12rem;
+  text-transform: uppercase;
+  color: #a3a3a3;
+}
+html.planos-v2 section#plan .plan-reset__eyebrow::before { content: none; }
+html.planos-v2 section#plan .plan-reset__titulo { margin: 0; font-size: 1.3rem; font-weight: 700; line-height: 1.4; color: #f5f5f5; }
+html.planos-v2 section#plan .plan-reset__desc { margin: 0; font-size: 1.3rem; line-height: 1.4; color: #a3a3a3; }
+/* o espaço que empurra "Compra exclusiva na" + link para a direita */
+html.planos-v2 section#plan .plan-reset__onde {
+  margin-left: auto;
+  font-size: 1.3rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #a3a3a3;
+}
+html.planos-v2 section#plan .plan-reset__cta {
+  gap: 0.4rem;
+  height: auto;
+  min-height: 3.6rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: #fff;
+  font: 700 1.3rem/1.4 var(--tts), sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+html.planos-v2 section#plan .plan-reset__cta:hover { background: none; color: #fff; }
+html.planos-v2 section#plan .plan-reset__cta svg { width: 1.2rem; height: 1.2rem; }
+@media (max-width: 767.98px) {
+  html.planos-v2 section#plan .plan-reset {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 1.4rem 1.6rem;
+  }
+  html.planos-v2 section#plan .plan-reset__titulo { font-size: 1.4rem; }
+  /* "Compra exclusiva na" + link numa linha, com 4,4 rem de toque */
+  html.planos-v2 section#plan .plan-reset__acao { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0 0.6rem; padding: 0; border: 0; background: none; }
+  html.planos-v2 section#plan .plan-reset__onde { margin-left: 0; }
+  html.planos-v2 section#plan .plan-reset__cta { min-height: 4.4rem; }
+}
+
 /* =====================================================================
    ESQUELETO — reserva o espaço da B até ela montar (sem salto de layout).
    Só CSS, sem texto. Some com html.pv2-pronto (B montou) ou quando a
@@ -78,11 +156,10 @@ html.planos-v2 section#plan .plan-reset { width: 100%; }
 html.planos-v2:not(.pv2-pronto) section#plan .pv2-esq {
   display: flex;
   flex-direction: column;
-  gap: 1.2rem;                              /* o mesmo ritmo da B (5.2) */
+  gap: 2.4rem;                              /* o mesmo ritmo da B (5.3) */
   margin: 4rem 0 1.6rem;
 }
-.pv2-esq__trilho,
-.pv2-esq__linha,
+.pv2-esq__painel,
 .pv2-esq__card {
   display: block;
   border: 1px solid #1a1a1a;
@@ -90,8 +167,7 @@ html.planos-v2:not(.pv2-pronto) section#plan .pv2-esq {
   animation: pv2Brilho 1.6s ease-in-out infinite;
 }
 /* alturas medidas na B montada (campanha ativa, pt), por breakpoint */
-.pv2-esq__trilho { height: 7.4rem; border-radius: 2.8rem; }
-.pv2-esq__linha { height: 3.4rem; width: 62%; margin-bottom: 1.6rem; border: 0; border-radius: 0.8rem; }
+.pv2-esq__painel { height: 13.1rem; border-radius: 2.8rem; }
 .pv2-esq__cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.2rem; }
 .pv2-esq__card { height: 53.6rem; border-radius: 2rem; }
 /* sem campanha o card não tem as linhas da oferta e fica mais baixo (camp-on vem de js/campanha.js, no head) */
@@ -105,7 +181,7 @@ html:not(.camp-on) .pv2-esq__card { height: 45.9rem; }
   --pv2-css: 1;                    /* marcador: o JS só mostra a B se este CSS carregou */
   display: flex;
   flex-direction: column;
-  gap: 1.2rem;                              /* 5.2: seletor → linha de explicação */
+  gap: 2.4rem;                              /* 5.3: painel (seletor + explicação) → cards */
   margin: 4rem 0 1.6rem;                    /* 5.2: título/caixa → seletor */
   font-family: var(--tts), system-ui, sans-serif;
   color: #f5f5f5;
@@ -128,16 +204,29 @@ html:not(.camp-on) .pv2-esq__card { height: 45.9rem; }
 
 /* ---------- seletor de tipo de desafio: trilho + pílula prateada ---------- */
 .pv2-grupo { display: flex; flex-direction: column; gap: 0.8rem; }
+/* 5.3: seletor e explicação num painel só. Uma moldura (a que era do trilho),
+   duas faixas: o trilho e, embaixo, a explicação com o fundinho da barra de
+   título dos cards. Sem overflow: hidden (o brilho da pílula vaza como antes);
+   a faixa 2 arredonda os cantos de baixo. */
+.pv2-painel {
+  position: relative;
+  border: 1px solid #1e1e1e;
+  border-radius: 2.8rem;
+  background: #0a0a0a;
+  box-shadow: 0 2.2rem 4.4rem -2.2rem rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+.pv2-painel__exp {
+  padding: 1.4rem 2rem;
+  border-top: 1px solid #262626;
+  border-radius: 0 0 2.7rem 2.7rem;
+  background: rgba(255, 255, 255, 0.05);
+}
 .pv2-trilho {
   position: relative;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.6rem;
-  padding: 0.8rem;
-  border: 1px solid #1f1f1f;
-  border-radius: 2.8rem;
-  background: linear-gradient(180deg, #0e0e0e 0%, #060606 100%);
-  box-shadow: 0 2.2rem 4.4rem -2.2rem rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  padding: 0.8rem;                          /* sem moldura própria: borda, fundo e sombra são do painel (5.3) */
 }
 .pv2-trilho__pilula {
   position: absolute;
@@ -180,9 +269,9 @@ html:not(.camp-on) .pv2-esq__card { height: 45.9rem; }
   align-items: center;
   justify-content: space-between;
   gap: 1rem 2.4rem;
-  min-height: 3.4rem;
-  margin-bottom: 1.2rem;                    /* 5.2: + o gap do corpo = 2,8 rem até os cards */
-  padding: 0 1.2rem;
+  /* a altura do maior texto dos quatro planos nesta largura (JS igualarAltura):
+     a faixa não muda de altura ao trocar de plano */
+  min-height: var(--pv2-exp-h, 3.4rem);
 }
 .pv2-explica__txt { flex: 1 1 52rem; min-width: 0; margin: 0; font-size: 1.4rem; line-height: 2.2rem; color: #a3a3a3; }
 .pv2-explica__txt b { font-weight: 700; color: #fff; }
@@ -422,11 +511,11 @@ html:not(.camp-on) .pv2-esq__card { height: 45.9rem; }
    ===================================================================== */
 @media (max-width: 1099.98px) {
   .pv2-cards, .pv2-esq__cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .pv2-esq__linha { height: 4.4rem; width: 100%; }
+  .pv2-esq__painel { height: 14.7rem; }
 }
 @media (max-width: 899.98px) {
   .pv2-cards, .pv2-esq__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pv2-esq__linha { height: 8.2rem; }
+  .pv2-esq__painel { height: 18.5rem; }
 }
 
 /* =====================================================================
@@ -437,11 +526,13 @@ html:not(.camp-on) .pv2-esq__card { height: 45.9rem; }
   html.planos-v2 section#plan > .wrapper { padding-inline: 1.6rem; }
   html.planos-v2 section#plan .pv2-topo { gap: 1.4rem; margin-bottom: 0; }
   html.planos-v2 section#plan .pv2-topo h2 { font-size: 2.2rem; }
-  .pv2 { gap: 1.2rem; margin-top: 2.8rem; }   /* 5.2 celular: 2,8 / 1,2 / 2 rem */
+  .pv2 { gap: 2rem; margin-top: 2.8rem; }     /* 5.3 celular: 2,8 rem até o painel, 2 rem do painel à linha de capitais */
 
   .pv2-trilho { grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 2.6rem; }
   .pv2-trilho__item { font-size: 1.15rem; }
-  .pv2-explica { flex-direction: column; align-items: flex-start; gap: 0.8rem; margin-bottom: 0.4rem; padding: 0 0.4rem; }
+  .pv2-painel { border-radius: 2.6rem; }
+  .pv2-painel__exp { padding: 1.2rem 1.4rem; border-radius: 0 0 2.5rem 2.5rem; }
+  .pv2-explica { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0.8rem; }
   .pv2-explica__txt { flex: none; font-size: 1.35rem; line-height: 2rem; }
   .pv2-explica__txt b { display: block; margin-bottom: 0.8rem; font-size: 1.4rem; }
   .pv2-barra { display: none; }
@@ -489,9 +580,8 @@ html:not(.camp-on) .pv2-esq__card { height: 45.9rem; }
   .pv2-trilha > .pv2-card { flex: 0 0 77vw; scroll-snap-align: center; }
 
   /* esqueleto: rótulo + grade 2×2; explicação + rótulo; linha de capitais + card central com vizinhos */
-  html.planos-v2:not(.pv2-pronto) section#plan .pv2-esq { gap: 1.2rem; margin-top: 2.8rem; }
-  .pv2-esq__trilho { height: 15.5rem; border-radius: 2.6rem; }
-  .pv2-esq__linha { height: 10.8rem; width: 100%; margin-bottom: 0.4rem; }
+  html.planos-v2:not(.pv2-pronto) section#plan .pv2-esq { gap: 2rem; margin-top: 2.8rem; }
+  .pv2-esq__painel { height: 28.4rem; border-radius: 2.6rem; }
   .pv2-esq__cards { display: flex; gap: 1.2rem; margin: 0 -1.6rem; padding: 8.7rem 0 0.6rem; overflow: hidden; justify-content: center; }
   .pv2-esq__card { flex: 0 0 77vw; height: 53.2rem; border-radius: 1.8rem; }
   html:not(.camp-on) .pv2-esq__card { height: 45.5rem; }
@@ -500,5 +590,5 @@ html:not(.camp-on) .pv2-esq__card { height: 45.9rem; }
 /* ---------- movimento reduzido: sem animação e sem transição ---------- */
 @media (prefers-reduced-motion: reduce) {
   .pv2 *, .pv2 *::before, .pv2 *::after { animation: none !important; transition: none !important; }
-  .pv2-esq__trilho, .pv2-esq__linha, .pv2-esq__card { animation: none; }
+  .pv2-esq__painel, .pv2-esq__card { animation: none; }
 }

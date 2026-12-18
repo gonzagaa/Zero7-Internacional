@@ -24,7 +24,7 @@
   var html = document.documentElement;
   var desfazer = function () { if (window.Z7PlanosV2Desfazer) window.Z7PlanosV2Desfazer(); };
 
-  var A, CAMP, FEAT, CAPS, MODOS, ICONE, root, live, corpo, trilho, celular;
+  var A, CAMP, FEAT, CAPS, MODOS, ICONE, root, live, corpo, trilho, explicaFaixa, celular;
   // ganchos de campanha, lidos das chaves que o objeto já tem (js/campanha.js);
   // o desenho é do tema (css/campanha-<tema>.css). Sem campanha: tudo vazio.
   var SELO = null;
@@ -241,7 +241,14 @@
     // os mesmos --i0/--n no trilho: o tema pode marcar o grupo de modos do selo extra
     var se = trilho.querySelector('.pv2-selo-extra');
     if (se) { trilho.classList.add('tem-selo-extra'); trilho.style.cssText = se.style.cssText; }
-    grupo.appendChild(trilho);
+    // SPEC 5.3: seletor e explicação num painel só (uma moldura, duas faixas)
+    var painel = document.createElement('div');
+    painel.className = 'pv2-painel';
+    explicaFaixa = document.createElement('div');
+    explicaFaixa.className = 'pv2-painel__exp';
+    painel.appendChild(trilho);
+    painel.appendChild(explicaFaixa);
+    grupo.appendChild(painel);
     root.appendChild(grupo);
     corpo = document.createElement('div');
     corpo.className = 'pv2-corpo';
@@ -260,12 +267,17 @@
   }
   // destaque.destacarCard: false (objeto da campanha) = nenhum card em destaque, todos os botões verdes
   function capDestaque() { return (FEAT && FEAT.destacarCard !== false) ? FEAT.capital : null; }
+  function explicaHtml(ref, anim) {
+    return '<div class="pv2-explica' + anim + '"><p class="pv2-explica__txt"><b>' + esc(ref.rotulo) + '</b><span class="pv2-barra" aria-hidden="true">|</span>' + esc(ref.desc) + '</p>' + caminhoHtml(ref) + '</div>';
+  }
   function renderB(animar) {
     var m = st.modo, capD = capDestaque();
     var blocos = CAPS.map(function (c) { return info(m, c); });
     var ref = blocos[0];
     var anim = animar && !reduz.matches ? ' is-anim' : '';
-    var s = '<div class="pv2-explica' + anim + '"><p class="pv2-explica__txt"><b>' + esc(ref.rotulo) + '</b><span class="pv2-barra" aria-hidden="true">|</span>' + esc(ref.desc) + '</p>' + caminhoHtml(ref) + '</div>';
+    // faixa 2 do painel: só o texto troca (com a animação); painel e faixa ficam parados
+    explicaFaixa.innerHTML = explicaHtml(ref, anim);
+    var s = '';
     var cards = blocos.map(function (o, i) { return cardHtml(o, i, capD, anim); }).join('');
     if (celular) {
       // SPEC 6.7: carrossel com scroll-snap nativo + linha de capitais acima da trilha
@@ -306,6 +318,20 @@
     root.style.removeProperty('--pv2-bloco-h');
     root.style.removeProperty('--pv2-card-h');
     try {
+      // faixa 2 do painel (SPEC 5.3): a altura do maior texto dos quatro planos nesta largura
+      if (explicaFaixa) {
+        var medE = document.createElement('div'), maxE = 0;
+        medE.className = 'pv2-painel__exp pv2-medida';
+        medE.setAttribute('aria-hidden', 'true');
+        medE.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;box-sizing:border-box;--pv2-exp-h:0px;width:' + explicaFaixa.offsetWidth + 'px';
+        root.appendChild(medE);
+        MODOS.forEach(function (m) {
+          medE.innerHTML = explicaHtml(info(m, CAPS[0]), '');
+          maxE = Math.max(maxE, medE.firstChild.getBoundingClientRect().height);
+        });
+        root.removeChild(medE);
+        if (maxE > 0) root.style.setProperty('--pv2-exp-h', Math.ceil(maxE) + 'px');
+      }
       var htmls = MODOS.map(function (m) { return CAPS.map(function (c, i) { return cardHtml(info(m, c), i, capD, ''); }).join(''); });
       htmls.forEach(function (h) {
         med.innerHTML = h;
